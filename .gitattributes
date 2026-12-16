@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+# Preserve raw command output, including trailing blank lines.
+docs/verification/** -whitespace

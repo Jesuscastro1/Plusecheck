@@ -1,0 +1,9 @@
+repos:
+  - repo: local
+    hooks:
+      - id: pulsecheck-check
+        name: PulseCheck lint, types and tests
+        entry: uv run python scripts/tasks.py check --local-log
+        language: system
+        pass_filenames: false
+        always_run: true

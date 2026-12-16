@@ -1,0 +1,102 @@
+"""Cross-platform tasks with UTC audit logs; no shell command interpolation."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+from datetime import UTC, datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+TASKS = {
+    "lint": [["ruff", "check", "."], ["ruff", "format", "--check", "."], ["pnpm", "lint"]],
+    "typecheck": [["mypy"], ["pnpm", "typecheck"]],
+    "test": [["pytest"], ["pnpm", "test"]],
+    "build": [["pnpm", "build"]],
+}
+
+
+def executable(name: str) -> str:
+    """Find normal installs plus this workspace's optional local tooling."""
+    found = shutil.which(name)
+    if found:
+        return found
+    candidates = [ROOT / ".venv" / "Scripts" / f"{name}.exe"]
+    if name == "pnpm":
+        candidates.append(ROOT / ".tools" / "node" / "node_modules" / ".bin" / "pnpm.cmd")
+    for candidate in candidates:
+        if candidate.is_file():
+            return str(candidate)
+    raise FileNotFoundError(f"Missing {name}. See README setup instructions.")
+
+
+def run(command: list[str], log_dir: Path, index: int) -> int:
+    started = datetime.now(UTC).isoformat()
+    print(f"[{started}] {' '.join(command)}", flush=True)
+    environment = os.environ.copy()
+    environment["PATH"] = (
+        str(ROOT / ".tools" / "node" / "node_modules" / ".bin")
+        + os.pathsep
+        + environment.get("PATH", "")
+    )
+    node_dir = Path(environment.get("ProgramFiles", "C:/Program Files")) / "nodejs"
+    if node_dir.is_dir():
+        environment["PATH"] = str(node_dir) + os.pathsep + environment.get("PATH", "")
+    try:
+        result = subprocess.run(
+            [executable(command[0]), *command[1:]],
+            cwd=ROOT,
+            env=environment,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            check=False,
+        )
+        output, code = result.stdout + result.stderr, result.returncode
+    except OSError as exc:
+        output, code = str(exc), 127
+    (log_dir / f"{index:02d}-{command[0]}.txt").write_text(output, encoding="utf-8")
+    with (log_dir / "commands.jsonl").open("a", encoding="utf-8") as handle:
+        handle.write(
+            json.dumps(
+                {
+                    "started_utc": started,
+                    "ended_utc": datetime.now(UTC).isoformat(),
+                    "command": command,
+                    "exit_code": code,
+                }
+            )
+            + "\n"
+        )
+    encoding = sys.stdout.encoding or "utf-8"
+    print(output.encode(encoding, errors="backslashreplace").decode(encoding), flush=True)
+    return code
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("task", choices=[*TASKS, "check", "dev", "train", "export", "seed-demo"])
+    parser.add_argument("--local-log", action="store_true", help="Keep hook logs in ignored .cache")
+    args = parser.parse_args()
+    if args.task in {"dev", "train", "export", "seed-demo"}:
+        if args.task == "dev":
+            print("Reminder: your target host is a loud VM. Validate noise conditions and HTTPS.")
+        print(f"'{args.task}' is unavailable in Phase 0; consult docs/phases/phase-0-report.md.")
+        return 2
+    log_root = ROOT / (".cache" if args.local_log else "docs") / "verification"
+    log_dir = log_root / datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
+    log_dir.mkdir(parents=True)
+    tasks = ["lint", "typecheck", "test"] if args.task == "check" else [args.task]
+    commands = [command for task in tasks for command in TASKS[task]]
+    codes = [run(command, log_dir, index) for index, command in enumerate(commands, 1)]
+    print(f"Evidence: {log_dir.relative_to(ROOT)}")
+    return int(any(codes))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

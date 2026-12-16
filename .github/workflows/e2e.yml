@@ -1,0 +1,12 @@
+name: E2E readiness (not implemented)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pending:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "E2E is blocked until Phases 1-4 pass. This is not an E2E pass."
+          exit 1

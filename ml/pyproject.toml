@@ -1,0 +1,10 @@
+[project]
+name = "pulsecheck-ml"
+version = "0.0.0"
+description = "Offline PulseCheck research and training"
+requires-python = ">=3.11,<3.13"
+dependencies = ["pulsecheck-dsp"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

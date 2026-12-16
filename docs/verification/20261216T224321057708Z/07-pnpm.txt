@@ -1,0 +1,38 @@
+
+> pulsecheck-workspace@ test C:\Users\USER\Desktop\acousticproject
+> pnpm --filter @pulsecheck/frontend test
+
+
+> @pulsecheck/frontend@0.0.0 test C:\Users\USER\Desktop\acousticproject\frontend
+> vitest run
+
+C:\Users\USER\Desktop\acousticproject\frontend:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @pulsecheck/frontend@0.0.0 test: `vitest run`
+Exit status 1
+ ELIFECYCLE  Test failed. See above for more details.
+X [ERROR] Cannot read directory "../../..": Access is denied.
+
+X [ERROR] Could not resolve "C:\\Users\\USER\\Desktop\\acousticproject\\frontend\\vitest.config.ts"
+
+failed to load config from C:\Users\USER\Desktop\acousticproject\frontend\vitest.config.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Startup Error ⎯⎯⎯⎯⎯⎯⎯⎯
+Error: Build failed with 2 errors:
+error: Cannot read directory "../../..": Access is denied.
+error: Could not resolve "C:\\Users\\USER\\Desktop\\acousticproject\\frontend\\vitest.config.ts"
+    at failureErrorWithLog (C:\Users\USER\Desktop\acousticproject\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1752:15)
+    at C:\Users\USER\Desktop\acousticproject\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1211:25
+    at runOnEndCallbacks (C:\Users\USER\Desktop\acousticproject\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1592:45)
+    at buildResponseToResult (C:\Users\USER\Desktop\acousticproject\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1209:7)
+    at C:\Users\USER\Desktop\acousticproject\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1236:16
+    at responseCallbacks.<computed> (C:\Users\USER\Desktop\acousticproject\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:886:9)
+    at handleIncomingPacket (C:\Users\USER\Desktop\acousticproject\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:941:12)
+    at Socket.readFromStdout (C:\Users\USER\Desktop\acousticproject\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:864:7)
+    at Socket.emit (node:events:514:20)
+    at addChunk (node:internal/streams/readable:605:12) {
+  errors: [Getter/Setter],
+  warnings: [Getter/Setter]
+}
+
+
+

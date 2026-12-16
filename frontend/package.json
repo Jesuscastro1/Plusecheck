@@ -1,0 +1,20 @@
+{
+  "name": "@pulsecheck/frontend",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "lint": "eslint src tests && prettier --check src tests *.json *.mjs *.ts",
+    "format": "prettier --write src tests *.json *.mjs *.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "eslint": "^9.0.0",
+    "prettier": "^3.0.0",
+    "typescript": "^5.0.0",
+    "typescript-eslint": "^8.0.0",
+    "vitest": "^3.0.0"
+  }
+}

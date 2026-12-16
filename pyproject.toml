@@ -1,0 +1,35 @@
+[project]
+name = "pulsecheck-workspace"
+version = "0.0.0"
+description = "PulseCheck acoustic diagnostic research workspace"
+requires-python = ">=3.11,<3.13"
+dependencies = []
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["packages/pulsecheck-dsp", "ml", "backend"]
+
+[tool.uv.sources]
+pulsecheck-dsp = { workspace = true }
+
+[dependency-groups]
+dev = ["ruff>=0.9", "mypy>=1.14", "pytest>=8", "pre-commit>=4"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+extend-exclude = [".tools", ".cache"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["packages/pulsecheck-dsp/src", "backend/app", "ml/src", "scripts"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "packages/pulsecheck-dsp/tests", "ml/tests", "backend/tests"]
+addopts = "-ra --strict-markers"

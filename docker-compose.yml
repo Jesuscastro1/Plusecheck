@@ -1,0 +1,3 @@
+# Phase 0 skeleton only. No app services exist before the relevant gates pass.
+name: pulsecheck
+services: {}

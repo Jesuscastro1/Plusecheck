@@ -1,0 +1,11 @@
+{
+  "name": "pulsecheck-workspace",
+  "private": true,
+  "scripts": {
+    "lint": "pnpm --filter @pulsecheck/frontend lint",
+    "typecheck": "pnpm --filter @pulsecheck/frontend typecheck",
+    "test": "pnpm --filter @pulsecheck/frontend test",
+    "build": "pnpm --filter @pulsecheck/frontend build"
+  },
+  "packageManager": "pnpm@10.34.10"
+}
