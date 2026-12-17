@@ -1,0 +1,11 @@
+seed: 42
+epochs: 50
+batch_size: 32
+learning_rate: 0.001
+patience: 7
+device: cpu
+threads: 2
+features: ml/configs/features.yaml
+manifest: ml/data/manifests/splits.csv
+audio_root: ml/data/raw/mimii
+output: ml/artifacts/runs

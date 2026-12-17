@@ -3,7 +3,7 @@ name = "pulsecheck-dsp"
 version = "0.0.0"
 description = "Shared PulseCheck signal processing; implementation begins in Phase 1"
 requires-python = ">=3.11,<3.13"
-dependencies = []
+dependencies = ["numpy>=1.26,<3", "soundfile>=0.13", "soxr>=0.5", "pydantic>=2.10,<3"]
 
 [build-system]
 requires = ["hatchling"]

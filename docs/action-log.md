@@ -35,3 +35,19 @@ diffs; verification logs preserve command evidence, including failures.
 | 16:46:35 | Installed pre-commit hook and revalidated scaffold + build | All checks and TypeScript build passed; cache warning persisted. |
 | 16:46:44 | Checked staged diff before first commit | Git whitespace check objected to blank lines in raw command output. Added a verification-only whitespace attribute to preserve exact logs; source whitespace checks remain enabled. |
 | 16:47 | Adjusted hook evidence destination | Hook runs write ignored local logs to avoid making the working tree dirty on every commit; explicit checks still produce committed audit evidence. |
+| 16:47 | Committed and pushed a7dac01 | Pre-commit checks passed; private GitHub repository now contains the scaffold, README and audit evidence. |
+| 16:47–16:48 | Retrieved official MIMII metadata | Verified license identifier cc-by-sa-4.0, archive sizes and MD5 checksums. Requested 17.82 GB download decision asynchronously; no audio downloaded. |
+| 16:48:05 | Verified remote CI | Run 49924568349 completed successfully for a7dac01. Updated Phase 0 report to passed before writing the Phase 1 plan. |
+| 16:48–16:50 | Added shared DSP and Phase 1 configuration | Typed config, WAV channel selection, SoXR HQ, fixed normalization, Mel twins, patching, bands and provisional quality checks. |
+| 16:50 | Resolved Phase 1 dependencies | Installed CPU-only Torch 2.16.0+cpu and DSP/research/testing dependencies; uv lock updated. No real dataset transfer. |
+| 16:50–16:52 | Added download, manifest and split pipeline | Official metadata, bounded transfers, checksum verification, ZIP preflight, source hashes, deterministic seen/unseen split protocols. |
+| 16:52–16:54 | Added autoencoder training and reporting | Training-only feature statistics, bounded patch cache, deterministic seeds, best checkpoint, TensorBoard, grouped metrics and histograms. |
+| 16:54–16:55 | Added DSP and data/training tests; resolved lint/type findings | Replaced method-level LRU cache with per-instance bounded cache; explicit manifest field parsing; immutable default config singleton; formatting and typing passed. |
+| 16:55:46 | Ran first full Phase 1 checks | 32 Python tests + 1 frontend test passed. NumPy/Torch/librosa parity and exact same-seed synthetic training replay passed. |
+| 16:56–16:57 | Reviewed quality edge cases and test environment | Added finite-config/duration validation; AC RMS rejects DC-only signals while raw clipping stays intact; moved pytest cache into workspace cache. One patch context mismatch was corrected without partial edits. |
+| 16:57:07 | Re-ran checks after fixes | 33 Python tests + 1 frontend test passed; previous pytest cache warning resolved. |
+| 16:58–16:59 | Updated README, six Phase 1 ADRs, model/data notes and interim report | Documented actual implementation, protocol differences, provisional thresholds, blocked real metrics and required resume steps. |
+| 16:59 | Checked installed Torch hardware mode and DCASE reference | CPU-only build reports no CUDA; no GPU incompatibility claim. Recorded published DCASE fan/pump baseline context with explicit protocol caveat. |
+| 17:00 | Tightened download disk budget | Require archive storage plus maximum extraction allowance (5x compressed total); no data download attempted. |
+| 20:40 | New agent session resumed from phase-1 report; found Phase 1 work uncommitted | Re-ran `scripts/tasks.py check`: 33 Python + 1 frontend tests passed (evidence `docs/verification/20261217T024038764284Z`). Disk: 210 GB free on C:, which covers the downloader's ~89 GB requirement. |
+| 20:42 | Committed and pushed Phase 1 code as an interim commit | The real-data gate is still blocked: the 17.82 GB MIMII download is waiting on explicit user approval. |

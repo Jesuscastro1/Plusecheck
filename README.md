@@ -4,9 +4,10 @@ Acoustic diagnostic research for fans and pumps, with planned phone and laptop
 recording. The GitHub repository is named **Plusecheck**, as requested; the product
 is **PulseCheck**.
 
-**Current status: Phase 0 scaffold. No diagnostic web app, trained model, API,
-or anomaly detection is available yet.** See the [phase report](docs/phases/phase-0-report.md)
-for the gate status and [action timeline](docs/action-log.md) for changes and failures.
+**Current status: Phase 0 passed; Phase 1 DSP and research pipeline implemented,
+real-data gate blocked on download approval.** No diagnostic web app, validated
+model or API is available yet. See the [Phase 1 report](docs/phases/phase-1-report.md)
+and [action timeline](docs/action-log.md) for changes, failures and next steps.
 
 PulseCheck will flag deviation from a machine's healthy baseline and suggest
 inspection steps. It will not identify a definitive fault. It is not a safety
@@ -64,14 +65,55 @@ under Program Files when needed. Restricted execution environments may block
 esbuild's parent-directory lookup; run normally in a trusted developer terminal
 or request the environment's command approval. Do not disable security controls.
 
-`make dev`, `make train`, `make export` and `make seed-demo` intentionally exit
+`make dev`, `make export` and `make seed-demo` intentionally exit
 with an unavailable message until their phases are implemented. Compose files
 are empty skeletons; `docker compose up` does not start a demo.
 
+## Phase 1 research workflow
+
+The defaults use CPU-only PyTorch from the official CPU wheel index. The NVIDIA
+device has not been validated for training; a CPU build reporting no CUDA does
+not establish that the hardware cannot run a compatible GPU build.
+
+Inspect the dataset metadata without downloading audio:
+
+```sh
+uv run pulsecheck-download
+```
+
+The selected official 6 dB fan and pump archives total **17,817,750,669 bytes**
+(17.82 GB compressed), plus extraction space. Download approval is pending.
+The command defaults to a 5 GB budget and will refuse the full selection. Only
+after approving the larger transfer, use:
+
+```sh
+uv run pulsecheck-download --download --max-download-gb 18
+uv run pulsecheck-manifest --root ml/data/raw/mimii --output ml/data/manifests/mimii.csv
+uv run pulsecheck-split ml/data/manifests/mimii.csv --output ml/data/manifests/splits.csv
+uv run pulsecheck-train --machine fan
+uv run pulsecheck-train --machine pump
+```
+
+`make train` runs both model families with `ml/configs/baseline_ae.yaml`. It never
+downloads audio implicitly. Run from the repository root. Artifacts include best
+weights, feature configuration, training-only normalization, TensorBoard logs,
+per-recording scores, grouped metrics and score histograms in ignored
+`ml/artifacts/runs/`. These research artifacts are not deployable model cards.
+
+The downloader verifies official license metadata, sizes and published checksums,
+refuses ZIP traversal and overwrites, and requires estimated free disk space.
+An interrupted extraction must be inspected before retrying; no destructive
+automatic cleanup is performed. Preserve the raw data and provenance together.
+
+Held-out machine IDs never appear in training or validation. The separate
+`test_seen` protocol measures new recordings from known units; report it separately
+from `test_unseen`. A shared source hash cannot appear twice in the manifest.
+See [ADR 0009](docs/adr/0009-splits.md) for this explicit distinction.
+
 ## Layout and audit trail
 
-- `packages/pulsecheck-dsp`: the sole future preprocessing implementation.
-- `ml`: offline data preparation, experiments and export; excluded from serving.
+- `packages/pulsecheck-dsp`: shared WAV, resampling, normalization, Mel, patch and quality code.
+- `ml`: data preparation and CPU autoencoder research; export still pending.
 - `backend`: future API, storage and inference.
 - `frontend`: TypeScript toolchain now; guided recording UI later.
 - `docs/adr`: architectural decisions, including pending implementation details.
@@ -115,6 +157,6 @@ the checks before each commit. Keep datasets, recordings, model weights, secrets
 and local tools out of Git. CI currently validates the scaffold only; the manual
 E2E workflow fails explicitly until the real end-to-end suite is implemented.
 
-Code is [MIT licensed](LICENSE). Dataset licensing must be verified at download
+Code is [MIT licensed](LICENSE). Dataset licensing is checked at download
 time; the code license does not relicense data or establish weight redistribution
 rights.

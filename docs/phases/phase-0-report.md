@@ -1,6 +1,11 @@
 # Phase 0 report
 
-Status: local scaffold checks pass; remote CI verification pending.
+Status: **passed**. Local checks and GitHub CI succeeded for scaffold commit
+`a7dac01f9f5c54a6b53ed777c0a3eea7f0058fc8`.
+
+Remote evidence: [GitHub Actions run 49924568349](https://github.com/Jesuscastro1/Plusecheck/actions/runs/49924568349),
+observed completed / success at 2026-12-16 22:48 UTC. This report was updated
+before Phase 1 started.
 
 ## Built
 
@@ -24,8 +29,8 @@ Evidence: `docs/verification/20261216T224345681306Z`.
 | TypeScript | Pass |
 | pytest | 4 passed; non-fatal cache permission warning |
 | Vitest | 1 passed |
-| Remote GitHub Actions | Pending |
-| Full phase gate | Pending remote CI |
+| Remote GitHub Actions | Pass on Linux / Node 22 |
+| Full phase gate | Pass |
 
 Tests verify scaffold wiring and dependency boundaries only. They establish no
 audio-processing accuracy or diagnostic capability. The build task is currently
@@ -45,7 +50,7 @@ a TypeScript check, not a Next.js bundle.
 ## Limitations and next gate
 
 No datasets, training, metrics, backend routes, browser recorder, Docker app or
-release exists. Phase 1 must wait for remote CI. Dataset metadata and download
+release exists. Phase 1 may now begin. Dataset metadata and download
 size must be reviewed before training; large archive downloads need a concrete
 decision under the brief. The user-provided GPU answer was ambiguous and the
 target remains **loud VM**; remind the user before any web launch.

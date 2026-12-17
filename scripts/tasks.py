@@ -17,6 +17,7 @@ TASKS = {
     "typecheck": [["mypy"], ["pnpm", "typecheck"]],
     "test": [["pytest"], ["pnpm", "test"]],
     "build": [["pnpm", "build"]],
+    "train": [["pulsecheck-train", "--machine", "fan"], ["pulsecheck-train", "--machine", "pump"]],
 }
 
 
@@ -80,13 +81,13 @@ def run(command: list[str], log_dir: Path, index: int) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("task", choices=[*TASKS, "check", "dev", "train", "export", "seed-demo"])
+    parser.add_argument("task", choices=[*TASKS, "check", "dev", "export", "seed-demo"])
     parser.add_argument("--local-log", action="store_true", help="Keep hook logs in ignored .cache")
     args = parser.parse_args()
-    if args.task in {"dev", "train", "export", "seed-demo"}:
+    if args.task in {"dev", "export", "seed-demo"}:
         if args.task == "dev":
             print("Reminder: your target host is a loud VM. Validate noise conditions and HTTPS.")
-        print(f"'{args.task}' is unavailable in Phase 0; consult docs/phases/phase-0-report.md.")
+        print(f"'{args.task}' is not implemented yet; consult docs/phases/phase-1-report.md.")
         return 2
     log_root = ROOT / (".cache" if args.local_log else "docs") / "verification"
     log_dir = log_root / datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")

@@ -1,0 +1,95 @@
+"""Deterministic CPU training, validation and best-checkpoint restoration."""
+
+from __future__ import annotations
+
+import random
+from copy import deepcopy
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import torch
+from pulsecheck_ml.data.dataset import PatchDataset
+from pulsecheck_ml.models.conv_ae import ConvAutoencoder
+from torch import Tensor
+from torch.utils.data import DataLoader
+from torch.utils.tensorboard import SummaryWriter
+
+
+def seed_everything(seed: int, threads: int = 2) -> None:
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    torch.set_num_threads(threads)
+    torch.use_deterministic_algorithms(True)
+
+
+def epoch_loss(
+    model: ConvAutoencoder, loader: DataLoader[Tensor], optimizer: torch.optim.Optimizer | None
+) -> float:
+    model.train(optimizer is not None)
+    total, count = 0.0, 0
+    with torch.set_grad_enabled(optimizer is not None):
+        for batch in loader:
+            output = model(batch)
+            loss = (output - batch).square().mean()
+            if optimizer is not None:
+                optimizer.zero_grad()
+                loss.backward()
+                optimizer.step()
+            total += float(loss.detach()) * batch.shape[0]
+            count += batch.shape[0]
+    if not count:
+        raise ValueError("Empty training or validation loader")
+    return total / count
+
+
+def train_model(
+    train: PatchDataset,
+    validation: PatchDataset,
+    output: Path,
+    *,
+    seed: int,
+    threads: int,
+    batch_size: int,
+    learning_rate: float,
+    epochs: int,
+    patience: int,
+) -> tuple[ConvAutoencoder, list[dict[str, Any]]]:
+    seed_everything(seed, threads)
+    model = ConvAutoencoder()
+    optimizer = torch.optim.Adam(model.parameters(), lr=learning_rate)
+    generator = torch.Generator().manual_seed(seed)
+    train_loader = DataLoader(
+        train, batch_size=batch_size, shuffle=True, generator=generator, num_workers=0
+    )
+    validation_loader = DataLoader(validation, batch_size=batch_size, num_workers=0)
+    best_loss, stale = float("inf"), 0
+    best_weights = deepcopy(model.state_dict())
+    history = []
+    with SummaryWriter(str(output / "tensorboard")) as writer:
+        for epoch in range(epochs):
+            training_loss = epoch_loss(model, train_loader, optimizer)
+            validation_loss = epoch_loss(model, validation_loader, None)
+            if not np.isfinite([training_loss, validation_loss]).all():
+                raise ValueError("Non-finite training loss")
+            history.append(
+                {
+                    "epoch": epoch + 1,
+                    "train_loss": training_loss,
+                    "validation_loss": validation_loss,
+                }
+            )
+            writer.add_scalar("loss/train", training_loss, epoch)
+            writer.add_scalar("loss/validation", validation_loss, epoch)
+            if validation_loss < best_loss:
+                best_loss, stale = validation_loss, 0
+                best_weights = deepcopy(model.state_dict())
+                torch.save(best_weights, output / "best.pt")
+            else:
+                stale += 1
+            if stale >= patience:
+                break
+    model.load_state_dict(best_weights)
+    model.eval()
+    return model, history

@@ -1,0 +1,20 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.15, pytest-9.2.0, pluggy-1.7.0
+rootdir: C:\Users\USER\Desktop\acousticproject
+configfile: pyproject.toml
+testpaths: tests, packages/pulsecheck-dsp/tests, ml/tests, backend/tests
+plugins: hypothesis-6.177.0, platformdirs-4.15.1
+collected 32 items
+
+tests\test_architecture.py ....                                          [ 12%]
+packages\pulsecheck-dsp\tests\test_dsp.py ..................             [ 68%]
+ml\tests\test_data_pipeline.py .........                                 [ 96%]
+ml\tests\test_training.py .                                              [100%]
+
+============================== warnings summary ===============================
+.venv\Lib\site-packages\_pytest\cacheprovider.py:487
+  C:\Users\USER\Desktop\acousticproject\.venv\Lib\site-packages\_pytest\cacheprovider.py:487: PytestCacheWarning: could not create cache path C:\Users\USER\Desktop\acousticproject\.pytest_cache\v\cache\nodeids: [WinError 5] Access is denied: 'C:\\Users\\USER\\Desktop\\acousticproject\\.pytest_cache\\v\\cache'
+    config.cache.set("cache/nodeids", sorted(str(n) for n in self.cached_nodeids))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================= 32 passed, 1 warning in 35.28s ========================

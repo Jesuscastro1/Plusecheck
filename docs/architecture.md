@@ -1,6 +1,7 @@
 # Architecture status
 
-Phase 0 establishes package boundaries, not running services.
+Phase 0 established package boundaries. Phase 1 implements DSP and offline
+research, but there are still no running API or browser services.
 
 ```mermaid
 flowchart TD
@@ -18,4 +19,12 @@ The future request flow is upload → raw-signal quality gate → shared DSP →
 ONNX inference → asset calibration → non-definitive inspection checklist.
 Failed recording quality must return `recording_rejected` without a score.
 
-See ADRs 0001–0006 and the preserved reference brief for the planned full system.
+The shared DSP uses channel zero, SoXR HQ resampling, DC removal with fixed gain,
+HTK Mel triangles with area normalization, natural-log power, and 32-frame
+patches. NumPy and Torch share filterbank definitions; librosa is test-only.
+
+Training splits files before computing statistics or patches. Every source hash
+is checked again before training; per-Mel standardization uses training normals
+only. A bounded per-instance patch cache avoids retaining entire datasets.
+
+See ADRs and the preserved reference brief for the planned full system.

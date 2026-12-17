@@ -1,0 +1,10 @@
+sr: 16000
+n_fft: 1024
+hop: 512
+n_mels: 64
+fmin: 20.0
+fmax: 8000.0
+patch_frames: 32
+patch_hop: 16
+epsilon: 1.0e-10
+gain_db: 0.0

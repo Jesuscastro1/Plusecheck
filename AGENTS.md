@@ -16,4 +16,6 @@ The user's explicit instructions take precedence over the reference brief in
 - Keep DSP shared between ML and backend; backend must never import training code.
 - Use CPU-safe training defaults until PyTorch CUDA availability is verified.
 
-Current work and blockers are in `docs/phases/phase-0-report.md`.
+Current work and blockers are in `docs/phases/phase-1-report.md`.
+Phase 0 passed remote CI; Phase 1 has code and synthetic verification, but real
+dataset downloads, metrics and gate completion remain pending explicit approval.

@@ -1,0 +1,51 @@
+import json
+from dataclasses import replace
+from pathlib import Path
+
+import numpy as np
+import pytest
+import soundfile as sf
+import yaml
+from pulsecheck_dsp.config import FeatureConfig
+from pulsecheck_ml.data.dataset import fit_standardization
+from pulsecheck_ml.data.manifest import build_manifest, write_manifest
+from pulsecheck_ml.data.splits import split_recordings
+from pulsecheck_ml.training.train import TrainingConfig, run_training
+
+
+def test_synthetic_training_reproduces_and_saves_evidence(tmp_path: Path) -> None:
+    # Generated tones exercise code only; these are not real diagnostic performance evidence.
+    for unit in ("id_00", "id_02"):
+        for index in range(7):
+            label = "normal" if index < 5 else "abnormal"
+            path = tmp_path / "audio" / "fan" / unit / label / f"{index}.wav"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            frequency = 200 + index * 3 + (70 if unit == "id_02" else 0)
+            samples = np.sin(np.arange(80000) * 2 * np.pi * frequency / 16000) * 0.1
+            sf.write(path, samples, 16000, subtype="PCM_16")
+    rows = split_recordings(build_manifest(tmp_path / "audio"))
+    manifest = tmp_path / "splits.csv"
+    write_manifest(rows, manifest)
+    feature_path = tmp_path / "features.yaml"
+    feature_path.write_text(yaml.safe_dump(FeatureConfig().model_dump()))
+    config = TrainingConfig(
+        epochs=1,
+        batch_size=8,
+        features=feature_path,
+        manifest=manifest,
+        audio_root=tmp_path / "audio",
+        output=tmp_path / "runs",
+    )
+    first = run_training(config, "fan")
+    second = run_training(config, "fan")
+    a, b = [json.loads((path / "results.json").read_text()) for path in (first, second)]
+    assert a["history"] == b["history"]
+    assert a["metrics"] == b["metrics"]
+    assert a["normalization"]["fit_split"] == "train_normal_only"
+    assert not a["deployment_ready"]
+    assert (first / "best.pt").is_file()
+    assert (first / "score-histogram.png").is_file()
+    with pytest.raises(ValueError, match="training-normal"):
+        fit_standardization(
+            [replace(rows[0], split="test_seen")], tmp_path / "audio", FeatureConfig()
+        )
