@@ -1,0 +1,848 @@
+[
+  {
+    "machine_type": "fan",
+    "target": "id_00",
+    "n_normal": 108,
+    "n_abnormal": 100,
+    "rms_dbfs_normal_mean": -46.25382750761429,
+    "rms_dbfs_abnormal_mean": -44.13076472245668,
+    "spearman_score_vs_rms": {
+      "welch_raw_knn1": 0.02904818293834312,
+      "welch_lvlnorm_knn1": 0.3616014039355,
+      "env_raw_knn1": 0.01533687517669211
+    },
+    "welch_raw_absz": {
+      "mean_absz_normal": 2.479152972572794,
+      "mean_absz_abnormal": 2.7721512134761848,
+      "top_bands_abn_minus_norm": [
+        {
+          "band_hz": [
+            498.6,
+            518.7
+          ],
+          "diff": 5.017
+        },
+        {
+          "band_hz": [
+            518.7,
+            539.7
+          ],
+          "diff": 4.75
+        },
+        {
+          "band_hz": [
+            200.3,
+            208.4
+          ],
+          "diff": 1.689
+        },
+        {
+          "band_hz": [
+            561.5,
+            584.2
+          ],
+          "diff": 1.636
+        },
+        {
+          "band_hz": [
+            442.6,
+            460.5
+          ],
+          "diff": 1.591
+        },
+        {
+          "band_hz": [
+            1017.8,
+            1059.0
+          ],
+          "diff": -1.426
+        },
+        {
+          "band_hz": [
+            479.2,
+            498.6
+          ],
+          "diff": 1.283
+        },
+        {
+          "band_hz": [
+            275.1,
+            286.2
+          ],
+          "diff": -1.271
+        }
+      ],
+      "mean_signed_z_normal": -1.703314835541706,
+      "mean_signed_z_abnormal": -1.7376323990704927
+    },
+    "welch_lvlnorm_absz": {
+      "mean_absz_normal": 1.8981924502067269,
+      "mean_absz_abnormal": 2.207205143888176,
+      "top_bands_abn_minus_norm": [
+        {
+          "band_hz": [
+            498.6,
+            518.7
+          ],
+          "diff": 3.988
+        },
+        {
+          "band_hz": [
+            518.7,
+            539.7
+          ],
+          "diff": 1.961
+        },
+        {
+          "band_hz": [
+            208.4,
+            216.8
+          ],
+          "diff": 1.942
+        },
+        {
+          "band_hz": [
+            200.3,
+            208.4
+          ],
+          "diff": 1.782
+        },
+        {
+          "band_hz": [
+            1017.8,
+            1059.0
+          ],
+          "diff": -1.299
+        },
+        {
+          "band_hz": [
+            1704.2,
+            1773.1
+          ],
+          "diff": 1.127
+        },
+        {
+          "band_hz": [
+            102.1,
+            106.2
+          ],
+          "diff": 1.117
+        },
+        {
+          "band_hz": [
+            98.1,
+            102.1
+          ],
+          "diff": 1.117
+        }
+      ],
+      "mean_signed_z_normal": -0.346978180732514,
+      "mean_signed_z_abnormal": -0.42785580488095654
+    }
+  },
+  {
+    "machine_type": "fan",
+    "target": "id_02",
+    "n_normal": 108,
+    "n_abnormal": 100,
+    "rms_dbfs_normal_mean": -44.84415524560399,
+    "rms_dbfs_abnormal_mean": -45.7718692052193,
+    "spearman_score_vs_rms": {
+      "welch_raw_knn1": 0.3269017405173011,
+      "welch_lvlnorm_knn1": 0.08339467549993865,
+      "env_raw_knn1": 0.293584942898444
+    },
+    "welch_raw_absz": {
+      "mean_absz_normal": 1.7869448865175204,
+      "mean_absz_abnormal": 1.5951472948850778,
+      "top_bands_abn_minus_norm": [
+        {
+          "band_hz": [
+            322.3,
+            335.4
+          ],
+          "diff": -3.393
+        },
+        {
+          "band_hz": [
+            425.4,
+            442.6
+          ],
+          "diff": -1.943
+        },
+        {
+          "band_hz": [
+            408.9,
+            425.4
+          ],
+          "diff": -1.85
+        },
+        {
+          "band_hz": [
+            335.4,
+            348.9
+          ],
+          "diff": -1.683
+        },
+        {
+          "band_hz": [
+            393.0,
+            408.9
+          ],
+          "diff": -1.477
+        },
+        {
+          "band_hz": [
+            309.8,
+            322.3
+          ],
+          "diff": -1.232
+        },
+        {
+          "band_hz": [
+            264.4,
+            275.1
+          ],
+          "diff": 1.156
+        },
+        {
+          "band_hz": [
+            275.1,
+            286.2
+          ],
+          "diff": 1.147
+        }
+      ],
+      "mean_signed_z_normal": 0.7820779781047328,
+      "mean_signed_z_abnormal": 0.5561891530759474
+    },
+    "welch_lvlnorm_absz": {
+      "mean_absz_normal": 1.8426097984774605,
+      "mean_absz_abnormal": 1.728731886356992,
+      "top_bands_abn_minus_norm": [
+        {
+          "band_hz": [
+            408.9,
+            425.4
+          ],
+          "diff": -2.81
+        },
+        {
+          "band_hz": [
+            498.6,
+            518.7
+          ],
+          "diff": 2.479
+        },
+        {
+          "band_hz": [
+            442.6,
+            460.5
+          ],
+          "diff": 2.26
+        },
+        {
+          "band_hz": [
+            425.4,
+            442.6
+          ],
+          "diff": -1.763
+        },
+        {
+          "band_hz": [
+            479.2,
+            498.6
+          ],
+          "diff": 1.619
+        },
+        {
+          "band_hz": [
+            322.3,
+            335.4
+          ],
+          "diff": -1.566
+        },
+        {
+          "band_hz": [
+            275.1,
+            286.2
+          ],
+          "diff": 1.551
+        },
+        {
+          "band_hz": [
+            1919.5,
+            1997.1
+          ],
+          "diff": -1.498
+        }
+      ],
+      "mean_signed_z_normal": 0.21101744410621137,
+      "mean_signed_z_abnormal": 0.173019189837627
+    }
+  },
+  {
+    "machine_type": "fan",
+    "target": "id_04",
+    "n_normal": 108,
+    "n_abnormal": 100,
+    "rms_dbfs_normal_mean": -45.512995958020596,
+    "rms_dbfs_abnormal_mean": -44.02575023161109,
+    "spearman_score_vs_rms": {
+      "welch_raw_knn1": 0.8403370085292281,
+      "welch_lvlnorm_knn1": 0.5684498567793762,
+      "env_raw_knn1": 0.6358315597446031
+    },
+    "welch_raw_absz": {
+      "mean_absz_normal": 0.7931794280198973,
+      "mean_absz_abnormal": 1.2603996645030981,
+      "top_bands_abn_minus_norm": [
+        {
+          "band_hz": [
+            234.7,
+            244.2
+          ],
+          "diff": 3.83
+        },
+        {
+          "band_hz": [
+            102.1,
+            106.2
+          ],
+          "diff": 3.686
+        },
+        {
+          "band_hz": [
+            98.1,
+            102.1
+          ],
+          "diff": 3.686
+        },
+        {
+          "band_hz": [
+            244.2,
+            254.1
+          ],
+          "diff": 3.632
+        },
+        {
+          "band_hz": [
+            254.1,
+            264.4
+          ],
+          "diff": 2.643
+        },
+        {
+          "band_hz": [
+            90.6,
+            94.3
+          ],
+          "diff": 2.569
+        },
+        {
+          "band_hz": [
+            94.3,
+            98.1
+          ],
+          "diff": 2.569
+        },
+        {
+          "band_hz": [
+            106.2,
+            110.5
+          ],
+          "diff": 2.34
+        }
+      ],
+      "mean_signed_z_normal": 0.5053529326670717,
+      "mean_signed_z_abnormal": 0.9222117948670743
+    },
+    "welch_lvlnorm_absz": {
+      "mean_absz_normal": 0.7632625644877309,
+      "mean_absz_abnormal": 1.129085200897198,
+      "top_bands_abn_minus_norm": [
+        {
+          "band_hz": [
+            234.7,
+            244.2
+          ],
+          "diff": 2.444
+        },
+        {
+          "band_hz": [
+            377.7,
+            393.0
+          ],
+          "diff": 2.233
+        },
+        {
+          "band_hz": [
+            102.1,
+            106.2
+          ],
+          "diff": 2.029
+        },
+        {
+          "band_hz": [
+            98.1,
+            102.1
+          ],
+          "diff": 2.029
+        },
+        {
+          "band_hz": [
+            460.5,
+            479.2
+          ],
+          "diff": -1.876
+        },
+        {
+          "band_hz": [
+            225.6,
+            234.7
+          ],
+          "diff": 1.832
+        },
+        {
+          "band_hz": [
+            479.2,
+            498.6
+          ],
+          "diff": 1.752
+        },
+        {
+          "band_hz": [
+            244.2,
+            254.1
+          ],
+          "diff": 1.593
+        }
+      ],
+      "mean_signed_z_normal": 0.14759888972420412,
+      "mean_signed_z_abnormal": 0.25431155660438376
+    }
+  },
+  {
+    "machine_type": "pump",
+    "target": "id_00",
+    "n_normal": 108,
+    "n_abnormal": 100,
+    "rms_dbfs_normal_mean": -46.98872585344413,
+    "rms_dbfs_abnormal_mean": -41.98835058446888,
+    "spearman_score_vs_rms": {
+      "welch_raw_knn1": 0.4552642247150256,
+      "welch_lvlnorm_knn1": 0.562295637238429,
+      "env_raw_knn1": 0.4968702159777674
+    },
+    "welch_raw_absz": {
+      "mean_absz_normal": 0.8676548677102933,
+      "mean_absz_abnormal": 2.02292876639235,
+      "top_bands_abn_minus_norm": [
+        {
+          "band_hz": [
+            442.6,
+            460.5
+          ],
+          "diff": 5.297
+        },
+        {
+          "band_hz": [
+            460.5,
+            479.2
+          ],
+          "diff": 4.474
+        },
+        {
+          "band_hz": [
+            479.2,
+            498.6
+          ],
+          "diff": 3.495
+        },
+        {
+          "band_hz": [
+            335.4,
+            348.9
+          ],
+          "diff": 3.481
+        },
+        {
+          "band_hz": [
+            393.0,
+            408.9
+          ],
+          "diff": 3.377
+        },
+        {
+          "band_hz": [
+            518.7,
+            539.7
+          ],
+          "diff": 3.367
+        },
+        {
+          "band_hz": [
+            377.7,
+            393.0
+          ],
+          "diff": 3.363
+        },
+        {
+          "band_hz": [
+            348.9,
+            363.0
+          ],
+          "diff": 3.353
+        }
+      ],
+      "mean_signed_z_normal": 0.10898223192341298,
+      "mean_signed_z_abnormal": 1.0488222911407592
+    },
+    "welch_lvlnorm_absz": {
+      "mean_absz_normal": 0.8790523472082844,
+      "mean_absz_abnormal": 1.5097206695020768,
+      "top_bands_abn_minus_norm": [
+        {
+          "band_hz": [
+            442.6,
+            460.5
+          ],
+          "diff": 4.023
+        },
+        {
+          "band_hz": [
+            460.5,
+            479.2
+          ],
+          "diff": 2.941
+        },
+        {
+          "band_hz": [
+            335.4,
+            348.9
+          ],
+          "diff": 2.729
+        },
+        {
+          "band_hz": [
+            393.0,
+            408.9
+          ],
+          "diff": 2.686
+        },
+        {
+          "band_hz": [
+            348.9,
+            363.0
+          ],
+          "diff": 2.539
+        },
+        {
+          "band_hz": [
+            377.7,
+            393.0
+          ],
+          "diff": 2.409
+        },
+        {
+          "band_hz": [
+            479.2,
+            498.6
+          ],
+          "diff": 2.271
+        },
+        {
+          "band_hz": [
+            134.7,
+            140.2
+          ],
+          "diff": 1.978
+        }
+      ],
+      "mean_signed_z_normal": 0.11893791962344305,
+      "mean_signed_z_abnormal": 0.18870983695850566
+    }
+  },
+  {
+    "machine_type": "pump",
+    "target": "id_02",
+    "n_normal": 108,
+    "n_abnormal": 100,
+    "rms_dbfs_normal_mean": -45.67126537980588,
+    "rms_dbfs_abnormal_mean": -42.984833297883014,
+    "spearman_score_vs_rms": {
+      "welch_raw_knn1": 0.7343897521243058,
+      "welch_lvlnorm_knn1": 0.2624484592447979,
+      "env_raw_knn1": 0.4227448752620377
+    },
+    "welch_raw_absz": {
+      "mean_absz_normal": 1.108288767009431,
+      "mean_absz_abnormal": 1.5588931909297912,
+      "top_bands_abn_minus_norm": [
+        {
+          "band_hz": [
+            1454.3,
+            1513.1
+          ],
+          "diff": 1.759
+        },
+        {
+          "band_hz": [
+            1513.1,
+            1574.3
+          ],
+          "diff": 1.728
+        },
+        {
+          "band_hz": [
+            2968.9,
+            3089.0
+          ],
+          "diff": 1.545
+        },
+        {
+          "band_hz": [
+            3619.9,
+            3766.3
+          ],
+          "diff": 1.519
+        },
+        {
+          "band_hz": [
+            1919.5,
+            1997.1
+          ],
+          "diff": 1.46
+        },
+        {
+          "band_hz": [
+            3089.0,
+            3213.9
+          ],
+          "diff": 1.397
+        },
+        {
+          "band_hz": [
+            5599.0,
+            5825.5
+          ],
+          "diff": 1.332
+        },
+        {
+          "band_hz": [
+            3213.9,
+            3343.9
+          ],
+          "diff": 1.277
+        }
+      ],
+      "mean_signed_z_normal": 0.41980177057202156,
+      "mean_signed_z_abnormal": 0.9935184594763199
+    },
+    "welch_lvlnorm_absz": {
+      "mean_absz_normal": 1.1638596140857917,
+      "mean_absz_abnormal": 1.1841445426942996,
+      "top_bands_abn_minus_norm": [
+        {
+          "band_hz": [
+            1454.3,
+            1513.1
+          ],
+          "diff": 1.424
+        },
+        {
+          "band_hz": [
+            1513.1,
+            1574.3
+          ],
+          "diff": 1.087
+        },
+        {
+          "band_hz": [
+            87.1,
+            90.6
+          ],
+          "diff": -0.87
+        },
+        {
+          "band_hz": [
+            80.5,
+            83.7
+          ],
+          "diff": -0.87
+        },
+        {
+          "band_hz": [
+            83.7,
+            87.1
+          ],
+          "diff": -0.87
+        },
+        {
+          "band_hz": [
+            275.1,
+            286.2
+          ],
+          "diff": -0.721
+        },
+        {
+          "band_hz": [
+            3619.9,
+            3766.3
+          ],
+          "diff": 0.718
+        },
+        {
+          "band_hz": [
+            834.8,
+            868.5
+          ],
+          "diff": 0.699
+        }
+      ],
+      "mean_signed_z_normal": 0.0799744691711051,
+      "mean_signed_z_abnormal": 0.05766656586403128
+    }
+  },
+  {
+    "machine_type": "pump",
+    "target": "id_04",
+    "n_normal": 108,
+    "n_abnormal": 100,
+    "rms_dbfs_normal_mean": -45.23912320782174,
+    "rms_dbfs_abnormal_mean": -44.99885218053603,
+    "spearman_score_vs_rms": {
+      "welch_raw_knn1": 0.2420441876963616,
+      "welch_lvlnorm_knn1": 0.3024062131613619,
+      "env_raw_knn1": -0.023492716284478295
+    },
+    "welch_raw_absz": {
+      "mean_absz_normal": 1.9601072953913377,
+      "mean_absz_abnormal": 1.6564674231626608,
+      "top_bands_abn_minus_norm": [
+        {
+          "band_hz": [
+            2249.4,
+            2340.3
+          ],
+          "diff": -4.479
+        },
+        {
+          "band_hz": [
+            2161.9,
+            2249.4
+          ],
+          "diff": -4.155
+        },
+        {
+          "band_hz": [
+            6561.3,
+            6826.7
+          ],
+          "diff": -2.883
+        },
+        {
+          "band_hz": [
+            2742.6,
+            2853.5
+          ],
+          "diff": 2.586
+        },
+        {
+          "band_hz": [
+            561.5,
+            584.2
+          ],
+          "diff": -2.495
+        },
+        {
+          "band_hz": [
+            2853.5,
+            2968.9
+          ],
+          "diff": 2.18
+        },
+        {
+          "band_hz": [
+            2533.5,
+            2636.0
+          ],
+          "diff": 2.119
+        },
+        {
+          "band_hz": [
+            425.4,
+            442.6
+          ],
+          "diff": -2.089
+        }
+      ],
+      "mean_signed_z_normal": -0.38977548836131554,
+      "mean_signed_z_abnormal": 0.027965086501130294
+    },
+    "welch_lvlnorm_absz": {
+      "mean_absz_normal": 2.015461903323375,
+      "mean_absz_abnormal": 1.7297874592484517,
+      "top_bands_abn_minus_norm": [
+        {
+          "band_hz": [
+            2249.4,
+            2340.3
+          ],
+          "diff": -5.523
+        },
+        {
+          "band_hz": [
+            2161.9,
+            2249.4
+          ],
+          "diff": -5.432
+        },
+        {
+          "band_hz": [
+            561.5,
+            584.2
+          ],
+          "diff": -3.869
+        },
+        {
+          "band_hz": [
+            6561.3,
+            6826.7
+          ],
+          "diff": -3.792
+        },
+        {
+          "band_hz": [
+            2742.6,
+            2853.5
+          ],
+          "diff": 2.958
+        },
+        {
+          "band_hz": [
+            6061.1,
+            6306.3
+          ],
+          "diff": -2.948
+        },
+        {
+          "band_hz": [
+            6306.3,
+            6561.3
+          ],
+          "diff": -2.858
+        },
+        {
+          "band_hz": [
+            425.4,
+            442.6
+          ],
+          "diff": -2.718
+        }
+      ],
+      "mean_signed_z_normal": 0.3125836194797133,
+      "mean_signed_z_abnormal": 0.23708017529772854
+    }
+  }
+]
