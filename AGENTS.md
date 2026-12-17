@@ -18,5 +18,7 @@ The user's explicit instructions take precedence over the reference brief in
 
 Current work and blockers are in `docs/phases/phase-1-report.md`.
 Phase 0 passed remote CI. Phase 1 has been trained and evaluated on a real MIMII subset
-(ADR 0013). Its gate is blocked on a user decision: which split "AUC per machine type"
-refers to. Do not start Phase 2 until that decision is recorded.
+(ADR 0013). Gate decision recorded 2026-12-17: option (c), meaning "AUC per machine type"
+must include the held-out unit (`test_unseen`). Attempt 2 fails it, so Phase 1 stays open.
+Do not start Phase 2 until a held-out-unit AUC clearly above 0.5 is shown on a held-out
+unit that has not already been inspected.

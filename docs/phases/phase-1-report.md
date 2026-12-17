@@ -31,7 +31,7 @@ held-out-ID results are gating or exploratory, and none gives a number for
 | 3 | DCASE 2020 comparison with honest notes | **Pass** | See "DCASE comparison" below |
 | 4 | Phase report written | **Pass** | This document |
 
-**Decision needed from the user:** which population does criterion 2 refer to?
+**User decision (2026-12-17): (c).** Criterion 2 must include `test_unseen` per type. On Attempt 2 numbers that criterion **fails** (fan 0.34, pump 0.36), so Phase 1 stays open and Phase 2 is not started. The options as originally posed:
 - (a) Per-type `test_seen`, the DCASE-style protocol: units the model was trained on, with new recordings. **Passes.** "Clearly" is still a judgment call: pump id_02 is 0.61, and fan id_00 has pAUC 0.49.
 - (b) Pooled seen + unseen. **Fails.** ADR 0009 also advises against pooling.
 - (c) It must include `test_unseen`. **Fails.**

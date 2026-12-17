@@ -1,0 +1,135 @@
+unformatted: File would be reformatted
+  --> docs\phases\phase-1-architecture-review.md:59:44
+   |
+58 | # ml/src/pulsecheck_ml/data/dataset.py  (Standardization.apply)
+   - (features - mean[:, None]) / std[:, None]          # per-bin, fit on train normals only
+59 + (features - mean[:, None]) / std[:, None]  # per-bin, fit on train normals only
+60 |
+61 | # ml/src/pulsecheck_ml/training/train.py  (score_recording)
+62 | values, _ = patches(stats.apply(features_from_wav(path, cfg)), 32, 16)
+   - return float((model(batch) - batch).square().mean())   # mean over all patches
+63 + return float((model(batch) - batch).square().mean())  # mean over all patches
+64 | ```
+   |
+
+unformatted: File would be reformatted
+   --> ml\src\pulsecheck_ml\evaluation\attempt4.py:45:25
+    |
+44  |             for r in typed:
+    -                 base = {"machine_type": machine, "target": target, "path": r.path,
+    -                         "label": r.label, "draw": "", "rank": ""}
+45  +                 base = {
+46  +                     "machine_type": machine,
+47  +                     "target": target,
+48  +                     "path": r.path,
+49  +                     "label": r.label,
+50  +                     "draw": "",
+51  +                     "rank": "",
+52  +                 }
+53  |                 if r.machine_id != target and r.split in ("train", "validation"):
+--------------------------------------------------------------------------------
+65  |                 for rank, r in enumerate(picked):
+    -                     out.append({"machine_type": machine, "target": target, "role": "enroll",
+    -                                 "path": r.path, "label": r.label, "draw": draw, "rank": rank})
+66  +                     out.append(
+67  +                         {
+68  +                             "machine_type": machine,
+69  +                             "target": target,
+70  +                             "role": "enroll",
+71  +                             "path": r.path,
+72  +                             "label": r.label,
+73  +                             "draw": draw,
+74  +                             "rank": rank,
+75  +                         }
+76  +                     )
+77  |     output.parent.mkdir(parents=True, exist_ok=True)
+--------------------------------------------------------------------------------
+133 |         labels = np.array([int(want[p] == "abnormal") for p in paths])
+    -         results.append({"variant": variant, "machine_type": machine, "target": target,
+    -                         "mode": mode, **metrics(labels, np.array([values[p] for p in paths]))})
+134 +         results.append(
+135 +             {
+136 +                 "variant": variant,
+137 +                 "machine_type": machine,
+138 +                 "target": target,
+139 +                 "mode": mode,
+140 +                 **metrics(labels, np.array([values[p] for p in paths])),
+141 +             }
+142 +         )
+143 |     return {
+--------------------------------------------------------------------------------
+159 |         targets = sorted({r["target"] for r in group})
+    -         out.append({
+    -             "variant": variant, "machine_type": machine, "mode": mode,
+    -             "complete": tuple(targets) == DEV_UNITS,
+    -             "mean_roc_auc": float(np.mean([r["roc_auc"] for r in group])),
+    -             "min_fold_roc_auc": float(min(
+    -                 np.mean([r["roc_auc"] for r in group if r["target"] == t]) for t in targets)),
+    -             "mean_tpr_at_fpr_0_1": float(np.mean([r["tpr_at_fpr_0_1"] for r in group])),
+    -             "mean_pauc_0_1_mcclish": float(np.mean([r["pauc_0_1_mcclish"] for r in group])),
+    -         })
+160 +         out.append(
+161 +             {
+162 +                 "variant": variant,
+163 +                 "machine_type": machine,
+164 +                 "mode": mode,
+165 +                 "complete": tuple(targets) == DEV_UNITS,
+166 +                 "mean_roc_auc": float(np.mean([r["roc_auc"] for r in group])),
+167 +                 "min_fold_roc_auc": float(
+168 +                     min(np.mean([r["roc_auc"] for r in group if r["target"] == t]) for t in targets)
+169 +                 ),
+170 +                 "mean_tpr_at_fpr_0_1": float(np.mean([r["tpr_at_fpr_0_1"] for r in group])),
+171 +                 "mean_pauc_0_1_mcclish": float(np.mean([r["pauc_0_1_mcclish"] for r in group])),
+172 +             }
+173 +         )
+174 |     return out
+    |
+
+unformatted: File would be reformatted
+  --> ml\tests\test_attempt4.py:16:60
+   |
+15 | def test_score_file_checks_coverage_and_scores(tmp_path: Path) -> None:
+   -     clips = [(f"n{i}.wav", "normal") for i in range(6)] + [(f"a{i}.wav", "abnormal") for i in range(4)]
+16 +     clips = [(f"n{i}.wav", "normal") for i in range(6)] + [
+17 +         (f"a{i}.wav", "abnormal") for i in range(4)
+18 +     ]
+19 |     folds = tmp_path / "folds.csv"
+   -     _write(folds, FOLD_FIELDS, [
+   -         {"machine_type": "fan", "target": "id_00", "role": "target_test", "path": p,
+   -          "label": label, "draw": "", "rank": ""} for p, label in clips])
+20 +     _write(
+21 +         folds,
+22 +         FOLD_FIELDS,
+23 +         [
+24 +             {
+25 +                 "machine_type": "fan",
+26 +                 "target": "id_00",
+27 +                 "role": "target_test",
+28 +                 "path": p,
+29 +                 "label": label,
+30 +                 "draw": "",
+31 +                 "rank": "",
+32 +             }
+33 +             for p, label in clips
+34 +         ],
+35 +     )
+36 |     fields = ["variant", "machine_type", "target", "mode", "path", "score"]
+37 |     scores = tmp_path / "scores.csv"
+   -     rows = [{"variant": "v", "machine_type": "fan", "target": "id_00", "mode": "zero_shot",
+   -              "path": p, "score": float(label == "abnormal") + i * 0.01}
+   -             for i, (p, label) in enumerate(clips)]
+38 +     rows = [
+39 +         {
+40 +             "variant": "v",
+41 +             "machine_type": "fan",
+42 +             "target": "id_00",
+43 +             "mode": "zero_shot",
+44 +             "path": p,
+45 +             "score": float(label == "abnormal") + i * 0.01,
+46 +         }
+47 +         for i, (p, label) in enumerate(clips)
+48 +     ]
+49 |     _write(scores, fields, rows)
+   |
+
+3 files would be reformatted, 59 files already formatted

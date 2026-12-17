@@ -1,0 +1,11 @@
+E501 Line too long (103 > 100)
+  --> ml\tests\test_attempt4.py:16:101
+   |
+15 | def test_score_file_checks_coverage_and_scores(tmp_path: Path) -> None:
+16 |     clips = [(f"n{i}.wav", "normal") for i in range(6)] + [(f"a{i}.wav", "abnormal") for i in range(4)]
+   |                                                                                                     ^^^
+17 |     folds = tmp_path / "folds.csv"
+18 |     _write(folds, FOLD_FIELDS, [
+   |
+
+Found 1 error.
