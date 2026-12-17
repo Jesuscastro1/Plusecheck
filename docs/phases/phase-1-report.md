@@ -1,6 +1,6 @@
 # Phase 1 report — implementation verified, real-data gate pending
 
-Status: **incomplete / blocked on the dataset download decision**. Phase 2 has
+Status: **gate failed twice on real data; waiting for a user decision** (brief §1.2). Phase 2 has
 not started. This is an interim report of concrete work, not a gate-pass claim.
 
 ## Implemented
@@ -40,24 +40,45 @@ Evidence: `docs/verification/20261216T225707885770Z`.
 The synthetic training test generates tones in temporary directories, runs one
 epoch twice, checks checkpoint/plot creation and proves training statistics reject
 non-training input. These tests do **not** establish a real-data AUC, a useful
-model, or robustness to household noise.
+model, or robustness to## Real-data gate
 
-## Real-data gate
+Data: a deterministic MIMII 6 dB subset (ADR 0013). Per type: id_00 and id_02 for
+development (180 train / 60 val / 60 test normals + 100 abnormal each) and held-out
+id_06 (300 normal + 100 abnormal). Trained on the GTX 1660 SUPER under the 20% VRAM
+and 40% duty-cycle caps (observed ~35% utilization, 15 MB peak allocation).
+
+ROC-AUC (pAUC at FPR ≤ 0.1 in brackets). Each configuration ran twice with seed 42;
+the histories and metrics were **identical** across runs.
+
+| Model | Type | id_00 | id_02 | test_seen | id_06 (unseen) | pooled |
+| --- | --- | --- | --- | --- | --- | --- |
+| Attempt 1: AE (8,4), 1,021 params, 50 epochs | fan | 0.56 (0.51) | 0.80 (0.58) | 0.65 | 0.40 (0.62) | 0.33 |
+| | pump | 0.36 (0.52) | 0.75 (0.67) | 0.59 | 0.32 (0.48) | 0.36 |
+| Attempt 2: AE (32,64,8), 65,001 params, ≤100 epochs | fan | 0.63 (0.49) | 0.86 (0.68) | 0.70 | 0.34 (0.53) | 0.31 |
+| | pump | 0.72 (0.63) | 0.61 (0.66) | 0.65 | 0.36 (0.48) | 0.41 |
+
+Interpretation:
+- On known units (DCASE-style per-ID scoring), attempt 2 is above chance for every ID
+  and roughly in line with the DCASE 2020 baseline averages (fan 65.8%, pump 72.9%).
+  The protocol, data and subset size differ, so this is not a direct comparison.
+- On the held-out unit, AUC is **below 0.5**. A model trained on other units treats
+  a new unit's normal sound as more anomalous than its own anomalies. Pooled AUC is
+  below 0.5 for the same reason: the 300 id_06 normals dominate the pool.
+- Takeaway: generic scores don't transfer across units, which supports the planned
+  per-asset baseline calibration (brief §7.3). They are not evidence that unseen-unit
+  detection works.
+- Attempt 1 never stopped early; attempt 2 stopped at epoch 95 (fan) and reached the
+  100-epoch cap (pump).
 
 | Required result | Status |
 | --- | --- |
-| Real fan/pump data downloaded and verified | Pending explicit approval |
-| Real per-machine AUC clearly above 0.5 | Not measured |
-| Real pAUC / PR summary / histograms | Not measured |
-| Two seeded real runs reproducible | Not run |
-| Comparison with DCASE baseline | Reference recorded below; PulseCheck values unavailable |
-| Phase 1 gate | **Not passed** |
+| Real fan/pump data downloaded and verified | Done (subset, CRC + SHA-256) |
+| Two seeded real runs reproducible | Done (exactly equal) |
+| AUC clearly above 0.5 per machine type | **Failed** if read as pooled or unseen; met on seen IDs in attempt 2 |
+| DCASE comparison | Recorded above with caveats |
+| Phase 1 gate | **Not passed**; two failures, so a user decision is needed |
 
-The [DCASE 2020 Task 2 development baseline](https://dcase.community/challenge2020/task-unsupervised-detection-of-anomalous-sounds)
-reports averages of 65.83% AUC / 52.45% pAUC for fan and 72.89% / 59.99% for pump.
-Those are context, not directly comparable results: its curated dataset and
-protocol differ from our proposed original-MIMII 6 dB and held-out-ID setup.
-PulseCheck has no corresponding real result yet; no superiority claim is made.
+ty claim is made.
 
 ## Blockers and limitations
 
@@ -74,7 +95,7 @@ The quality thresholds are provisional, SNR is explicitly unverified, and no
 quality-confidence calibration has been attempted. ONNX, API, database,
 recording UI, device tests, deployment and release all remain future phases.
 
-## Resume
+## Resume (previous plan, superseded by the decision request)
 
 1. Resolve the pending download decision and confirm enough disk space (the
    downloader conservatively requires 5x compressed size, about 89.1 GB).

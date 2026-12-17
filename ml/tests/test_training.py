@@ -88,3 +88,14 @@ def test_gpu_settings_are_bounded() -> None:
             audio_root=Path("a"),
             output=Path("o"),
         )
+
+
+def test_autoencoder_widths_preserve_shape() -> None:
+    from pulsecheck_ml.models.conv_ae import ConvAutoencoder
+
+    batch = torch.zeros(2, 1, 64, 32)
+    assert ConvAutoencoder()(batch).shape == batch.shape
+    assert ConvAutoencoder([32, 64, 8])(batch).shape == batch.shape
+    assert sum(p.numel() for p in ConvAutoencoder().parameters()) == 1021
+    with pytest.raises(ValueError):
+        ConvAutoencoder([])

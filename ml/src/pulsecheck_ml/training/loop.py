@@ -85,11 +85,12 @@ def train_model(
     learning_rate: float,
     epochs: int,
     patience: int,
+    channels: list[int] | None = None,
     device: torch.device = CPU,
     duty_cycle: float = 1.0,
 ) -> tuple[ConvAutoencoder, list[dict[str, Any]]]:
     seed_everything(seed, threads)
-    model = ConvAutoencoder().to(device)
+    model = ConvAutoencoder(channels or (8, 4)).to(device)
     optimizer = torch.optim.Adam(model.parameters(), lr=learning_rate)
     generator = torch.Generator().manual_seed(seed)
     train_loader = DataLoader(

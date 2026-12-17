@@ -36,6 +36,7 @@ class TrainingConfig(BaseModel):
     device: str = Field(default="cpu", pattern=r"^(cpu|cuda(:\d+)?)$")
     gpu_memory_fraction: float = Field(default=0.2, gt=0, le=0.5)
     gpu_duty_cycle: float = Field(default=0.4, gt=0, le=1)
+    model_channels: list[int] = Field(default=[8, 4], min_length=1, max_length=4)
     threads: int = Field(default=2, ge=1, le=32)
     features: Path
     manifest: Path
@@ -88,6 +89,7 @@ def run_training(config: TrainingConfig, machine: str) -> Path:
         learning_rate=config.learning_rate,
         epochs=config.epochs,
         patience=config.patience,
+        channels=config.model_channels,
         device=device,
         duty_cycle=config.gpu_duty_cycle if device.type == "cuda" else 1.0,
     )
