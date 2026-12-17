@@ -1,0 +1,13 @@
+unformatted: File would be reformatted
+   --> .claude\worktrees\agent-a2f7c18972b57f234\ml\src\pulsecheck_ml\research\attempt4_ae.py:84:1
+    |
+83  |     """Spearman rank correlation (average ranks for ties)."""
+84  +
+85  |     def ranks(v: list[float]) -> np.ndarray:
+--------------------------------------------------------------------------------
+142 |     return folds
+    -
+143 |
+    |
+
+1 file would be reformatted, 260 files already formatted

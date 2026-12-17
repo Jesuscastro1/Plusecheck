@@ -1,0 +1,42 @@
+I001 [*] Import block is un-sorted or un-formatted
+  --> .claude\worktrees\agent-a2f7c18972b57f234\ml\src\pulsecheck_ml\research\attempt4_ae.py:9:1
+   |
+ 7 |   """
+ 8 |
+ 9 | / from __future__ import annotations
+10 | |
+11 | | import argparse
+12 | | import csv
+13 | | import json
+14 | | from collections import defaultdict
+15 | | from pathlib import Path
+16 | | from typing import Any
+17 | |
+18 | | import numpy as np
+19 | | import torch
+20 | | import yaml
+21 | | from pulsecheck_dsp.config import FeatureConfig
+22 | | from pulsecheck_dsp.io import load_wav
+23 | | from pulsecheck_dsp.melspec import mel_centers
+24 | | from pulsecheck_dsp.pipeline import features_from_wav
+25 | | from pulsecheck_dsp.windows import patches
+26 | | from pulsecheck_ml.data.dataset import PatchDataset, Standardization, fit_standardization
+27 | | from pulsecheck_ml.data.download import checksum
+28 | | from pulsecheck_ml.data.manifest import Recording, read_manifest, resolve_recording
+29 | | from pulsecheck_ml.evaluation.attempt4 import metrics
+30 | | from pulsecheck_ml.models.conv_ae import ConvAutoencoder
+31 | | from pulsecheck_ml.training.loop import prepare_device, seed_everything, train_model
+32 | | from pulsecheck_ml.training.train import TrainingConfig
+   | |_______________________________________________________^
+33 |
+34 |   FOLDS_SHA256 = "38b6fcb89e6ffd0b7fbed242f358232bf954547829808e399fb50d8cd48060b1"
+   |
+help: Organize imports
+   |
+25 | from pulsecheck_dsp.windows import patches
+26 +
+27 | from pulsecheck_ml.data.dataset import PatchDataset, Standardization, fit_standardization
+   |
+
+Found 1 error.
+[*] 1 fixable with `--fix`.
