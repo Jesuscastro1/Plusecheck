@@ -23,9 +23,35 @@ from pulsecheck_ml.models.conv_ae import ConvAutoencoder
 from pulsecheck_ml.training.train import score_recording
 
 
-def evaluate_run(run: Path, manifest: Path, audio_root: Path, tolerance: float) -> dict[str, Any]:
+def check_extension(trained: Path, current: Path, expected_sha256: str) -> set[str]:
+    """Prove `current` keeps every train/validation assignment of the run's own manifest.
+
+    Returns the paths of the trained manifest's test rows (the original test subset).
+    """
+    if checksum(trained) != expected_sha256:
+        raise ValueError("--trained-manifest is not the manifest this run was trained on")
+    old = {row.path: row for row in read_manifest(trained)}
+    new = {row.path: row for row in read_manifest(current)}
+    for path, row in old.items():
+        moved = new.get(path)
+        if moved is None or moved.source_sha256 != row.source_sha256 or moved.split != row.split:
+            raise ValueError(f"Evaluation manifest changes an assignment: {path}")
+    return {path for path, row in old.items() if row.split.startswith("test_")}
+
+
+def evaluate_run(
+    run: Path,
+    manifest: Path,
+    audio_root: Path,
+    tolerance: float,
+    trained_manifest: Path | None = None,
+    original_test_only: bool = False,
+) -> dict[str, Any]:
     results = json.loads((run / "results.json").read_text(encoding="utf-8"))
-    if checksum(manifest) != results["manifest_sha256"]:
+    original_tests: set[str] | None = None
+    if trained_manifest is not None:
+        original_tests = check_extension(trained_manifest, manifest, results["manifest_sha256"])
+    elif checksum(manifest) != results["manifest_sha256"]:
         raise ValueError("Manifest differs from the one this run was trained on")
     features = FeatureConfig.model_validate(results["feature_config"])
     stats = Standardization(
@@ -46,8 +72,12 @@ def evaluate_run(run: Path, manifest: Path, audio_root: Path, tolerance: float) 
     rows = [
         r
         for r in read_manifest(manifest)
-        if r.machine_type == machine and r.split.startswith("test_")
+        if r.machine_type == machine
+        and r.split.startswith("test_")
+        and (not original_test_only or original_tests is None or r.path in original_tests)
     ]
+    if original_test_only and original_tests is None:
+        raise ValueError("--original-test-only requires --trained-manifest")
     scored, max_drift = [], 0.0
     for row in rows:
         score = score_recording(model, resolve_recording(audio_root, row), features, stats)
@@ -76,6 +106,8 @@ def evaluate_run(run: Path, manifest: Path, audio_root: Path, tolerance: float) 
         "model_channels": channels,
         "checkpoint_sha256": checksum(run / "best.pt"),
         "manifest_sha256": results["manifest_sha256"],
+        "evaluation_manifest_sha256": checksum(manifest),
+        "test_set": "original" if original_test_only else "evaluation_manifest",
         "max_relative_drift_vs_scores_json": max_drift,
         "rows": table,
     }

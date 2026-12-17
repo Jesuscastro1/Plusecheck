@@ -142,3 +142,34 @@ def test_fine_tune_from_checkpoint_records_provenance(tmp_path: Path) -> None:
     wrong = base.model_copy(update={"init_checkpoint": first / "best.pt", "model_channels": [8, 4]})
     with pytest.raises(RuntimeError):
         run_training(wrong, "fan")
+
+
+def test_evaluate_on_verified_extension_only(tmp_path: Path) -> None:
+    from dataclasses import replace as _replace
+
+    from pulsecheck_ml.data.manifest import read_manifest
+    from pulsecheck_ml.evaluation.evaluate import evaluate_run
+
+    _, manifest, feature_path = _synthetic(tmp_path)
+    config = TrainingConfig(
+        epochs=1,
+        batch_size=8,
+        features=feature_path,
+        manifest=manifest,
+        audio_root=tmp_path / "audio",
+        output=tmp_path / "runs",
+    )
+    run = run_training(config, "fan")
+    rows = read_manifest(manifest)
+    extended = tmp_path / "extended.csv"
+    write_manifest(rows, extended)
+    # Identical assignments, different bytes (newline) -> accepted only via trained manifest.
+    extended.write_text(extended.read_text() + "\n")
+    report = evaluate_run(run, extended, tmp_path / "audio", 1e-5, manifest, True)
+    assert report["test_set"] == "original"
+    train_row = next(r for r in rows if r.split == "train")
+    moved = [(_replace(r, split="test_seen") if r == train_row else r) for r in rows]
+    leaky = tmp_path / "leaky.csv"
+    write_manifest(moved, leaky)
+    with pytest.raises(ValueError, match="changes an assignment"):
+        evaluate_run(run, leaky, tmp_path / "audio", 1e-5, manifest)
