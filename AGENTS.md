@@ -17,5 +17,6 @@ The user's explicit instructions take precedence over the reference brief in
 - Use CPU-safe training defaults until PyTorch CUDA availability is verified.
 
 Current work and blockers are in `docs/phases/phase-1-report.md`.
-Phase 0 passed remote CI; Phase 1 has code and synthetic verification, but real
-dataset downloads, metrics and gate completion remain pending explicit approval.
+Phase 0 passed remote CI. Phase 1 has been trained and evaluated on a real MIMII subset
+(ADR 0013). Its gate is blocked on a user decision: which split "AUC per machine type"
+refers to. Do not start Phase 2 until that decision is recorded.

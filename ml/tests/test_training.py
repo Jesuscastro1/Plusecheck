@@ -99,3 +99,26 @@ def test_autoencoder_widths_preserve_shape() -> None:
     assert sum(p.numel() for p in ConvAutoencoder().parameters()) == 1021
     with pytest.raises(ValueError):
         ConvAutoencoder([])
+
+
+def test_evaluate_run_rescores_checkpoint_per_id_and_split(tmp_path: Path) -> None:
+    from pulsecheck_ml.evaluation.evaluate import evaluate_run
+
+    _, manifest, feature_path = _synthetic(tmp_path)
+    config = TrainingConfig(
+        epochs=1,
+        batch_size=8,
+        features=feature_path,
+        manifest=manifest,
+        audio_root=tmp_path / "audio",
+        output=tmp_path / "runs",
+    )
+    run = run_training(config, "fan")
+    report = evaluate_run(run, manifest, tmp_path / "audio", tolerance=1e-5)
+    assert report["max_relative_drift_vs_scores_json"] <= 1e-5
+    keys = {(row["machine_id"], row["split"]) for row in report["rows"]}
+    assert keys == {("id_00", "test_seen"), ("id_02", "test_unseen")}
+    other = tmp_path / "other.csv"
+    other.write_text(manifest.read_text() + "\n")
+    with pytest.raises(ValueError, match="Manifest differs"):
+        evaluate_run(run, other, tmp_path / "audio", tolerance=1e-5)

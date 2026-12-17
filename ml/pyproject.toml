@@ -15,6 +15,7 @@ pulsecheck-download = "pulsecheck_ml.data.download:main"
 pulsecheck-manifest = "pulsecheck_ml.data.manifest:main"
 pulsecheck-split = "pulsecheck_ml.data.splits:main"
 pulsecheck-train = "pulsecheck_ml.training.train:main"
+pulsecheck-evaluate = "pulsecheck_ml.evaluation.evaluate:main"
 
 [tool.uv.sources]
 torch = [

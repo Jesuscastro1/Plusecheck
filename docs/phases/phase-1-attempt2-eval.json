@@ -1,0 +1,186 @@
+[
+  {
+    "run": "20261217T044835071351Z_fan_fecf743ae97580a0",
+    "model_channels": [
+      32,
+      64,
+      8
+    ],
+    "checkpoint_sha256": "837ee78fc80f25334296b94376f50a96cba969c4f5ef6ec3a29890c7a4ee2bfa",
+    "manifest_sha256": "3d044154f3c1bb78ebda94cb6c5824006521a5c18576699e6ea14264e114bfc1",
+    "max_relative_drift_vs_scores_json": 2.63040720479055e-07,
+    "rows": [
+      {
+        "machine_type": "fan",
+        "machine_id": "id_00",
+        "split": "test_seen",
+        "count": 160,
+        "normal": 60,
+        "anomalous": 100,
+        "roc_auc": 0.63,
+        "pauc_0_1": 0.49298245614035086,
+        "average_precision": 0.7028075150636948
+      },
+      {
+        "machine_type": "fan",
+        "machine_id": "id_02",
+        "split": "test_seen",
+        "count": 160,
+        "normal": 60,
+        "anomalous": 100,
+        "roc_auc": 0.8615,
+        "pauc_0_1": 0.6763157894736842,
+        "average_precision": 0.9056225754929945
+      },
+      {
+        "machine_type": "fan",
+        "machine_id": "id_06",
+        "split": "test_unseen",
+        "count": 400,
+        "normal": 300,
+        "anomalous": 100,
+        "roc_auc": 0.3373,
+        "pauc_0_1": 0.5285964912280702,
+        "average_precision": 0.25811381570895886
+      }
+    ]
+  },
+  {
+    "run": "20261217T045458974401Z_fan_fecf743ae97580a0",
+    "model_channels": [
+      32,
+      64,
+      8
+    ],
+    "checkpoint_sha256": "837ee78fc80f25334296b94376f50a96cba969c4f5ef6ec3a29890c7a4ee2bfa",
+    "manifest_sha256": "3d044154f3c1bb78ebda94cb6c5824006521a5c18576699e6ea14264e114bfc1",
+    "max_relative_drift_vs_scores_json": 2.63040720479055e-07,
+    "rows": [
+      {
+        "machine_type": "fan",
+        "machine_id": "id_00",
+        "split": "test_seen",
+        "count": 160,
+        "normal": 60,
+        "anomalous": 100,
+        "roc_auc": 0.63,
+        "pauc_0_1": 0.49298245614035086,
+        "average_precision": 0.7028075150636948
+      },
+      {
+        "machine_type": "fan",
+        "machine_id": "id_02",
+        "split": "test_seen",
+        "count": 160,
+        "normal": 60,
+        "anomalous": 100,
+        "roc_auc": 0.8615,
+        "pauc_0_1": 0.6763157894736842,
+        "average_precision": 0.9056225754929945
+      },
+      {
+        "machine_type": "fan",
+        "machine_id": "id_06",
+        "split": "test_unseen",
+        "count": 400,
+        "normal": 300,
+        "anomalous": 100,
+        "roc_auc": 0.3373,
+        "pauc_0_1": 0.5285964912280702,
+        "average_precision": 0.25811381570895886
+      }
+    ]
+  },
+  {
+    "run": "20261217T050123987856Z_pump_fecf743ae97580a0",
+    "model_channels": [
+      32,
+      64,
+      8
+    ],
+    "checkpoint_sha256": "463a2134b113e362d6d8388cfa7a6613810cc4c058518a2f4823631d1e79aae8",
+    "manifest_sha256": "3d044154f3c1bb78ebda94cb6c5824006521a5c18576699e6ea14264e114bfc1",
+    "max_relative_drift_vs_scores_json": 2.789813757613169e-07,
+    "rows": [
+      {
+        "machine_type": "pump",
+        "machine_id": "id_00",
+        "split": "test_seen",
+        "count": 160,
+        "normal": 60,
+        "anomalous": 100,
+        "roc_auc": 0.7208333333333333,
+        "pauc_0_1": 0.6298245614035087,
+        "average_precision": 0.8274889376224834
+      },
+      {
+        "machine_type": "pump",
+        "machine_id": "id_02",
+        "split": "test_seen",
+        "count": 160,
+        "normal": 60,
+        "anomalous": 100,
+        "roc_auc": 0.6121666666666666,
+        "pauc_0_1": 0.6614035087719299,
+        "average_precision": 0.7926786934951114
+      },
+      {
+        "machine_type": "pump",
+        "machine_id": "id_06",
+        "split": "test_unseen",
+        "count": 400,
+        "normal": 300,
+        "anomalous": 100,
+        "roc_auc": 0.35819999999999996,
+        "pauc_0_1": 0.4789473684210526,
+        "average_precision": 0.18908948632764863
+      }
+    ]
+  },
+  {
+    "run": "20261217T050700101486Z_pump_fecf743ae97580a0",
+    "model_channels": [
+      32,
+      64,
+      8
+    ],
+    "checkpoint_sha256": "463a2134b113e362d6d8388cfa7a6613810cc4c058518a2f4823631d1e79aae8",
+    "manifest_sha256": "3d044154f3c1bb78ebda94cb6c5824006521a5c18576699e6ea14264e114bfc1",
+    "max_relative_drift_vs_scores_json": 2.789813757613169e-07,
+    "rows": [
+      {
+        "machine_type": "pump",
+        "machine_id": "id_00",
+        "split": "test_seen",
+        "count": 160,
+        "normal": 60,
+        "anomalous": 100,
+        "roc_auc": 0.7208333333333333,
+        "pauc_0_1": 0.6298245614035087,
+        "average_precision": 0.8274889376224834
+      },
+      {
+        "machine_type": "pump",
+        "machine_id": "id_02",
+        "split": "test_seen",
+        "count": 160,
+        "normal": 60,
+        "anomalous": 100,
+        "roc_auc": 0.6121666666666666,
+        "pauc_0_1": 0.6614035087719299,
+        "average_precision": 0.7926786934951114
+      },
+      {
+        "machine_type": "pump",
+        "machine_id": "id_06",
+        "split": "test_unseen",
+        "count": 400,
+        "normal": 300,
+        "anomalous": 100,
+        "roc_auc": 0.35819999999999996,
+        "pauc_0_1": 0.4789473684210526,
+        "average_precision": 0.18908948632764863
+      }
+    ]
+  }
+]

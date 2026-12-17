@@ -4,8 +4,10 @@ Acoustic diagnostic research for fans and pumps, with planned phone and laptop
 recording. The GitHub repository is named **Plusecheck**, as requested; the product
 is **PulseCheck**.
 
-**Current status: Phase 0 passed; Phase 1 DSP and research pipeline implemented,
-real-data gate blocked on download approval.** No diagnostic web app, validated
+**Current status: Phase 0 passed. Phase 1 has been trained and evaluated on a real
+MIMII fan/pump subset; the gate decision is blocked on how one criterion is worded.**
+On machine units seen in training, AUC is above chance (fan 0.70, pump 0.65). On a
+held-out unit it is below chance (0.34 / 0.36). Phase 2 has not started. No diagnostic web app, validated
 model or API is available yet. See the [Phase 1 report](docs/phases/phase-1-report.md)
 and [action timeline](docs/action-log.md) for changes, failures and next steps.
 
@@ -100,6 +102,8 @@ uv run pulsecheck-manifest --root ml/data/raw/mimii --output ml/data/manifests/m
 uv run pulsecheck-split ml/data/manifests/mimii.csv --output ml/data/manifests/splits.csv
 uv run pulsecheck-train --config ml/configs/baseline_ae_gpu.yaml --machine fan
 uv run pulsecheck-train --config ml/configs/baseline_ae_gpu.yaml --machine pump
+# Attempt 2 (current) uses ml/configs/ae_wide_gpu.yaml. Re-score a finished run per ID/split:
+uv run pulsecheck-evaluate ml/artifacts/runs/<run-dir>
 ```
 
 Training never touches end-user devices. Phones and laptops only record and
@@ -125,7 +129,7 @@ See [ADR 0009](docs/adr/0009-splits.md) for this explicit distinction.
 ## Layout and audit trail
 
 - `packages/pulsecheck-dsp`: shared WAV, resampling, normalization, Mel, patch and quality code.
-- `ml`: data preparation and CPU autoencoder research; export still pending.
+- `ml`: data preparation, CPU/GPU autoencoder training and per-ID evaluation (`pulsecheck-evaluate`); export still pending.
 - `backend`: future API, storage and inference.
 - `frontend`: TypeScript toolchain now; guided recording UI later.
 - `docs/adr`: architectural decisions, including pending implementation details.
