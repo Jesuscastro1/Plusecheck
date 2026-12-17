@@ -122,3 +122,23 @@ def test_evaluate_run_rescores_checkpoint_per_id_and_split(tmp_path: Path) -> No
     other.write_text(manifest.read_text() + "\n")
     with pytest.raises(ValueError, match="Manifest differs"):
         evaluate_run(run, other, tmp_path / "audio", tolerance=1e-5)
+
+
+def test_fine_tune_from_checkpoint_records_provenance(tmp_path: Path) -> None:
+    _, manifest, feature_path = _synthetic(tmp_path)
+    base = TrainingConfig(
+        epochs=1,
+        batch_size=8,
+        model_channels=[16, 32, 8],
+        features=feature_path,
+        manifest=manifest,
+        audio_root=tmp_path / "audio",
+        output=tmp_path / "runs",
+    )
+    first = run_training(base, "fan")
+    tuned = run_training(base.model_copy(update={"init_checkpoint": first / "best.pt"}), "fan")
+    result = json.loads((tuned / "results.json").read_text())
+    assert result["init_checkpoint_sha256"]
+    wrong = base.model_copy(update={"init_checkpoint": first / "best.pt", "model_channels": [8, 4]})
+    with pytest.raises(RuntimeError):
+        run_training(wrong, "fan")

@@ -129,3 +129,63 @@ def test_range_reader_reads_local_zip_member(tmp_path: Path) -> None:
             assert zipped.read("fan/id_00/normal/x.wav") == b"abc" * 1000
     finally:
         module.urllib.request.urlopen = original  # type: ignore[assignment]
+
+
+def test_merge_provenance_keeps_earlier_files(tmp_path: Path) -> None:
+    import json as _json
+
+    from pulsecheck_ml.data.download import merge_provenance
+
+    def record(files: dict[str, dict[str, object]], ids: list[str]) -> dict[str, object]:
+        return {
+            "subset": {"machine_ids": ids, "archives": {"a.zip": {"files": files, "members": 1}}}
+        }
+
+    path = tmp_path / "provenance.json"
+    merge_provenance(path, record({"x.wav": {"crc32": 1, "sha256": "a"}}, ["id_06"]))
+    merged = merge_provenance(path, record({"y.wav": {"crc32": 2, "sha256": "b"}}, ["id_04"]))
+    assert set(merged["subset"]["archives"]["a.zip"]["files"]) == {"x.wav", "y.wav"}
+    assert [r["machine_ids"] for r in merged["subset"]["requests"]] == [["id_06"], ["id_04"]]
+    assert _json.loads(path.read_text())["subset"]["archives"]["a.zip"]["members"] == 2
+    import pytest
+
+    with pytest.raises(ValueError, match="conflict"):
+        merge_provenance(path, record({"x.wav": {"crc32": 9, "sha256": "z"}}, ["id_06"]))
+
+
+def test_extend_splits_preserves_base_and_holdout() -> None:
+    from dataclasses import replace as _replace
+
+    from pulsecheck_ml.data.manifest import Recording
+    from pulsecheck_ml.data.splits import extend_splits, split_recordings
+
+    def rec(mid: str, label: str, i: int) -> Recording:
+        return Recording(
+            f"fan/{mid}/{label}/{i}.wav",
+            "MIMII",
+            "fan",
+            mid,
+            label,
+            "original",
+            6,
+            10.0,
+            16000,
+            f"{mid}{label}{i}",
+        )
+
+    base_rows = [rec(m, "normal", i) for m in ("id_00", "id_06") for i in range(10)]
+    base_rows += [rec(m, "abnormal", i) for m in ("id_00", "id_06") for i in range(3)]
+    base = split_recordings(base_rows)
+    extra = [rec(m, "normal", i) for m in ("id_00", "id_04", "id_06") for i in range(10, 30)]
+    extra += [rec("id_04", "abnormal", i) for i in range(3)]
+    result = extend_splits(base_rows + extra, base)
+    by_path = {row.path: row.split for row in result}
+    assert all(by_path[row.path] == row.split for row in base)
+    assert {r.split for r in result if r.machine_id == "id_06"} == {"test_unseen"}
+    id00 = [r for r in result if r.machine_id == "id_00" and r.label == "normal"]
+    assert sum(r.split == "validation" for r in id00) == 6
+    assert sum(r.split == "test_seen" for r in id00) == 6
+    import pytest
+
+    with pytest.raises(ValueError, match="missing or changed"):
+        extend_splits([_replace(base_rows[0], source_sha256="x"), *base_rows[1:]], base)

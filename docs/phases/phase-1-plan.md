@@ -2,6 +2,11 @@
 
 Started after Phase 0 CI passed on 2026-12-16 at 22:48 UTC.
 
+> **Superseded details (2026-12-17):** The user chose a range-downloaded subset
+> instead of the 17.82 GB archives (ADR 0013), and GPU training under caps. Steps
+> 6–7 below are historical. Current status is in `phase-1-report.md`, and Attempt 3
+> is in `phase-1-attempt3-plan.md`.
+
 1. Implement typed shared DSP: WAV decoding, deterministic resampling, fixed
    reference normalization, log-Mel, patching, quality measurements and bands.
 2. Test numerical parity against librosa and a Torch implementation sharing the

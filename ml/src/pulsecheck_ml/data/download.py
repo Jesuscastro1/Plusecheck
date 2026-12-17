@@ -10,6 +10,8 @@ import random
 import shutil
 import stat
 import threading
+import time
+import urllib.error
 import urllib.request
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
@@ -69,13 +71,29 @@ class RangeReader(io.RawIOBase):
         self.window = self._get(start, length)
         self.window_start = start
 
-    def _get(self, start: int, count: int) -> bytes:
+    def _get(self, start: int, count: int, attempts: int = 8) -> bytes:
         end = start + count - 1
         request = urllib.request.Request(self.url, headers={"Range": f"bytes={start}-{end}"})
-        with urllib.request.urlopen(request, timeout=60) as response:
-            if response.status != 206:
-                raise ValueError("Server ignored the byte-range request")
-            data: bytes = response.read()
+        for attempt in range(attempts):
+            try:
+                with urllib.request.urlopen(request, timeout=60) as response:
+                    if response.status != 206:
+                        raise ValueError("Server ignored the byte-range request")
+                    data: bytes = response.read()
+                break
+            except urllib.error.HTTPError as error:
+                # Zenodo rate-limits bursts (429); back off politely, honour Retry-After.
+                if error.code not in {429, 500, 502, 503, 504} or attempt == attempts - 1:
+                    raise
+                retry_after = error.headers.get("Retry-After", "")
+                delay = (
+                    float(retry_after) if retry_after.isdigit() else min(120.0, 5.0 * 2**attempt)
+                )
+                time.sleep(delay)
+            except (TimeoutError, urllib.error.URLError):
+                if attempt == attempts - 1:
+                    raise
+                time.sleep(min(120.0, 5.0 * 2**attempt))
         if len(data) != count:
             raise ValueError("Short byte-range response")
         self.requested += count
@@ -182,7 +200,7 @@ def download_subset(
     normal_per_id: int,
     abnormal_per_id: int,
     seed: int,
-    workers: int = 6,
+    workers: int = 4,
 ) -> dict[str, Any]:
     """Fetch only selected archive members; zipfile verifies each member's CRC-32.
 
@@ -211,7 +229,13 @@ def download_subset(
             archive.infolist(), machine_ids, normal_per_id, abnormal_per_id, seed
         )
         plans.append((entry, reader, archive, chosen))
-    total = sum(m.compress_size for _, _, _, chosen in plans for m in chosen)
+    # Budget only what is actually missing locally; existing clips are reused.
+    total = sum(
+        m.compress_size
+        for entry, _, _, chosen in plans
+        for m in chosen
+        if not (root / Path(entry["key"]).stem / m.filename).exists()
+    )
     if total > max_bytes:
         raise ValueError(f"Subset is {total} bytes, above explicit budget {max_bytes}")
     if shutil.disk_usage(root).free < total * 3:
@@ -220,7 +244,7 @@ def download_subset(
         destination = (root / Path(entry["key"]).stem).resolve()
         url, size = reader.url, reader.size
         fetcher = MemberFetcher(url, size, destination)
-        # Zenodo throttles each connection (~0.5 MB/s); a few parallel readers help.
+        # Zenodo throttles each connection (~0.5 MB/s) and rate-limits bursts; stay at 4.
         with ThreadPoolExecutor(max_workers=workers) as pool:
             files = dict(pool.map(fetcher.fetch, chosen))
         record["subset"]["archives"][entry["key"]] = {
@@ -229,7 +253,28 @@ def download_subset(
             "bytes_requested": reader.requested + sum(r.requested for r in fetcher.readers),
             "files": files,
         }
-    (root / "provenance.json").write_text(json.dumps(record, indent=2), encoding="utf-8")
+    return merge_provenance(root / "provenance.json", record)
+
+
+def merge_provenance(path: Path, record: dict[str, Any]) -> dict[str, Any]:
+    """Union new subset files into existing provenance so earlier requests are kept."""
+    if path.exists():
+        previous = json.loads(path.read_text(encoding="utf-8"))
+        requests = previous["subset"].get("requests") or [
+            {k: v for k, v in previous["subset"].items() if k not in {"archives", "requests"}}
+        ]
+        for key, info in previous["subset"]["archives"].items():
+            merged = record["subset"]["archives"].setdefault(key, {"files": {}})
+            for name, hashes in info["files"].items():
+                if name in merged["files"] and merged["files"][name] != hashes:
+                    raise ValueError(f"Provenance conflict for {name}")
+                merged["files"].setdefault(name, hashes)
+            merged["members"] = len(merged["files"])
+    else:
+        requests = []
+    current = {k: v for k, v in record["subset"].items() if k not in {"archives", "requests"}}
+    record["subset"]["requests"] = [*requests, current]
+    path.write_text(json.dumps(record, indent=2), encoding="utf-8")
     return record
 
 

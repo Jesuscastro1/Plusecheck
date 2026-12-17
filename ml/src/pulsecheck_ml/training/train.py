@@ -36,6 +36,7 @@ class TrainingConfig(BaseModel):
     device: str = Field(default="cpu", pattern=r"^(cpu|cuda(:\d+)?)$")
     gpu_memory_fraction: float = Field(default=0.2, gt=0, le=0.5)
     gpu_duty_cycle: float = Field(default=0.4, gt=0, le=1)
+    init_checkpoint: Path | None = None  # fine-tune from these weights (same architecture)
     model_channels: list[int] = Field(default=[8, 4], min_length=1, max_length=4)
     threads: int = Field(default=2, ge=1, le=32)
     features: Path
@@ -57,7 +58,9 @@ def score_recording(
 
 
 def run_training(config: TrainingConfig, machine: str) -> Path:
-    features = FeatureConfig.model_validate(yaml.safe_load(config.features.read_text()))
+    features = FeatureConfig.model_validate(
+        yaml.safe_load(config.features.read_text(encoding="utf-8"))
+    )
     all_rows = read_manifest(config.manifest)
     assert_no_leakage(all_rows)
     rows = [row for row in all_rows if row.machine_type == machine]
@@ -90,6 +93,11 @@ def run_training(config: TrainingConfig, machine: str) -> Path:
         epochs=config.epochs,
         patience=config.patience,
         channels=config.model_channels,
+        init_weights=(
+            torch.load(config.init_checkpoint, map_location="cpu", weights_only=True)
+            if config.init_checkpoint
+            else None
+        ),
         device=device,
         duty_cycle=config.gpu_duty_cycle if device.type == "cuda" else 1.0,
     )
@@ -123,6 +131,9 @@ def run_training(config: TrainingConfig, machine: str) -> Path:
             "std": float(np.std(normal_scores)),
         },
         "manifest_sha256": checksum(config.manifest),
+        "init_checkpoint_sha256": (
+            checksum(config.init_checkpoint) if config.init_checkpoint else None
+        ),
         "torch_version": torch.__version__,
         "device": str(device),
         "gpu_name": torch.cuda.get_device_name(device) if device.type == "cuda" else None,
@@ -136,7 +147,9 @@ def run_training(config: TrainingConfig, machine: str) -> Path:
         "deployment_ready": False,
     }
     write_report(output, payload, scored)
-    (output / "feature-config.json").write_text(json.dumps(features.model_dump(), indent=2))
+    (output / "feature-config.json").write_text(
+        json.dumps(features.model_dump(), indent=2), encoding="utf-8"
+    )
     return output
 
 
@@ -145,7 +158,7 @@ def main() -> None:
     parser.add_argument("--config", type=Path, default=Path("ml/configs/baseline_ae.yaml"))
     parser.add_argument("--machine", choices=["fan", "pump"], required=True)
     args = parser.parse_args()
-    config = TrainingConfig.model_validate(yaml.safe_load(args.config.read_text()))
+    config = TrainingConfig.model_validate(yaml.safe_load(args.config.read_text(encoding="utf-8")))
     print(run_training(config, args.machine))
 
 

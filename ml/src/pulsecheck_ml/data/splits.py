@@ -66,13 +66,73 @@ def split_recordings(rows: list[Recording], seed: int = 42) -> list[Recording]:
     return sorted(result, key=lambda row: row.path)
 
 
+def extend_splits(rows: list[Recording], base: list[Recording], seed: int = 42) -> list[Recording]:
+    """Assign only recordings absent from `base`; every base assignment is preserved.
+
+    Keeps earlier test sets intact (so results stay comparable) and guarantees that a
+    checkpoint trained on base `train` rows never sees a test row of the extension.
+    New normals of development units fill validation/test up to 20%/20% of that unit's
+    total normals; the rest train. Held-out identities stay held out.
+    """
+    assert_no_leakage(base)
+    current = {row.path: row for row in rows}
+    for old in base:
+        row = current.get(old.path)
+        if row is None or row.source_sha256 != old.source_sha256:
+            raise ValueError(f"Base recording missing or changed: {old.path}")
+    assigned = {row.path for row in base}
+    held_out = {row.identity for row in base if row.split == "test_unseen"}
+    result = list(base)
+    fresh = [row for row in rows if row.path not in assigned]
+    for identity in sorted({row.identity for row in fresh}):
+        unit_new = [row for row in fresh if row.identity == identity]
+        if identity in held_out:
+            result.extend(replace(row, split="test_unseen") for row in unit_new)
+            continue
+        unit_old = [row for row in base if row.identity == identity]
+        normals = sorted(
+            (row for row in unit_new if row.label == "normal"),
+            key=lambda row: hashlib.sha256(f"{seed}:{row.source_sha256}".encode()).digest(),
+        )
+        total = len(normals) + sum(row.label == "normal" for row in unit_old)
+        target = max(1, int(total * 0.2))
+        need_val = max(0, target - sum(row.split == "validation" for row in unit_old))
+        need_test = max(
+            0, target - sum(r.split == "test_seen" and r.label == "normal" for r in unit_old)
+        )
+        for index, row in enumerate(normals):
+            split = (
+                "validation"
+                if index < need_val
+                else "test_seen"
+                if index < need_val + need_test
+                else "train"
+            )
+            result.append(replace(row, split=split))
+        result.extend(
+            replace(row, split="test_seen") for row in unit_new if row.label == "abnormal"
+        )
+    assert_no_leakage(result)
+    if {row.identity for row in result if row.split == "test_unseen"} != held_out:
+        raise ValueError("Extension changed the held-out identities")
+    return sorted(result, key=lambda row: row.path)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument(
+        "--base", type=Path, help="Existing split file whose assignments must be preserved"
+    )
     args = parser.parse_args()
-    write_manifest(split_recordings(read_manifest(args.manifest), args.seed), args.output)
+    rows = read_manifest(args.manifest)
+    if args.base:
+        result = extend_splits(rows, read_manifest(args.base), args.seed)
+    else:
+        result = split_recordings(rows, args.seed)
+    write_manifest(result, args.output)
 
 
 if __name__ == "__main__":

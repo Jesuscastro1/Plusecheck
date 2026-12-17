@@ -1,0 +1,16 @@
+# Attempt 3 (from scratch): same architecture as Attempt 2 on the extended split,
+# with a higher epoch cap (pump hit 100 in Attempt 2).
+seed: 42
+epochs: 200
+batch_size: 64
+learning_rate: 0.001
+patience: 15
+device: cuda
+gpu_memory_fraction: 0.2
+gpu_duty_cycle: 0.4
+model_channels: [32, 64, 8]
+threads: 2
+features: ml/configs/features.yaml
+manifest: ml/data/manifests/splits.csv
+audio_root: ml/data/raw/mimii
+output: ml/artifacts/runs
