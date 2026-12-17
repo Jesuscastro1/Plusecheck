@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from collections import OrderedDict
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -45,33 +44,21 @@ def fit_standardization(
 
 
 class PatchDataset(Dataset[Tensor]):
+    """All standardized patches computed once and held in memory (~0.15 MB per clip)."""
+
     def __init__(
         self, rows: list[Recording], root: Path, config: FeatureConfig, stats: Standardization
     ) -> None:
         self.rows, self.root, self.config, self.stats = rows, root, config, stats
-        self._cache: OrderedDict[int, Audio] = OrderedDict()
-        self.indices: list[tuple[int, int]] = []
-        for index, row in enumerate(rows):
+        chunks = []
+        for row in rows:
             features = features_from_wav(resolve_recording(root, row), config)
-            _, starts = patches(features, config.patch_frames, config.patch_hop)
-            self.indices.extend((index, patch) for patch in range(len(starts)))
-
-    def file_patches(self, index: int) -> Audio:
-        if index in self._cache:
-            self._cache.move_to_end(index)
-            return self._cache[index]
-        features = features_from_wav(resolve_recording(self.root, self.rows[index]), self.config)
-        values, _ = patches(
-            self.stats.apply(features), self.config.patch_frames, self.config.patch_hop
-        )
-        self._cache[index] = values
-        if len(self._cache) > 8:
-            self._cache.popitem(last=False)
-        return values
+            values, _ = patches(stats.apply(features), config.patch_frames, config.patch_hop)
+            chunks.append(values)
+        self.values = torch.from_numpy(np.concatenate(chunks)).unsqueeze(1)
 
     def __len__(self) -> int:
-        return len(self.indices)
+        return int(self.values.shape[0])
 
     def __getitem__(self, index: int) -> Tensor:
-        recording, patch = self.indices[index]
-        return torch.from_numpy(self.file_patches(recording)[patch].copy()).unsqueeze(0)
+        return self.values[index]

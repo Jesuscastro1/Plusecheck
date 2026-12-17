@@ -18,7 +18,7 @@ jobs:
         with:
           node-version: "22"
           cache: pnpm
-      - run: uv sync --locked --all-packages
+      - run: uv sync --locked --all-packages --extra cpu
       - run: pnpm install --frozen-lockfile
       - run: make lint typecheck test build
       - uses: actions/upload-artifact@v4

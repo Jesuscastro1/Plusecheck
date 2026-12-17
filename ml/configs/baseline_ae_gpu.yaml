@@ -1,0 +1,16 @@
+# GPU variant of baseline_ae.yaml. Caps keep the GPU mostly free:
+# at most 20% of VRAM, and the training loop sleeps so the GPU is busy
+# at most ~40% of wall time. Results are reproducible only on the same build.
+seed: 42
+epochs: 50
+batch_size: 64
+learning_rate: 0.001
+patience: 7
+device: cuda
+gpu_memory_fraction: 0.2
+gpu_duty_cycle: 0.4
+threads: 2
+features: ml/configs/features.yaml
+manifest: ml/data/manifests/splits.csv
+audio_root: ml/data/raw/mimii
+output: ml/artifacts/runs

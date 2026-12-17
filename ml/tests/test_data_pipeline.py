@@ -79,3 +79,53 @@ def test_metrics_handle_perfect_and_single_class_inputs() -> None:
     perfect = binary_metrics([0, 0, 1, 1], [0.1, 0.2, 0.8, 0.9])
     assert perfect["roc_auc"] == perfect["pauc_0_1"] == perfect["average_precision"] == 1
     assert binary_metrics([0, 0], [0.1, 0.2])["roc_auc"] is None
+
+
+def test_subset_selection_is_deterministic_and_per_id() -> None:
+    import zipfile as _zip
+
+    from pulsecheck_ml.data.download import select_members
+
+    members = [
+        _zip.ZipInfo(f"fan/{mid}/{label}/{i:08d}.wav")
+        for mid in ("id_00", "id_02")
+        for label in ("normal", "abnormal")
+        for i in range(20)
+    ]
+    first = select_members(members, ["id_00", "id_02"], 5, 2, seed=7)
+    again = select_members(list(reversed(members)), ["id_00", "id_02"], 5, 2, seed=7)
+    assert [m.filename for m in first] == [m.filename for m in again]
+    assert len(first) == 14
+    assert sum("/id_02/abnormal/" in m.filename for m in first) == 2
+    import pytest
+
+    with pytest.raises(ValueError):
+        select_members(members, ["id_00"], 50, 1, seed=7)
+
+
+def test_range_reader_reads_local_zip_member(tmp_path: Path) -> None:
+    import io
+    import zipfile as _zip
+
+    from pulsecheck_ml.data import download as module
+
+    archive = tmp_path / "a.zip"
+    with _zip.ZipFile(archive, "w") as zipped:
+        zipped.writestr("fan/id_00/normal/x.wav", b"abc" * 1000)
+    data = archive.read_bytes()
+
+    class Response(io.BytesIO):
+        status = 206
+
+    def fake_urlopen(request: object, timeout: float) -> Response:
+        start, end = request.headers["Range"].split("=")[1].split("-")  # type: ignore[attr-defined]
+        return Response(data[int(start) : int(end) + 1])
+
+    original = module.urllib.request.urlopen
+    module.urllib.request.urlopen = fake_urlopen  # type: ignore[assignment]
+    try:
+        reader = module.RangeReader("https://example.invalid/a.zip", len(data))
+        with _zip.ZipFile(io.BufferedReader(reader)) as zipped:
+            assert zipped.read("fan/id_00/normal/x.wav") == b"abc" * 1000
+    finally:
+        module.urllib.request.urlopen = original  # type: ignore[assignment]

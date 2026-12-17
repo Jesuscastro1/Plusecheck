@@ -5,15 +5,16 @@ from pathlib import Path
 import numpy as np
 import pytest
 import soundfile as sf
+import torch
 import yaml
 from pulsecheck_dsp.config import FeatureConfig
 from pulsecheck_ml.data.dataset import fit_standardization
-from pulsecheck_ml.data.manifest import build_manifest, write_manifest
+from pulsecheck_ml.data.manifest import Recording, build_manifest, write_manifest
 from pulsecheck_ml.data.splits import split_recordings
 from pulsecheck_ml.training.train import TrainingConfig, run_training
 
 
-def test_synthetic_training_reproduces_and_saves_evidence(tmp_path: Path) -> None:
+def _synthetic(tmp_path: Path) -> tuple[list[Recording], Path, Path]:
     # Generated tones exercise code only; these are not real diagnostic performance evidence.
     for unit in ("id_00", "id_02"):
         for index in range(7):
@@ -28,6 +29,11 @@ def test_synthetic_training_reproduces_and_saves_evidence(tmp_path: Path) -> Non
     write_manifest(rows, manifest)
     feature_path = tmp_path / "features.yaml"
     feature_path.write_text(yaml.safe_dump(FeatureConfig().model_dump()))
+    return rows, manifest, feature_path
+
+
+def test_synthetic_training_reproduces_and_saves_evidence(tmp_path: Path) -> None:
+    rows, manifest, feature_path = _synthetic(tmp_path)
     config = TrainingConfig(
         epochs=1,
         batch_size=8,
@@ -48,4 +54,37 @@ def test_synthetic_training_reproduces_and_saves_evidence(tmp_path: Path) -> Non
     with pytest.raises(ValueError, match="training-normal"):
         fit_standardization(
             [replace(rows[0], split="test_seen")], tmp_path / "audio", FeatureConfig()
+        )
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA build/GPU not present")
+def test_gpu_training_is_capped_and_reproducible(tmp_path: Path) -> None:
+    _, manifest, feature_path = _synthetic(tmp_path)
+    config = TrainingConfig(
+        epochs=1,
+        batch_size=8,
+        device="cuda",
+        gpu_memory_fraction=0.2,
+        gpu_duty_cycle=0.5,
+        features=feature_path,
+        manifest=manifest,
+        audio_root=tmp_path / "audio",
+        output=tmp_path / "runs",
+    )
+    first, second = run_training(config, "fan"), run_training(config, "fan")
+    a, b = [json.loads((path / "results.json").read_text()) for path in (first, second)]
+    assert a["device"].startswith("cuda")
+    assert a["history"] == b["history"]
+    total = torch.cuda.get_device_properties(0).total_memory
+    assert a["peak_gpu_memory_bytes"] < 0.2 * total
+
+
+def test_gpu_settings_are_bounded() -> None:
+    with pytest.raises(ValueError):
+        TrainingConfig(
+            gpu_memory_fraction=0.9,
+            features=Path("f"),
+            manifest=Path("m"),
+            audio_root=Path("a"),
+            output=Path("o"),
         )

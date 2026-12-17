@@ -4,11 +4,15 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
+import random
 import shutil
 import stat
+import threading
 import urllib.request
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -49,6 +53,184 @@ def safe_extract(archive: Path, destination: Path, max_bytes: int) -> None:
                 target.parent.mkdir(parents=True, exist_ok=True)
                 with zipped.open(member) as source, target.open("xb") as output:
                     shutil.copyfileobj(source, output)
+
+
+class RangeReader(io.RawIOBase):
+    """Seekable read-only view of a remote file using HTTP Range requests."""
+
+    def __init__(self, url: str, size: int) -> None:
+        super().__init__()
+        self.url, self.size, self.position, self.requested = url, size, 0, 0
+        self.window_start, self.window = 0, b""
+
+    def prefetch(self, start: int, length: int) -> None:
+        """Fetch one exact byte window so a member costs a single request, no overfetch."""
+        length = min(length, self.size - start)
+        self.window = self._get(start, length)
+        self.window_start = start
+
+    def _get(self, start: int, count: int) -> bytes:
+        end = start + count - 1
+        request = urllib.request.Request(self.url, headers={"Range": f"bytes={start}-{end}"})
+        with urllib.request.urlopen(request, timeout=60) as response:
+            if response.status != 206:
+                raise ValueError("Server ignored the byte-range request")
+            data: bytes = response.read()
+        if len(data) != count:
+            raise ValueError("Short byte-range response")
+        self.requested += count
+        return data
+
+    def readable(self) -> bool:
+        return True
+
+    def seekable(self) -> bool:
+        return True
+
+    def tell(self) -> int:
+        return self.position
+
+    def seek(self, offset: int, whence: int = 0) -> int:
+        base = {0: 0, 1: self.position, 2: self.size}[whence]
+        self.position = max(0, base + offset)
+        return self.position
+
+    def readinto(self, buffer: Any) -> int:
+        count = min(len(buffer), self.size - self.position)
+        if count <= 0:
+            return 0
+        offset = self.position - self.window_start
+        if 0 <= offset and offset + count <= len(self.window):
+            data = self.window[offset : offset + count]
+        else:
+            data = self._get(self.position, count)
+        buffer[:count] = data
+        self.position += count
+        return count
+
+
+class MemberFetcher:
+    """Extract ZIP members in parallel; each thread owns its own range connection."""
+
+    def __init__(self, url: str, size: int, destination: Path) -> None:
+        self.url, self.size, self.destination = url, size, destination
+        self.local = threading.local()
+        self.readers: list[RangeReader] = []
+        self.lock = threading.Lock()
+
+    def fetch(self, member: zipfile.ZipInfo) -> tuple[str, dict[str, Any]]:
+        name = PurePosixPath(member.filename)
+        if name.is_absolute() or ".." in name.parts or ":" in str(name):
+            raise ValueError("Unsafe ZIP member")
+        target = (self.destination / str(name)).resolve()
+        if not target.is_relative_to(self.destination):
+            raise ValueError("ZIP member escapes root")
+        if not target.exists():  # resumable: CRC was verified when first written
+            if not hasattr(self.local, "archive"):
+                reader = RangeReader(self.url, self.size)
+                with self.lock:
+                    self.readers.append(reader)
+                self.local.reader = reader
+                self.local.archive = zipfile.ZipFile(io.BufferedReader(reader))
+            target.parent.mkdir(parents=True, exist_ok=True)
+            # Local header (30 B + name + extra, extra assumed < 1 KiB) plus data.
+            span = 30 + len(member.filename.encode()) + 1024 + member.compress_size
+            self.local.reader.prefetch(member.header_offset, span)
+            partial = target.with_suffix(".part")
+            with self.local.archive.open(member) as source, partial.open("wb") as output:
+                shutil.copyfileobj(source, output)  # raises BadZipFile on CRC mismatch
+            partial.replace(target)
+        return member.filename, {"crc32": member.CRC, "sha256": checksum(target)}
+
+
+def select_members(
+    members: list[zipfile.ZipInfo],
+    machine_ids: list[str],
+    normal_per_id: int,
+    abnormal_per_id: int,
+    seed: int,
+) -> list[zipfile.ZipInfo]:
+    """Deterministic per-ID sample of WAV members, independent of archive order."""
+    chosen: list[zipfile.ZipInfo] = []
+    for machine_id in machine_ids:
+        for label, limit in (("normal", normal_per_id), ("abnormal", abnormal_per_id)):
+            pool = sorted(
+                (
+                    m
+                    for m in members
+                    if m.filename.endswith(".wav")
+                    and PurePosixPath(m.filename).parts[1:3] == (machine_id, label)
+                ),
+                key=lambda m: m.filename,
+            )
+            if len(pool) < limit:
+                raise ValueError(f"Only {len(pool)} {label} files for {machine_id}")
+            chosen.extend(
+                sorted(
+                    random.Random(f"{seed}:{machine_id}:{label}").sample(pool, limit),
+                    key=lambda m: m.filename,
+                )
+            )
+    return chosen
+
+
+def download_subset(
+    metadata: dict[str, Any],
+    root: Path,
+    max_bytes: int,
+    machine_ids: list[str],
+    normal_per_id: int,
+    abnormal_per_id: int,
+    seed: int,
+    workers: int = 6,
+) -> dict[str, Any]:
+    """Fetch only selected archive members; zipfile verifies each member's CRC-32.
+
+    The whole-archive MD5 cannot be checked without the whole archive, so provenance
+    records each member's CRC and the SHA-256 of every extracted file instead.
+    """
+    root.mkdir(parents=True, exist_ok=True)
+    record: dict[str, Any] = {
+        **metadata,
+        "subset": {
+            "machine_ids": machine_ids,
+            "normal_per_id": normal_per_id,
+            "abnormal_per_id": abnormal_per_id,
+            "seed": seed,
+            "archives": {},
+        },
+    }
+    plans = []
+    for entry in metadata["files"]:
+        url = entry["links"]["self"]
+        if not url.startswith(RECORD + "/files/"):
+            raise ValueError("Unexpected download origin")
+        reader = RangeReader(url, int(entry["size"]))
+        archive = zipfile.ZipFile(io.BufferedReader(reader, buffer_size=1 << 20))
+        chosen = select_members(
+            archive.infolist(), machine_ids, normal_per_id, abnormal_per_id, seed
+        )
+        plans.append((entry, reader, archive, chosen))
+    total = sum(m.compress_size for _, _, _, chosen in plans for m in chosen)
+    if total > max_bytes:
+        raise ValueError(f"Subset is {total} bytes, above explicit budget {max_bytes}")
+    if shutil.disk_usage(root).free < total * 3:
+        raise ValueError("Insufficient disk space for the selected subset")
+    for entry, reader, _archive, chosen in plans:
+        destination = (root / Path(entry["key"]).stem).resolve()
+        url, size = reader.url, reader.size
+        fetcher = MemberFetcher(url, size, destination)
+        # Zenodo throttles each connection (~0.5 MB/s); a few parallel readers help.
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            files = dict(pool.map(fetcher.fetch, chosen))
+        record["subset"]["archives"][entry["key"]] = {
+            "members": len(chosen),
+            "compressed_bytes": sum(m.compress_size for m in chosen),
+            "bytes_requested": reader.requested + sum(r.requested for r in fetcher.readers),
+            "files": files,
+        }
+    (root / "provenance.json").write_text(json.dumps(record, indent=2), encoding="utf-8")
+    return record
 
 
 def inspect_metadata(machines: list[str], snr: int) -> dict[str, Any]:
@@ -116,13 +298,32 @@ def main() -> None:
         "--download", action="store_true", help="Without this flag, only inspect metadata"
     )
     parser.add_argument("--max-download-gb", type=float, default=5.0)
+    parser.add_argument(
+        "--subset", action="store_true", help="Range-download only a deterministic sample"
+    )
+    parser.add_argument("--ids", nargs="+", default=["id_00", "id_02", "id_06"])
+    parser.add_argument("--normal-per-id", type=int, default=300)
+    parser.add_argument("--abnormal-per-id", type=int, default=100)
+    parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
     if not 0 < args.max_download_gb < 1000:
         parser.error("Download budget must be positive and below 1000 GB")
     metadata = inspect_metadata(args.machines, args.snr)
     print(json.dumps(metadata, indent=2))
     print("License: CC BY-SA 4.0; retain attribution and dataset terms. Code MIT does not apply.")
-    if args.download:
+    if args.download and args.subset:
+        record = download_subset(
+            metadata,
+            args.root,
+            int(args.max_download_gb * 1e9),
+            args.ids,
+            args.normal_per_id,
+            args.abnormal_per_id,
+            args.seed,
+        )
+        for key, info in record["subset"]["archives"].items():
+            print(key, info["members"], "files", info["bytes_requested"], "bytes requested")
+    elif args.download:
         download(metadata, args.root, int(args.max_download_gb * 1e9))
 
 

@@ -39,7 +39,7 @@ Versions are pinned in `uv.lock`, `pnpm-lock.yaml`, `.python-version` and
 the machine's existing Node 26.15.0; CI uses Node 22.
 
 ```sh
-uv sync --locked --all-packages
+uv sync --locked --all-packages --extra cpu   # or --extra cu128 on an NVIDIA GPU
 pnpm install --frozen-lockfile
 uv run python scripts/tasks.py check
 uv run python scripts/tasks.py build
@@ -71,9 +71,13 @@ are empty skeletons; `docker compose up` does not start a demo.
 
 ## Phase 1 research workflow
 
-The defaults use CPU-only PyTorch from the official CPU wheel index. The NVIDIA
-device has not been validated for training; a CPU build reporting no CUDA does
-not establish that the hardware cannot run a compatible GPU build.
+PyTorch comes from an explicit extra: `--extra cpu` (CI and laptops, torch 2.16 CPU)
+or `--extra cu128` (NVIDIA GPU, torch 2.11+cu128, the newest build on that index).
+GPU training was validated on a GTX 1660 SUPER (6 GB). `ml/configs/baseline_ae_gpu.yaml`
+deliberately uses a small share of the GPU: at most 20% of VRAM
+(`gpu_memory_fraction`, capped at 0.5 by validation) and a duty cycle that sleeps
+between batches so the GPU is busy at most ~40% of the time (`gpu_duty_cycle`).
+Same-seed runs reproduce exactly only on the same torch build and device.
 
 Inspect the dataset metadata without downloading audio:
 
@@ -81,18 +85,26 @@ Inspect the dataset metadata without downloading audio:
 uv run pulsecheck-download
 ```
 
-The selected official 6 dB fan and pump archives total **17,817,750,669 bytes**
-(17.82 GB compressed), plus extraction space. Download approval is pending.
-The command defaults to a 5 GB budget and will refuse the full selection. Only
-after approving the larger transfer, use:
+The full 6 dB fan and pump archives are 17.82 GB. PulseCheck instead uses
+`--subset`, which reads each archive's ZIP index with HTTP range requests and
+fetches only a deterministic sample: machine IDs `id_00`, `id_02` (development)
+and `id_06` (held out), 300 normal + 100 abnormal clips per ID, about 4.3 GB in
+total. Each member's ZIP CRC-32 is verified on extraction and each file's SHA-256
+is written to `provenance.json` (the whole-archive MD5 cannot be checked on a
+partial download).
 
 ```sh
-uv run pulsecheck-download --download --max-download-gb 18
+uv sync --locked --all-packages --extra cu128
+uv run pulsecheck-download --download --subset --max-download-gb 5
 uv run pulsecheck-manifest --root ml/data/raw/mimii --output ml/data/manifests/mimii.csv
 uv run pulsecheck-split ml/data/manifests/mimii.csv --output ml/data/manifests/splits.csv
-uv run pulsecheck-train --machine fan
-uv run pulsecheck-train --machine pump
+uv run pulsecheck-train --config ml/configs/baseline_ae_gpu.yaml --machine fan
+uv run pulsecheck-train --config ml/configs/baseline_ae_gpu.yaml --machine pump
 ```
+
+Training never touches end-user devices. Phones and laptops only record and
+upload WAV clips; scoring runs on the server with a ~1,000-parameter model that
+is cheap even on CPU-only hosts.
 
 `make train` runs both model families with `ml/configs/baseline_ae.yaml`. It never
 downloads audio implicitly. Run from the repository root. Artifacts include best

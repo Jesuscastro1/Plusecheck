@@ -22,7 +22,7 @@ from pulsecheck_ml.data.splits import assert_no_leakage
 from pulsecheck_ml.evaluation.metrics import grouped_metrics
 from pulsecheck_ml.evaluation.report import write_report
 from pulsecheck_ml.models.conv_ae import ConvAutoencoder
-from pulsecheck_ml.training.loop import train_model
+from pulsecheck_ml.training.loop import prepare_device, seed_everything, train_model
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -33,7 +33,9 @@ class TrainingConfig(BaseModel):
     batch_size: int = Field(default=32, ge=1)
     learning_rate: float = Field(default=0.001, gt=0, le=1)
     patience: int = Field(default=7, ge=1)
-    device: str = "cpu"
+    device: str = Field(default="cpu", pattern=r"^(cpu|cuda(:\d+)?)$")
+    gpu_memory_fraction: float = Field(default=0.2, gt=0, le=0.5)
+    gpu_duty_cycle: float = Field(default=0.4, gt=0, le=1)
     threads: int = Field(default=2, ge=1, le=32)
     features: Path
     manifest: Path
@@ -44,19 +46,16 @@ class TrainingConfig(BaseModel):
 def score_recording(
     model: ConvAutoencoder, path: Path, features: FeatureConfig, stats: Standardization
 ) -> float:
+    device = next(model.parameters()).device
     values, _ = patches(
         stats.apply(features_from_wav(path, features)), features.patch_frames, features.patch_hop
     )
-    batch = torch.from_numpy(values).unsqueeze(1)
+    batch = torch.from_numpy(values).unsqueeze(1).to(device)
     with torch.inference_mode():
         return float((model(batch) - batch).square().mean())
 
 
 def run_training(config: TrainingConfig, machine: str) -> Path:
-    if config.device != "cpu":
-        raise ValueError(
-            "This reproducible baseline supports CPU only; GPU needs a separately validated config"
-        )
     features = FeatureConfig.model_validate(yaml.safe_load(config.features.read_text()))
     all_rows = read_manifest(config.manifest)
     assert_no_leakage(all_rows)
@@ -74,6 +73,8 @@ def run_training(config: TrainingConfig, machine: str) -> Path:
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
     output = config.output / f"{stamp}_{machine}_{features.fingerprint()}"
     output.mkdir(parents=True, exist_ok=False)
+    seed_everything(config.seed, config.threads)
+    device = prepare_device(config.device, config.gpu_memory_fraction)
     stats = fit_standardization(by_split["train"], config.audio_root, features)
     training = PatchDataset(by_split["train"], config.audio_root, features, stats)
     validation = PatchDataset(by_split["validation"], config.audio_root, features, stats)
@@ -87,6 +88,8 @@ def run_training(config: TrainingConfig, machine: str) -> Path:
         learning_rate=config.learning_rate,
         epochs=config.epochs,
         patience=config.patience,
+        device=device,
+        duty_cycle=config.gpu_duty_cycle if device.type == "cuda" else 1.0,
     )
     scored = [
         {
@@ -119,6 +122,11 @@ def run_training(config: TrainingConfig, machine: str) -> Path:
         },
         "manifest_sha256": checksum(config.manifest),
         "torch_version": torch.__version__,
+        "device": str(device),
+        "gpu_name": torch.cuda.get_device_name(device) if device.type == "cuda" else None,
+        "peak_gpu_memory_bytes": (
+            torch.cuda.max_memory_allocated(device) if device.type == "cuda" else 0
+        ),
         "history": history,
         "metrics": grouped_metrics(scored),
         "split_counts": {name: len(group) for name, group in by_split.items()},

@@ -3,7 +3,12 @@ name = "pulsecheck-ml"
 version = "0.0.0"
 description = "Offline PulseCheck research and training"
 requires-python = ">=3.11,<3.13"
-dependencies = ["pulsecheck-dsp", "torch>=2.6,<3", "scikit-learn>=1.6", "matplotlib>=3.9", "pyyaml>=6", "tensorboard>=2.18"]
+dependencies = ["pulsecheck-dsp", "scikit-learn>=1.6", "matplotlib>=3.9", "pyyaml>=6", "tensorboard>=2.18"]
+
+[project.optional-dependencies]
+# Pick exactly one: `--extra cpu` (CI, laptops) or `--extra cu128` (NVIDIA GPU training).
+cpu = ["torch>=2.6,<3"]
+cu128 = ["torch>=2.6,<3"]
 
 [project.scripts]
 pulsecheck-download = "pulsecheck_ml.data.download:main"
@@ -12,11 +17,19 @@ pulsecheck-split = "pulsecheck_ml.data.splits:main"
 pulsecheck-train = "pulsecheck_ml.training.train:main"
 
 [tool.uv.sources]
-torch = { index = "pytorch-cpu" }
+torch = [
+  { index = "pytorch-cpu", extra = "cpu" },
+  { index = "pytorch-cu128", extra = "cu128" },
+]
 
 [[tool.uv.index]]
 name = "pytorch-cpu"
 url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
 explicit = true
 
 [build-system]

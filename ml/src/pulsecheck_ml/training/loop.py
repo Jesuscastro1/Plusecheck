@@ -1,8 +1,10 @@
-"""Deterministic CPU training, validation and best-checkpoint restoration."""
+"""Deterministic CPU/CUDA training with bounded GPU memory and duty cycle."""
 
 from __future__ import annotations
 
+import os
 import random
+import time
 from copy import deepcopy
 from pathlib import Path
 from typing import Any
@@ -15,22 +17,46 @@ from torch import Tensor
 from torch.utils.data import DataLoader
 from torch.utils.tensorboard import SummaryWriter
 
+CPU = torch.device("cpu")
+
 
 def seed_everything(seed: int, threads: int = 2) -> None:
+    # Required by cuBLAS for deterministic kernels; must be set before CUDA initializes.
+    os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
     torch.set_num_threads(threads)
     torch.use_deterministic_algorithms(True)
+    torch.backends.cudnn.benchmark = False
+
+
+def prepare_device(device: str, memory_fraction: float) -> torch.device:
+    """Resolve the device and cap this process's share of GPU memory."""
+    if device == "cpu":
+        return torch.device("cpu")
+    if not torch.cuda.is_available():
+        raise ValueError("CUDA requested but unavailable; install with `--extra cu128`")
+    resolved = torch.device(device)
+    if resolved.index is None:
+        resolved = torch.device("cuda", torch.cuda.current_device())
+    torch.cuda.set_per_process_memory_fraction(memory_fraction, resolved)
+    return resolved
 
 
 def epoch_loss(
-    model: ConvAutoencoder, loader: DataLoader[Tensor], optimizer: torch.optim.Optimizer | None
+    model: ConvAutoencoder,
+    loader: DataLoader[Tensor],
+    optimizer: torch.optim.Optimizer | None,
+    device: torch.device = CPU,
+    duty_cycle: float = 1.0,
 ) -> float:
     model.train(optimizer is not None)
     total, count = 0.0, 0
     with torch.set_grad_enabled(optimizer is not None):
-        for batch in loader:
+        for cpu_batch in loader:
+            started = time.perf_counter()
+            batch = cpu_batch.to(device)
             output = model(batch)
             loss = (output - batch).square().mean()
             if optimizer is not None:
@@ -39,6 +65,10 @@ def epoch_loss(
                 optimizer.step()
             total += float(loss.detach()) * batch.shape[0]
             count += batch.shape[0]
+            if duty_cycle < 1.0:
+                # float(loss) above synchronized the GPU, so elapsed is real work time.
+                busy = time.perf_counter() - started
+                time.sleep(busy * (1.0 / duty_cycle - 1.0))
     if not count:
         raise ValueError("Empty training or validation loader")
     return total / count
@@ -55,9 +85,11 @@ def train_model(
     learning_rate: float,
     epochs: int,
     patience: int,
+    device: torch.device = CPU,
+    duty_cycle: float = 1.0,
 ) -> tuple[ConvAutoencoder, list[dict[str, Any]]]:
     seed_everything(seed, threads)
-    model = ConvAutoencoder()
+    model = ConvAutoencoder().to(device)
     optimizer = torch.optim.Adam(model.parameters(), lr=learning_rate)
     generator = torch.Generator().manual_seed(seed)
     train_loader = DataLoader(
@@ -69,8 +101,8 @@ def train_model(
     history = []
     with SummaryWriter(str(output / "tensorboard")) as writer:
         for epoch in range(epochs):
-            training_loss = epoch_loss(model, train_loader, optimizer)
-            validation_loss = epoch_loss(model, validation_loader, None)
+            training_loss = epoch_loss(model, train_loader, optimizer, device, duty_cycle)
+            validation_loss = epoch_loss(model, validation_loader, None, device, duty_cycle)
             if not np.isfinite([training_loss, validation_loss]).all():
                 raise ValueError("Non-finite training loss")
             history.append(
