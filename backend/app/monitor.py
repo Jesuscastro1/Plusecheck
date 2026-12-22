@@ -1,0 +1,304 @@
+"""Loopback research service. One opaque browser capability per local owner."""
+
+import base64
+import hashlib
+import io
+import json
+import os
+import re
+import sqlite3
+import time
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+from uuid import uuid4
+
+import numpy as np
+import pulsecheck_dsp.personal as personal
+import soundfile as sf
+import soxr
+from pulsecheck_dsp.normalize import Audio
+
+from .history import trend
+from .manuals import explain, load_catalog
+from .retrieval import offline_index
+
+Record = dict[str, Any]
+SCHEMA = """
+PRAGMA foreign_keys=ON;
+PRAGMA secure_delete=ON;
+CREATE TABLE IF NOT EXISTS machines(
+ id TEXT PRIMARY KEY, owner TEXT, metadata TEXT, touched REAL);
+CREATE TABLE IF NOT EXISTS profiles(
+ machine TEXT REFERENCES machines ON DELETE CASCADE, version INTEGER,
+ data TEXT, reference BLOB, PRIMARY KEY(machine,version));
+CREATE TABLE IF NOT EXISTS scans(
+ id TEXT PRIMARY KEY, machine TEXT REFERENCES machines ON DELETE CASCADE,
+ summary TEXT, maps TEXT, audio BLOB);
+PRAGMA user_version=1;
+"""
+
+
+def decode(value: object) -> Audio:
+    if not isinstance(value, str) or len(value) > 8_000_000:
+        raise ValueError("Expected a base64 WAV file up to 6 MB")
+    try:
+        with sf.SoundFile(io.BytesIO(base64.b64decode(value, validate=True))) as f:
+            if (
+                f.format != "WAV"
+                or f.channels not in (1, 2)
+                or not 16000 <= f.samplerate <= 96000
+                or not 5 * f.samplerate <= f.frames <= 30 * f.samplerate
+            ):
+                raise ValueError("Use a 5–30 second mono or stereo WAV, 16–96 kHz")
+            samples = f.read(dtype="float32", always_2d=True)[:, 0]
+            if (
+                len(samples) != f.frames
+                or not np.isfinite(samples).all()
+                or np.max(abs(samples)) > 1
+            ):
+                raise ValueError("Incomplete or invalid audio")
+            return np.asarray(soxr.resample(samples, f.samplerate, 16000), dtype=np.float32)
+    except (RuntimeError, OverflowError, TypeError) as exc:
+        raise ValueError("Invalid WAV file") from exc
+
+
+def wav(audio: Audio) -> bytes:
+    out = io.BytesIO()
+    sf.write(out, audio, 16000, format="WAV", subtype="FLOAT")
+    return out.getvalue()
+
+
+def field(body: Record, name: str, optional: bool = False) -> str:
+    v = body.get(name, "")
+    if not isinstance(v, str) or len(v) > 240 or (not optional and not v.strip()):
+        raise ValueError(f"Check the {name} field (up to 240 characters)")
+    return v.strip()
+
+
+def stamp() -> str:
+    return datetime.now(UTC).isoformat()
+
+
+def dumps(data: object) -> str:
+    return json.dumps(data, allow_nan=False, separators=(",", ":"))
+
+
+class Monitor:
+    def __init__(self, db: sqlite3.Connection, days: int = 30):
+        if not 1 <= days <= 3650:
+            raise ValueError("Retention requires 1–3650 days")
+        self.db = db
+        if db.execute("PRAGMA user_version").fetchone()[0] not in (0, 1):
+            raise RuntimeError("Unsupported database version")
+        db.executescript(SCHEMA)
+        self.days = days
+
+    def handle(self, token: str, method: str, path: str, body: Record) -> Any:
+        if not re.fullmatch("[a-f0-9]{64}", token):
+            raise PermissionError
+        owner = hashlib.sha256(token.encode()).hexdigest()
+        now = time.time()
+        with self.db:
+            self.db.execute("DELETE FROM machines WHERE touched<?", (now - self.days * 86400,))
+        with self.db:
+            return self.route(owner, method, path.strip("/").split("/"), body)
+
+    def route(self, owner: str, method: str, parts: list[str], b: Record) -> Any:
+        sql = self.db.execute
+        if parts == ["machines"]:
+            if method == "GET":
+                return [
+                    json.loads(r[0])
+                    for r in sql(
+                        "SELECT metadata FROM machines WHERE owner=? ORDER BY touched DESC",
+                        (owner,),
+                    )
+                ]
+            if method != "POST":
+                raise LookupError
+            m = {
+                k: field(b, k, k == "age")
+                for k in (
+                    "manufacturer",
+                    "model",
+                    "category",
+                    "mode",
+                    "position",
+                    "device",
+                    "condition",
+                    "age",
+                )
+            }
+            if m["condition"] not in ("normal", "suspect"):
+                raise ValueError("Choose normal or suspect")
+            item = dict(m, id=uuid4().hex, version=0, schema=1, created=stamp())
+            sql(
+                "INSERT INTO machines VALUES(?,?,?,?)",
+                (item["id"], owner, dumps(item), time.time()),
+            )
+            return item
+        if len(parts) < 2:
+            raise LookupError
+        if parts[0] == "analyses" and method == "GET":
+            return self.analysis(owner, parts[1:])
+        if parts[0] != "machines" or len(parts) > 3:
+            raise LookupError
+        mid = parts[1]
+        row = sql("SELECT metadata FROM machines WHERE id=? AND owner=?", (mid, owner)).fetchone()
+        if not row:
+            raise LookupError
+        meta = json.loads(row[0])
+        version = meta["version"]
+        if len(parts) == 2:
+            if method == "DELETE":
+                sql("DELETE FROM machines WHERE id=?", (mid,))
+                return {"deleted": True}
+            if method == "GET":
+                return meta
+            raise LookupError
+        action = parts[2]
+        if method == "GET" and action == "history":
+            return self.history(mid)
+        if method == "GET" and action == "baseline":
+            return [
+                json.loads(r[0])
+                for r in sql("SELECT data FROM profiles WHERE machine=? ORDER BY version", (mid,))
+            ]
+        if method != "POST":
+            raise LookupError
+        if action == "enrollment":
+            return self.enroll(meta, b)
+        if action != "analyze":
+            raise LookupError
+        if not version:
+            raise ValueError("Insufficient baseline. Record references first.")
+        if any(field(b, k) != meta[k] for k in ("mode", "device", "position")):
+            raise ValueError("Incompatible operating conditions, device or position")
+        audio = decode(b.get("clip"))
+        profile = self.profile(mid, version)
+        result = personal.analyze(profile, audio, mode=meta["mode"])
+        original = (
+            result
+            if version == 1
+            else personal.analyze(self.profile(mid, 1), audio, mode=meta["mode"])
+        )
+        maps = result.pop("maps")
+        observation = field(b, "observation", True)
+        catalog = os.getenv("PULSECHECK_CATALOG")
+        model_dir = os.getenv("PULSECHECK_MPNET")
+        retrieval = "reviewed text"
+        try:
+            passages = load_catalog(Path(catalog)) if catalog else ()
+            identity = (meta["manufacturer"], meta["model"], meta["category"], observation)
+            evidence = explain(*identity, passages)
+            if model_dir and passages and not evidence["abstained"]:
+                try:
+                    evidence = explain(*identity, passages, semantic=offline_index(model_dir))
+                    retrieval = "local MPNet ranking"
+                except Exception:
+                    # A missing model or a broken optional index must not block analysis.
+                    retrieval = "reviewed text (semantic ranking unavailable)"
+        except (OSError, ValueError, TypeError, KeyError):
+            evidence = {"abstained": True, "reason": "Manual catalog unavailable"}
+        evidence["retrieval"] = retrieval
+        result.update(
+            id=uuid4().hex,
+            machine=mid,
+            version=version,
+            schema=1,
+            created=stamp(),
+            baseline_state=profile["state"],
+            original_score=original["score"],
+            original_state=self.profile(mid, 1)["state"],
+            observation=observation,
+            explanation=evidence,
+            mode=meta["mode"],
+            device=meta["device"],
+            position=meta["position"],
+        )
+        previous = [r for r in self.history(mid) if r["version"] == version]
+        if any(r["sha256"] == result["sha256"] for r in previous):
+            raise ValueError("Already analyzed this recording. Reopen it in history.")
+        result["trend"] = trend([*previous, result])
+        sql(
+            "INSERT INTO scans VALUES(?,?,?,?,?)",
+            (result["id"], mid, dumps(result), dumps(maps), audio.tobytes()),
+        )
+        sql("UPDATE machines SET touched=? WHERE id=?", (time.time(), mid))
+        return dict(result, maps=maps)
+
+    def history(self, mid: str) -> list[Record]:
+        return [
+            json.loads(r[0])
+            for r in self.db.execute(
+                "SELECT summary FROM scans WHERE machine=? ORDER BY rowid", (mid,)
+            )
+        ]
+
+    def profile(self, mid: str, version: int) -> Record:
+        p: Record = json.loads(
+            self.db.execute(
+                "SELECT data FROM profiles WHERE machine=? AND version=?", (mid, version)
+            ).fetchone()[0]
+        )
+        return p
+
+    def enroll(self, meta: Record, b: Record) -> Record:
+        clips = b.get("clips")
+        if not isinstance(clips, list) or not 5 <= len(clips) <= 15:
+            raise ValueError("Choose 5–15 distinct reference clips")
+        repair = field(b, "repair", True)
+        verified = b.get("verified") is True
+        if verified and meta["condition"] == "suspect" and not repair:
+            raise ValueError("Document verified maintenance before marking this machine healthy")
+        if meta["version"] and not verified:
+            raise ValueError("Replacing a reference requires explicit verification")
+        bank = {str(i): decode(c) for i, c in enumerate(clips, 1)}
+        base = personal.enroll(bank, mode=meta["mode"], verified=verified)
+        if base["state"] in ("verified", "provisional"):
+            meta["version"] += 1
+            meta["state"] = base["state"]
+            base.update(
+                created=stamp(),
+                revision=meta["version"],
+                repair=repair,
+                device=meta["device"],
+                position=meta["position"],
+            )
+            self.db.execute(
+                "INSERT INTO profiles VALUES(?,?,?,?)",
+                (meta["id"], meta["version"], dumps(base), bank["1"].tobytes()),
+            )
+            self.db.execute(
+                "UPDATE machines SET metadata=?,touched=? WHERE id=?",
+                (dumps(meta), time.time(), meta["id"]),
+            )
+        return dict(state=base["state"], version=meta["version"], reviews=base["reviews"])
+
+    def analysis(self, owner: str, p: list[str]) -> Any:
+        row = self.db.execute(
+            "SELECT s.summary,s.maps,s.audio FROM scans s JOIN machines m ON s.machine=m.id "
+            "WHERE s.id=? AND m.owner=?",
+            (p[0], owner),
+        ).fetchone()
+        if not row:
+            raise LookupError
+        r = json.loads(row[0])
+        if len(p) == 1:
+            return dict(r, maps=json.loads(row[1]))
+        if len(p) == 2 and p[1] in ("events", "explanations", "report"):
+            return {"events": r["events"], "explanations": r["explanation"], "report": r}[p[1]]
+        if len(p) != 3 or p[1] != "audio":
+            raise LookupError
+        if p[2] == "reference":
+            data = self.db.execute(
+                "SELECT reference FROM profiles WHERE machine=? AND version=?",
+                (r["machine"], r["version"]),
+            ).fetchone()[0]
+            return wav(np.frombuffer(data, dtype=np.float32))
+        audio = np.frombuffer(row[2], dtype=np.float32)
+        if p[2] == "original":
+            return wav(audio)
+        r["maps"] = json.loads(row[1])
+        return wav(personal.listen(audio, r, event_id=None if p[2] == "enhanced" else p[2]))

@@ -1,0 +1,15 @@
+# V4 manual evidence adapter
+
+Inspected [neuroscience-rag](https://github.com/Jesuscastro1/neuroscience-rag/blob/0782ac42fc0fd95994fb8107c6e6bcdb05f533ba/rag_architecture.json) at 0782ac42. Its notebook collects Semantic Scholar, arXiv and PubMed records in SQLite with JSON snapshots. Each title and abstract forms one chunk. A fingerprint selects a cosine Chroma collection of normalized 768-dimensional multi-qa-mpnet-base-cos-v1 embeddings. Top five abstracts feed Groq openai/gpt-oss-120b with title citations and abstention. No keyword fusion, reranker, full PDF loader, standalone retrieval API or license file was apparent. Confirm reuse rights before copying code. Native generation would require provider credentials and permission to share evidence.
+
+## Offline operation
+
+At registration, an administrator must independently verify each authorized manual quotation, location, model compatibility, symptom and possible explanation. Load a trusted JSON array matching the synthetic Passage fixture in backend/tests/test_manuals.py via load_catalog(Path(...)). Store privately and replace only after review. The reviewed flag is an assertion, not proof of provenance. Never accept customer-provided catalog entries. Treat all returned strings as untrusted plain text. No passage executes instructions or enters a model prompt.
+
+Call explain("Example", "FAN-2400", "fan", "rattling", catalog) only for a positive human-confirmed symptom label. The synthetic example returns “Rattling may accompany a loose cover.” with citation 1 to Synthetic manual, page 2, Noise. A frequency observation alone returns no cause and requests reviewed evidence. Every response includes a safety warning. No audio measurement establishes a failure.
+
+The optional semantic callback takes the observation and ordered title-prefixed chunks and returns zero-based indices in relevance order. To connect the original notebook, fingerprint these exact filtered chunks and model, embed with its normalized MPNet encoder, query its matching local Chroma collection and map IDs back to indices. Exact model, symptom and manufacturer-source controls remain mandatory. The optional implementation in backend/app/retrieval.py has mock coverage. Live Chroma, document discovery, PDF extraction, actual manuals and external generation remain outstanding. No hosted model charges occur on this path.
+
+## Checks
+
+Run python -m pytest -q backend/tests/test_manuals.py in the project environment. The first sandbox run blocked temporary fixture creation. The authorized rerun passed 10 tests. Ruff and strict mypy passed. The fixtures exercise exact citations, ambiguous models, unsupported observations, misleading entries and invalid metadata. They cannot establish real-world retrieval quality, latency or citation correctness. Measure recall and precision at K, reciprocal rank, model accuracy, citation correctness and coverage, unsupported claims, abstention, latency and cost on independently reviewed manuals before use.

@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>PulseCheck · Machine listening</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <strong
+        ><svg viewBox="0 0 40 32" width="38" aria-hidden="true">
+          <path
+            d="M2 16h8l5-12 8 24 5-12h10"
+            stroke="currentColor"
+            stroke-width="4"
+            stroke-linejoin="round"
+            fill="none"
+          /></svg
+        >PulseCheck</strong
+      ><span>Research preview</span>
+    </header>
+    <main>
+      <div id="status" role="status" aria-live="polite"></div>
+      <section id="home">
+        <small>Machine library</small>
+        <h1>What are we listening to?</h1>
+        <p>
+          This computer stores monitoring scans and a sample from each baseline.
+          Anyone using this browser profile can open them. Delete your machine
+          before clearing browser data, or you may lose access.
+        </p>
+        <div id="list" class="grid"></div>
+        <button id="add">＋ Register a machine</button>
+      </section>
+      <section hidden id="register">
+        <button class="back">← Machines</button>
+        <h1>Register a machine</h1>
+        <form id="create" class="grid">
+          <label
+            >Manufacturer<input required name="manufacturer" maxlength="80"
+          /></label>
+          <label
+            >Exact model<input required name="model" maxlength="80"
+          /></label>
+          <label
+            >Type<select name="category">
+              <option>fan</option>
+              <option>pump</option>
+            </select></label
+          >
+          <label
+            >Age (optional)<input
+              name="age"
+              placeholder="e.g. 2 years or unknown"
+          /></label>
+          <label
+            >Operating mode<input required name="mode" placeholder="e.g. High"
+          /></label>
+          <label
+            >Recording device<input
+              required
+              name="device"
+              placeholder="e.g. My phone"
+          /></label>
+          <label
+            >Microphone position<input
+              required
+              name="position"
+              placeholder="e.g. 1 m away, facing front"
+          /></label>
+          <label
+            >Current condition<select name="condition" required>
+              <option value="">Choose one</option>
+              <option value="normal">My machine is operating normally</option>
+              <option value="suspect">
+                My machine may already have a problem
+              </option>
+            </select></label
+          >
+          <button>Save machine</button>
+        </form>
+      </section>
+      <section hidden id="detail">
+        <button class="back">← Machines</button>
+        <h1 id="name"></h1>
+        <p id="summary"></p>
+        <nav aria-label="Machine tools">
+          <button data-tab="enroll">Baseline</button
+          ><button data-tab="scan">New scan</button
+          ><button data-tab="investigate">Compare positions</button
+          ><button data-tab="history">History</button>
+        </nav>
+        <div id="capture">
+          <h2 id="task"></h2>
+          <p>
+            Record near the machine on your phone or laptop. The host VM is
+            loud. Stay clear of hazards. Keep your microphone still, use the
+            same distance, angle and setting, and reduce background noise.
+            Record 10–15 seconds each time.
+          </p>
+          <div id="enroll">
+            <p>
+              Take five distinct recordings, ideally across sessions. A
+              comparison baseline records how it sounds today. Only confirm
+              health if independently established.
+            </p>
+            <label
+              >Repair or inspection record (required to verify a previously
+              suspect machine)<input id="repair"
+            /></label>
+            <label
+              ><input type="checkbox" id="verified" /> I confirm the machine is
+              healthy</label
+            >
+          </div>
+          <div id="scan">
+            <div class="grid">
+              <label>Current mode<input id="mode" /></label
+              ><label>Current position<input id="position" /></label
+              ><label>Current device<input id="device" /></label>
+            </div>
+            <label
+              >Sound you heard (optional, e.g. rattling)<input
+                id="observation"
+                maxlength="100"
+            /></label>
+          </div>
+          <div id="investigate">
+            <p>
+              Record separately at safe, accessible positions. Compare relative
+              loudness on this device only. A single microphone cannot pinpoint
+              a fault. These readings stay in this tab.
+            </p>
+            <label>Position label<input id="place" /></label>
+            <ol id="levels"></ol>
+          </div>
+          <div class="grid">
+            <button id="mic">Record 12 seconds</button
+            ><label
+              >Or choose WAV audio<input
+                type="file"
+                id="file"
+                accept=".wav,audio/wav"
+            /></label>
+          </div>
+          <ol id="clips"></ol>
+          <button id="submit">Submit</button
+          ><button id="clear" class="quiet">Clear clips</button>
+          <p id="quality"></p>
+        </div>
+        <div id="history" hidden>
+          <h2>Acoustic history</h2>
+          <p>
+            Longer bars mean a larger change. Compare scans within the same
+            baseline version. Scores are experimental and do not show health
+            percentages.
+          </p>
+          <div id="rows"></div>
+        </div>
+        <article hidden id="result">
+          <small>Machine report</small>
+          <h2 id="outcome"></h2>
+          <p id="date"></p>
+          <p>
+            Highlights are listening aids. Normal changes in microphone position
+            or volume can trigger them. Processed audio can hide sounds. Compare
+            with the original before drawing conclusions.
+          </p>
+          <div id="sounds"></div>
+          <audio controls id="player"></audio>
+          <p id="track"></p>
+          <h3>Original waveform</h3>
+          <canvas id="wave" aria-label="Original recording waveform"></canvas>
+          <div id="maps"></div>
+          <p>
+            Low frequencies at bottom, high at top. Brighter bands show more
+            energy on the first two charts and larger changes on the last two.
+            Difference uses orange for increases and blue for decreases.
+            Outlines mark experimental events. Reference is a repeated median
+            profile.
+          </p>
+          <label
+            >Time (seconds)<input id="time" type="range" min="0" step="0.01"
+          /></label>
+          <label
+            >Frequency band<input id="frequency" type="range" min="0"
+          /></label>
+          <output id="reading"></output>
+          <h3>Sound events</h3>
+          <div id="events"></div>
+          <h3>Manual evidence</h3>
+          <div id="evidence"></div>
+          <button id="print">Print report</button>
+        </article>
+        <button id="remove" class="quiet">Delete machine</button>
+      </section>
+      <footer>
+        Research tool · Sound alone cannot establish a mechanical diagnosis.
+        Have qualified personnel inspect any suspected fault.
+      </footer>
+    </main>
+  </body>
+</html>
