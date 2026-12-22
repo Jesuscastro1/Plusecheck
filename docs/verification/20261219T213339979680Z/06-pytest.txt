@@ -1,0 +1,21 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.15, pytest-9.2.0, pluggy-1.7.0
+cachedir: .cache\pytest
+rootdir: C:\Users\USER\Desktop\acousticproject
+configfile: pyproject.toml
+testpaths: tests, packages/pulsecheck-dsp/tests, ml/tests, backend/tests
+plugins: hypothesis-6.177.0, platformdirs-4.15.1
+collected 88 items
+
+tests\test_architecture.py ....                                          [  4%]
+packages\pulsecheck-dsp\tests\test_dsp.py ...................            [ 26%]
+packages\pulsecheck-dsp\tests\test_enhancement.py .......                [ 34%]
+ml\tests\test_attempt4.py .                                              [ 35%]
+ml\tests\test_data_pipeline.py .............                             [ 50%]
+ml\tests\test_localization.py ............                               [ 63%]
+ml\tests\test_output.py .                                                [ 64%]
+ml\tests\test_polyphase.py .......                                       [ 72%]
+ml\tests\test_spatial.py .................                               [ 92%]
+ml\tests\test_training.py .......                                        [100%]
+
+============================= 88 passed in 22.81s =============================

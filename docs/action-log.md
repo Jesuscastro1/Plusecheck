@@ -77,3 +77,156 @@
 | 2026-12-17 14:55 | Agent A follow-up returned (commit 1a2200c on its branch) | Lead verified from the cached embeddings: pump id_04 zero-shot nearest reference clip is id_02 for all 108 normal and 100 abnormal test clips; mean NN cosine distance 0.2937 vs 0.2717 (matches). Reviewed PCA plot: id_00 is a separate cluster; id_02 shows two sub-clusters; id_04 abnormal lies between id_04 normal/enroll and id_02. |
 | 2026-12-17 15:30 | Agent B returned (commit ca8a7d4 on its branch) | Lead verified: folds sha unchanged, scorer unchanged, 72 zero-shot rows all 108/100, summary matches report and matches the lead's earlier recomputation. Literal rule: fan best mean welch_lvlnorm_knn5 0.752, min fold 0.502 (CI [.428,.581]) - passes ">0.5" literally. Pump: every variant fails on id_04 (0.018-0.103). Final selection waits for Agent C. Noted: B-scores.csv is 44 MB (do not merge as-is); B changed pyproject mypy override for scipy. |
 | 2026-12-17 16:55 | Agent C returned (commit 6b7a99d on its branch). Lead verified folds, scorer, 18 rows at 108/100, recomputed all AUCs from C-scores.csv (match) | Copied A/B/C reports, metrics, audits, figures and C-scores into `docs/phases/attempt4/`; wrote `results.md`. Pump: no candidate. Fan: literal-rule candidate welch_lvlnorm_knn5 (min fold .502) pending user ruling. DCASE set still unscored. |
+
+## 2026-12-19 | Exploratory research with the formal gate still open
+
+- Inspected git status, prior plans, Attempt 4, manifests, configs and model sources.
+  User authorized parallel exploratory work only. Coordinated three agent slots
+  across replay/localization/enrollment, integrity/features/enhancement/research,
+  architecture/dashboard/deployment. Lead owned registry, GPU, comparisons and review.
+  Reviewed Ribeiro, its repository and DCASE sources in phase-2-research.md.
+- Initial uv cache access denied. Approved uv run python scripts/tasks.py check
+  passed before integration (44 Python and one frontend, 20261219T211153527467Z).
+  Standalone pytest cache warnings were avoided with -p no:cacheprovider.
+  WAV format 65534 required soundfile for the audit. Get-FileHash and CPU
+  pulsecheck_ml.evaluation.evaluate verified V2 (phase-1-checkpoints.md).
+  6,759 distinct decoded hashes, no scored confirmation data.
+- Verified CUDA availability and pinned folds. Ran .venv Python commands listed
+  in phase-2-protocol.md, including screen.py --device cuda and repeats.py.
+  64 complete runs with config, parent commit and source hashes. Every id_04
+  pump screen inverted. No candidate advanced. Preserved historical runs.
+- Ran features.py, enrollment.py, robust.py and scoring.py. CPU replay matched.
+  Spectral enrollment promising. First listen.py used val instead of validation
+  and stopped on empty reference. Fixed split name. Fixed z produced excessive
+  alarms. Kept both fixed and exploratory source-quantile metrics. Ran listen.py,
+  personal_events.py, report.py then event_matrix.py. Median IoU zero in matrix.
+  Ran benchmark.py V2, benchmark.py V3.1 and quantize.py. Corrected import order
+  and missing working set output. No INT8 hardware or listener evidence.
+- Node syntax check passed. No Playwright browser cache. Initial Chrome pipeline
+  returned no DOM. Retried with Start-Process, hidden headless Chrome, isolated
+  profile and redirected --dump-dom. Verified all three model headings.
+  Checked 22 sets, 198 image references and 220 full-length WAVs via soundfile.
+  Each group had 160,000 samples per track, peaks below one and RMS spread below
+  .00001. Local audio, model weights and predictions remain under ignored artifacts.
+- Fixed Ruff import, line length and ambiguous variable findings. Integrated check
+  20261219T211931888233Z failed Markdown formatting and mypy property decoration.
+  Formatted the audit and scoped mypy exceptions to Pydantic computed properties.
+  uv run python scripts/tasks.py check passed in 20261219T212143765379Z
+  (81 Python, one frontend, both lint and type checks). git diff --check
+  and Ruff format verification passed. No remote CI, commit or release.
+  See phase-2-final-report.md for remaining experiments and limitations.
+
+## 2026-12-19 | Extended exploratory comparisons
+
+- User delegated routine decisions while away. Reviewed prior results, CUDA
+  memory and temperature. Registered phase-2-full-plan.md before training.
+  Ran tools/research/full_source.py --device cuda on one verified GPU.
+  Four separate checkpoints under ignored full-source used 648 healthy
+  training and 216 healthy validation clips each. No target fitting.
+- Independent agents ran personal_folds.py, normalization.py, operating.py,
+  crossed.py, sustained.py, receptive.py and int8_probe.py. Lead ran
+  matched_banks.py. Exact commands in phase-2-protocol.md. Pump 02
+  enrollment regression survived equal bank sizes. Ten references plus
+  40 calibration clips gave 12.13% false positives. Fixed pooling worsened
+  event F1. No configuration advanced to confirmation.
+- Installed torch exposed only oneDNN quantized kernels. Native int8.py
+  failed numerical quality on multi-output transpose. First V3.1 fan
+  transpose mean absolute error 1.55 on a source probe. Changing input zero
+  point did not fix it. Independent scalar test confirmed the problem.
+  Added polyphase.py and int8.py --mode polyphase. Worst observed AUC loss
+  .00602 across four screening checks, slower than FP32. Seven synthetic
+  equivalence tests passed. Standalone cache-disabled pytest warned about
+  cache_dir. Corrected Ruff unused loop index and imports.
+- Added listening ratings and separate --full output. Repeated screen
+  listen.py. Every event decision reproduced and gain changes from numeric
+  operation order were at most .0000017 dB. Automatic Chrome playback was
+  denied for lack of user gesture. An isolated muted retry returned no
+  completion signal. Node test.mjs simulated playback, verified synchronized
+  selection and rating state. No human or browser playback pass claimed.
+- uv run python scripts/tasks.py check passed, evidence
+  docs/verification/20261219T213339979680Z (88 Python tests, one frontend
+  test, both type and lint suites). Earlier frozen checkpoints preserved.
+- Full training ended at 100 epochs on all four fits. Ran listen.py --full
+  and full_report.py. Both dashboards passed file, duration, peak and RMS
+  checks on the same 22 sets (220 screen and 154 full tracks). Full-source
+  event matches 2/48 V2 and 0/48 V3.1. No release or scoring of DCASE.
+
+## December 19, 2026 | Completion pass on local research tasks
+
+- Compared the original attachment against delivered files. Get-Item UTC
+  timestamps give 26m21s for the earlier two intervals together. First
+  status check in this pass at 21:25:26 Central. Research results remain
+  exploratory. No DCASE scores, external messages, CI, commits or releases.
+- Verified CUDA, free storage, prior run configuration hashes and splits.
+  Registered phase-2-matrix-plan.md. matrix.py --device cuda started an
+  inspected-fold-only 288-cell replication including four existing fits.
+  Exercised PAUSE at epoch one, checked the saved history, moved the marker
+  aside and resumed via hidden queue_matrix.py --device cuda. Checked the
+  log and matrix_report.py on five completed cells. Re-running full_source.py
+  skipped the four compatible historical fits. Matrix output is provisional
+  until every job finishes. See phase-2-extension.md for status and commands.
+- Delegated audit_detection.py, audit_curves.py and audit_latent.py. Replayed
+  all 68 AUCs. Added decoder_fit.py with 100 separate heads. Pump remained
+  inverted. Agent commands and outcomes in phase-2-audit.md and
+  phase-2-decoder-fit.md. Ruff import and line length issues fixed.
+- Delegated playback.py, playback_check.py and examples.py. Generated 60
+  stem sets, 360 comparisons and 28 model/example pairs. FLOAT WAV header
+  timestamps defeated byte equality. Verified decoded sample equality and
+  recorded separate hashes. No clipping. No listening outcomes claimed.
+- Export agent used isolated optional packages under .cache/exports after
+  denied downloads and scoped retry. Ran export_cpu.py and export_web.cjs
+  following loud VM reminder. Eight ONNX models checked, browser WASM and
+  WebGPU tested, muted WAV switching observed. Fixed-shape trace warnings
+  documented. Added streaming_benchmark.py with 27 tests. Ruff formatted
+  the Markdown Python example. Separate precision_events.py confirmed FP32
+  event counts and measured INT8 event changes on identical inputs.
+- Reviewed public DCASE data descriptions. annotations.py created 24 blinded
+  pilot clips and froze predictions. No human labels. shape.py compared
+  1,392 examples using the separately fixed spectral control. F1 .190.
+- uv run python scripts/tasks.py check passed, evidence
+  docs/verification/20261220T033339217323Z (120 Python and one frontend
+  test, type checks and lint). Final numerical tables and human/device
+  limitations linked from phase-2-extension.md and phase-2-final-report.md.
+
+## December 20 | GPU allocation change requested by user
+
+- At 70 completed cells, V2.2 fan id_04 seed 2026 was active. nvidia-smi
+  with the original count option failed. Sampled with a PowerShell loop.
+  GPU compute reached 91-92% during steady batches with 3.9 GiB free.
+- Requested PAUSE. Verified epoch checkpoint and clean supervisor exit.
+  Added seeded GPU permutation staging and batched validation synchronization.
+  Four deterministic epochs in staging_check.py reproduced model state and
+  validation exactly. Raw observations in experiments/phase-2/staging.json.
+- Restarted queue_matrix.py --device cuda --memory-fraction 0.50 from
+  the epoch checkpoint. Verified previous hash, progress past epoch 20,
+  96-98% utilization, 62-63 C and no worker errors. One GPU worker,
+  no change to training splits, seeds, hyperparameters or decision rules.
+
+### Dec 20 02:26 Central - Phase 2.1 pre-registration
+- Set matrix/PAUSE to hold all queued 128-bin jobs for Fix 1. Finish only active V3.2 pump 00 seed 42 via exact epoch resume and limit 1. Prior staging checks passed (20261220T075311285743Z). Retain all results and seal confirmation.
+- Before CPU diagnostics predict F1 sparse filters possible but no empty rows or collapsed std, 50/100 Hz and FFT doubling unlikely to recover half the gap. F2 positive MSE, level confounding and BN shift may contribute. F3 short screen one seed, expect early peaks on some folds. Verdict initially inconclusive without historical weights, defer new fits until CPU verdicts.
+- F4 expect channel 0 event visible. F5 expect poorer recall below 0 dB in-band event/background power, report separately. F6 touching-frame oracle limits impulses, predict 100 ms onset tolerance improves recall. F7 predict lowering healthy thresholds increases both recall and false alarms, freeze healthy 99th percentile for comparison. F8 expect seven uncovered frames and few affected events. F9 predict confidence masking reduces spill. F10 expect healthy MAD top 5% beats at least one neural comparator. F11 synthetic proxy may favor injections. F12 expect more than one adverse step.
+- 2026-12-20 Phase 2.1 section 5, before confidence tests. Registered healthy upper-fifth and upper-twentieth display thresholds in experiments/phase-2/guidance-registry.json. Keep the training registry separate because screen.py interprets every key as an architecture. No training or confirmation access.
+
+### Dec 20 - Phase 2.1 event diagnostic definitions before replay
+- Audit shape.csv, the source of 152/1296. Shape uses 32 ms windows every 8 ms and no patches. Test 64/32 ms oracle separately. Apply the predeclared 100 ms onset tolerance to 64 ms broadband bursts, the only short impulsive class. Retain IoU for tones, sweeps and longer noise. Report both rules.
+- Use overlapping Mel filter support and touching frames for isolated injected power vs clean, with <0 dB below floor. Fix the new threshold at healthy clip maximum p99 on the 40 calibration clips per unit, keep historical threshold for replay. Model-free absolute deviation uses scaled MAD and the same 10/40 reference split. Compare original personal power subtraction to optional temporal gate, using p99 absolute-deviation detections on the original playback fixtures.
+- matrix.py --limit 1 --device cuda --memory-fraction 0.50 finished V3.2 pump 00 seed 42 AUC .525926 after 84 epochs. Reinstated PAUSE at 92/288. An array Measure-Object status query failed, corrected with .Count. Ran tools/research/floors21.py CPU on 1248 clips. Top 5% MAD .703. Short-screen inventory refutes single seed. F8 inspection found real tail padding, removed provisional F8 flag.
+- Add Fix 10 source-only absolute median deviation floor with 648 development normals and p99 of 216 validation maxima per fold to match floors21.py. Keep the earlier personalized control separate.
+- CPU verdicts before retraining and option B preregistration in phase-2.1-plan.md. Read DCASE baseline code/config and Ribeiro methods. Ruff format resolved initial trajectory script lint. Launch tools/research/trajectory21.py for F3 only, 18 diagnostic fits on CUDA.
+- 2026-12-20 Phase 2.1 section 5. Added guidance.py, draft-only fan/pump catalog, YAML and inference schemas, and phase-2.1-user-guidance.md. Checked manufacturer and emergency sources. Fixed Ruff import order and mypy status typing. Default pytest temporary path denied (23 setup errors), reran with fresh workspace --basetemp and cache override. .venv/Scripts/python.exe -m pytest ml/tests/test_guidance.py ml/tests/test_output.py passed 38 tests including localization integration. Ruff check and strict mypy passed. No training, launches, confirmation access or human review claimed.
+- CPU event probes via .venv Python tools/research/event_audit.py, event_source.py, event_report.py and event_gate.py. Gate first glob included a PNG, so restricted to indexed fixture directories and reran successfully. Source rerun adds within-band mass. F4 loader signal visible in 20/20. F5 802 below 0 dB. F6 shape unchanged by onset rule. F7 shape p99 recall .115 vs .526 at p50 with 0.5 vs 12.25 clean FA/min. F8 actual padded tail complete, added optional aligned_patches. F9 worst spill zero after p99 gate, only 9/48 activated. F10 source MAD 49/494 and 4/802. See phase-2.1-events.md.
+- Ruff format/check and strict mypy on changed DSP modules passed. python -m pytest -q ml/tests/test_event_audit.py passed 9 tests, pytest cache write denied warning.
+- Prepared data21.py CPU caches in parallel with trajectory replay. check21.py verified six disjoint partitions, 27 models, overlap reconstruction, coverage and valid batch sizes. Ruff corrected import order and long registry line. README links updated. Exact historical losses recovered for first two trajectories.
+- 2026-12-20 Phase 2.1 4.1/4.4. Read DCASE 2020 baseline and Ribeiro. Added dense21.py, test_dense21.py and phase-2.1-dense.md. ONNX Runtime absent from default environment, used existing .cache/exports/deps via PYTHONPATH. Ran .venv/Scripts/python.exe tools/research/dense21.py with one CPU thread. All 14 example-weight fixed graphs passed ORT parity despite exporter deprecation and fixed-trace warnings. Focused pytest 14 passed, Ruff passed. DN1 185688 parameters, DN2 267928. No training or app launch.
+- Added separate event-source192.csv from tools/research/event_source.py using data21.split, excluding 24 proxy clips. Main source MAD matched p99 gave 50/494 above floor, 0.5 clean alarms/min. tools/research/localization21.py generated the source-only baseline snapshot while waiting on learned event files. Verified pairing with identical temporary reference copies and zero deltas, no synthetic rows in published results. Initial Ruff E501 on table strings fixed and rechecked.
+- uv run python scripts/tasks.py check 20261220T083437748566Z failed Markdown formatting only, 187 passed and one optional skip, frontend passed. Formatted guidance and confirmed Ruff formatting. ONNX environment passed the focused test.
+- 02:56 Central. All 18 trajectory21.py fits reproduced original losses exactly through original stops. Tk plot failed due to missing Tcl. Switched to Agg and reran plot() from immutable outputs. data21.py complete. Started run21.py --device cuda --keys V2 Cut64 Raw128 Hz50 FFT2048 Drop V2.1 for filter comparisons under option B.
+03:24 Central. All 126 matched F1 cells completed. Raw .3703 versus V2 .4815. 100 Hz .4178 recovers 42.7%, below preregistered half. Reject sparse-scale mechanism. Retain predetermined 100 Hz geometry. Continue run21.py --device cuda from V2.2 through spatial controls then dense.
+- Preregistered 10 supplemental controls for original queue coverage and genuinely similar parameter or latent counts. No target score used to choose settings.
+04:17 Central. Completed F12 and DN1, reran compare21.py and localization21.py. B4 cache finished. Confirmed 68440 Slim parameters and 16/8/32/4 pooled latent values via CPU forward and backward.
+05:10 Central. All 486 primary runs complete. check21.py passed all 37 definitions. Started supplemental run21.py --device cuda. Regenerated paired comparison and localization. dense21.py --trained passed 14 ONNX exports, max abs error 3.46e-6, static tracing warnings. Bound timing closure variables in efficiency21 after Ruff B023.
+- 06:23 Central. All 666 option B cells and 18 diagnostic trajectories finished. Regenerated compare21.py (137 summaries and 221 contrasts), localization21.py and efficiency21.py. Checked each checkpoint, earliest proxy maximum, 864 distinct source and 208 disjoint test clips plus 232 event rows per cell. Recorded 11,090.08 seconds of train and proxy time. Old queue remains paused by design. uv run python scripts/tasks.py check passed 20261220T122158212343Z, 187 Python passes, one optional ONNX skip covered separately, one frontend pass. git diff --check clean except line-ending notices.
+
+## 2026-12-21 | Pre-V4 checkpoint
+Reviewed git status, history, ignore rules, research tools and file sizes. Default uv cache access denied. With UV_CACHE_DIR=.cache/uv and installed tools accessible, uv run python scripts/tasks.py check passed (20261222T053246274775Z). Keep ml/artifacts in place. Verify excluded large tables with Get-FileHash against docs/phases/pre-v4.sha256. Rebuild with tools/research/event_source.py, event_matrix.py and localization21.py using the saved Phase 2.1 runs and local data. No recording or checkpoint weights staged.

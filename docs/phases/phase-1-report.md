@@ -1,4 +1,10 @@
-# Phase 1 report — real-data evaluation closed out, gate decision blocked on wording
+# Phase 1 report — held-out requirement unmet
+
+**2026-12-19 update.** Option (c) governs. Both starter types must generalize
+zero-shot to fresh units. See [Attempt 4](attempt4/results.md) and the
+[replay](phase-1-checkpoints.md). The user authorized exploratory Phase 2 work
+in parallel. DCASE confirmation remains reserved. The following is the historical
+close-out record. Its pending decision and suggestion to use id_04 are superseded.
 
 Status (2026-12-17): **BLOCKED, user decision required.** Three of the four gate
 criteria pass. The fourth ("AUC clearly above 0.5 for each starter machine type")

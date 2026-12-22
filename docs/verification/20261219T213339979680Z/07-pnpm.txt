@@ -1,0 +1,18 @@
+
+> pulsecheck-workspace@ test C:\Users\USER\Desktop\acousticproject
+> pnpm --filter @pulsecheck/frontend test
+
+
+> @pulsecheck/frontend@0.0.0 test C:\Users\USER\Desktop\acousticproject\frontend
+> vitest run
+
+
+ RUN  v3.2.7 C:/Users/USER/Desktop/acousticproject/frontend
+
+ ✓ tests/unit/project.test.ts (1 test) 2ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  15:34:13
+   Duration  507ms (transform 49ms, setup 0ms, collect 35ms, tests 2ms, environment 0ms, prepare 191ms)
+

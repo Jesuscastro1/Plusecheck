@@ -16,3 +16,12 @@ def patches(features: Audio, frames: int = 32, hop: int = 16) -> tuple[Audio, li
         starts.append(starts[-1] + hop)
     padded = np.pad(features, ((0, 0), (0, max(0, starts[-1] + frames - length))), mode="edge")
     return np.stack([padded[:, start : start + frames] for start in starts]), starts
+
+
+def aligned_patches(features: Audio, frames: int = 32, hop: int = 16) -> tuple[Audio, list[int]]:
+    """Anchor the last complete analysis window at the final valid frame."""
+    windows, starts = patches(features, frames, hop)
+    if features.shape[1] > frames and starts[-1] + frames > features.shape[1]:
+        starts[-1] = features.shape[1] - frames
+        windows[-1] = features[:, -frames:]
+    return windows, starts

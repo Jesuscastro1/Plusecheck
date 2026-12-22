@@ -4,12 +4,29 @@ Acoustic diagnostic research for fans and pumps, with planned phone and laptop
 recording. The GitHub repository is named **Plusecheck**, as requested; the product
 is **PulseCheck**.
 
-**Current status: Phase 0 passed. Phase 1 has been trained and evaluated on a real
-MIMII fan/pump subset; the gate decision is blocked on how one criterion is worded.**
-On machine units seen in training, AUC is above chance (fan 0.70, pump 0.65). On a
-held-out unit it is below chance (0.34 / 0.36). Phase 2 has not started. No diagnostic web app, validated
-model or API is available yet. See the [Phase 1 report](docs/phases/phase-1-report.md)
-and [action timeline](docs/action-log.md) for changes, failures and next steps.
+**Phase 1 remains open.** The held-out zero-shot requirement applies to both
+types. Historical id_06 AUC was .34 for fans and .36 for pumps. The user
+authorized [exploratory Phase 2 research](docs/phases/phase-2-final-report.md)
+while preserving this gate. Local tools now support matched training, enrollment,
+residual maps, controlled injections and a listening dashboard. There is no
+validated diagnostic model or production API.
+
+The [Phase 2.1 corrections](docs/phases/phase-2.1-corrections.md) cover
+filter checks, model-free controls, training trajectories, dense models and
+event matching. The [guidance module](docs/phases/phase-2.1-user-guidance.md)
+reports healthy-reference percentiles separately from experimental system
+reliability. Both cause entries await human review and are hidden from users.
+
+See the [extended research results](docs/phases/phase-2-extension.md)
+for ONNX export, browser timing, blinded study preparation and the long
+training queue. Models, recordings, dashboards with audio and feature
+caches remain local. The portable source is in `tools/research` and
+`tools/research-dashboard`.
+
+**The target host is a loud VM.** Record on a client device close to the asset.
+Background noise can invalidate comparisons. Host capability and HTTPS still
+need validation. Follow the [research setup](docs/phases/phase-2-protocol.md)
+to regenerate local examples. See the [action timeline](docs/action-log.md).
 
 PulseCheck will flag deviation from a machine's healthy baseline and suggest
 inspection steps. It will not identify a definitive fault. It is not a safety

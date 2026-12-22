@@ -1,0 +1,145 @@
+{
+  "$defs": {
+    "Region": {
+      "additionalProperties": false,
+      "properties": {
+        "start_seconds": {
+          "minimum": 0,
+          "title": "Start Seconds",
+          "type": "number"
+        },
+        "end_seconds": {
+          "exclusiveMinimum": 0,
+          "title": "End Seconds",
+          "type": "number"
+        },
+        "frequency_low_hz": {
+          "minimum": 0,
+          "title": "Frequency Low Hz",
+          "type": "number"
+        },
+        "frequency_high_hz": {
+          "maximum": 8000,
+          "title": "Frequency High Hz",
+          "type": "number"
+        },
+        "peak_z": {
+          "minimum": 0,
+          "title": "Peak Z",
+          "type": "number"
+        },
+        "original_audio": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Original Audio"
+        },
+        "enhanced_audio": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Enhanced Audio"
+        }
+      },
+      "required": [
+        "start_seconds",
+        "end_seconds",
+        "frequency_low_hz",
+        "frequency_high_hz",
+        "peak_z"
+      ],
+      "title": "Region",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "machine_type": {
+      "enum": [
+        "fan",
+        "pump"
+      ],
+      "title": "Machine Type",
+      "type": "string"
+    },
+    "recording_duration_seconds": {
+      "exclusiveMinimum": 0,
+      "title": "Recording Duration Seconds",
+      "type": "number"
+    },
+    "recording_quality": {
+      "enum": [
+        "acceptable",
+        "noisy",
+        "quiet",
+        "clipped",
+        "inconsistent",
+        "unknown"
+      ],
+      "title": "Recording Quality",
+      "type": "string"
+    },
+    "danger_signs_reported": {
+      "items": {
+        "enum": [
+          "burning_smell",
+          "smoke",
+          "sparks",
+          "gas_odor",
+          "leaks",
+          "overheating",
+          "electrical_tingling"
+        ],
+        "type": "string"
+      },
+      "title": "Danger Signs Reported",
+      "type": "array"
+    },
+    "hazards": {
+      "default": [
+        "unknown"
+      ],
+      "items": {
+        "enum": [
+          "gas_powered",
+          "pressurized",
+          "high_voltage",
+          "refrigerant",
+          "combustion",
+          "unknown"
+        ],
+        "type": "string"
+      },
+      "title": "Hazards",
+      "type": "array"
+    },
+    "events": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Region"
+      },
+      "title": "Events",
+      "type": "array"
+    }
+  },
+  "required": [
+    "machine_type",
+    "recording_duration_seconds",
+    "recording_quality",
+    "danger_signs_reported"
+  ],
+  "title": "Request",
+  "type": "object"
+}

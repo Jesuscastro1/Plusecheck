@@ -1,0 +1,32 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.15, pytest-9.2.0, pluggy-1.7.0
+cachedir: .cache\pytest
+rootdir: C:\Users\USER\Desktop\acousticproject
+configfile: pyproject.toml
+testpaths: tests, packages/pulsecheck-dsp/tests, ml/tests, backend/tests
+plugins: hypothesis-6.177.0, platformdirs-4.15.1
+collected 188 items
+
+tests\test_architecture.py ....                                          [  2%]
+packages\pulsecheck-dsp\tests\test_dsp.py ...................            [ 12%]
+packages\pulsecheck-dsp\tests\test_enhancement.py .......                [ 15%]
+packages\pulsecheck-dsp\tests\test_playback.py ...                       [ 17%]
+packages\pulsecheck-dsp\tests\test_streaming.py ........................ [ 30%]
+...                                                                      [ 31%]
+ml\tests\test_attempt4.py .                                              [ 32%]
+ml\tests\test_compare21.py .                                             [ 32%]
+ml\tests\test_data_pipeline.py .............                             [ 39%]
+ml\tests\test_dense21.py .............s                                  [ 47%]
+ml\tests\test_event_audit.py .........                                   [ 52%]
+ml\tests\test_guidance.py .....................................          [ 71%]
+ml\tests\test_localization.py ............                               [ 78%]
+ml\tests\test_output.py .                                                [ 78%]
+ml\tests\test_polyphase.py .......                                       [ 82%]
+ml\tests\test_research.py ..                                             [ 83%]
+ml\tests\test_spatial.py .................                               [ 92%]
+ml\tests\test_spectral_diagnostics.py .......                            [ 96%]
+ml\tests\test_training.py .......                                        [100%]
+
+=========================== short test summary info ===========================
+SKIPPED [1] ml\tests\test_dense21.py:88: could not import 'onnx': No module named 'onnx'
+======================= 187 passed, 1 skipped in 23.34s =======================

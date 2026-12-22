@@ -1,0 +1,129 @@
+{
+  "$defs": {
+    "Entry": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^(fan|pump)-[a-z]+-[0-9]{3}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "version": {
+          "exclusiveMinimum": 0,
+          "title": "Version",
+          "type": "integer"
+        },
+        "acoustic_pattern": {
+          "enum": [
+            "low_frequency_increase",
+            "broadband_increase",
+            "narrowband",
+            "unclassified"
+          ],
+          "title": "Acoustic Pattern",
+          "type": "string"
+        },
+        "appliance_types": {
+          "items": {
+            "enum": [
+              "fan",
+              "pump"
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Appliance Types",
+          "type": "array"
+        },
+        "safety_tier": {
+          "enum": [
+            "standard",
+            "hazardous_appliance"
+          ],
+          "title": "Safety Tier",
+          "type": "string"
+        },
+        "associated_causes": {
+          "enum": [
+            "Often associated with vibration from an unevenly balanced fan.",
+            "Can sometimes indicate trapped air in a water system."
+          ],
+          "title": "Associated Causes",
+          "type": "string"
+        },
+        "suggested_checks": {
+          "items": {
+            "enum": [
+              "From a distance, look for visible vibration without touching the fan.",
+              "Consult the manufacturer's guidance or a qualified technician."
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Suggested Checks",
+          "type": "array"
+        },
+        "requires_power_off": {
+          "title": "Requires Power Off",
+          "type": "boolean"
+        },
+        "source": {
+          "pattern": "^https://[^\\s]+$",
+          "title": "Source",
+          "type": "string"
+        },
+        "review_status": {
+          "enum": [
+            "draft",
+            "reviewed"
+          ],
+          "title": "Review Status",
+          "type": "string"
+        },
+        "reviewer": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reviewer"
+        },
+        "review_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Review Date"
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "acoustic_pattern",
+        "appliance_types",
+        "safety_tier",
+        "associated_causes",
+        "suggested_checks",
+        "requires_power_off",
+        "source",
+        "review_status",
+        "reviewer",
+        "review_date"
+      ],
+      "title": "Entry",
+      "type": "object"
+    }
+  },
+  "items": {
+    "$ref": "#/$defs/Entry"
+  },
+  "type": "array"
+}

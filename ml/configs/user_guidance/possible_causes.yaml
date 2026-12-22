@@ -1,0 +1,26 @@
+- id: fan-low-001
+  version: 1
+  acoustic_pattern: low_frequency_increase
+  appliance_types: [fan]
+  safety_tier: standard
+  associated_causes: Often associated with vibration from an unevenly balanced fan.
+  suggested_checks:
+    - From a distance, look for visible vibration without touching the fan.
+  requires_power_off: false
+  source: https://duux.com/pages/faq/whisper-essence-vibration-cs
+  review_status: draft
+  reviewer: null
+  review_date: null
+- id: pump-broad-001
+  version: 1
+  acoustic_pattern: broadband_increase
+  appliance_types: [pump]
+  safety_tier: hazardous_appliance
+  associated_causes: Can sometimes indicate trapped air in a water system.
+  suggested_checks:
+    - Consult the manufacturer's guidance or a qualified technician.
+  requires_power_off: false
+  source: https://www.grundfos.com/solutions/support/faq/the-pump-is-making-loud-noises--what-should-i-do-
+  review_status: draft
+  reviewer: null
+  review_date: null

@@ -1,0 +1,13 @@
+{
+  "study": "phase-2.1-event-guidance-v1",
+  "registered": "2026-12-20",
+  "scope": "display policy only, before event confidence tests",
+  "score": "maximum positive residual z within event, compared to maximum positive residual z in each matched healthy recording",
+  "reference_id": "SHA-256 of decoded mono float32 samples",
+  "percentile": "100 * count(healthy_peak < event_peak) / distinct_healthy_count",
+  "possible_percentile": 80,
+  "elevated_percentile": 95,
+  "minimum_standard_references": 5,
+  "derivation": "Healthy empirical upper fifth screens for re-recording. Upper twentieth permits reviewed associations. Ties count against elevation. Fewer than five references cap at possible. No reference means no percentile or unusual display. These nominal tail fractions are not calibrated error guarantees.",
+  "inputs": "Disjoint user-declared healthy recordings with matched asset, feature and scoring configuration only. Exclude current recording. No labels, test metrics or held-out recordings used to set thresholds."
+}

@@ -1,0 +1,369 @@
+{
+  "$defs": {
+    "Baseline": {
+      "additionalProperties": false,
+      "properties": {
+        "baseline_type": {
+          "enum": [
+            "zero_shot",
+            "personalized"
+          ],
+          "title": "Baseline Type",
+          "type": "string"
+        },
+        "reference_recordings": {
+          "minimum": 0,
+          "title": "Reference Recordings",
+          "type": "integer"
+        },
+        "reliability": {
+          "enum": [
+            "standard",
+            "low",
+            "insufficient"
+          ],
+          "title": "Reliability",
+          "type": "string"
+        }
+      },
+      "required": [
+        "baseline_type",
+        "reference_recordings",
+        "reliability"
+      ],
+      "title": "Baseline",
+      "type": "object"
+    },
+    "Cause": {
+      "additionalProperties": false,
+      "properties": {
+        "guidance_id": {
+          "title": "Guidance Id",
+          "type": "string"
+        },
+        "guidance_version": {
+          "title": "Guidance Version",
+          "type": "integer"
+        },
+        "associated_with": {
+          "enum": [
+            "Often associated with vibration from an unevenly balanced fan.",
+            "Can sometimes indicate trapped air in a water system."
+          ],
+          "title": "Associated With",
+          "type": "string"
+        },
+        "suggested_checks": {
+          "items": {
+            "enum": [
+              "From a distance, look for visible vibration without touching the fan.",
+              "Consult the manufacturer's guidance or a qualified technician."
+            ],
+            "type": "string"
+          },
+          "title": "Suggested Checks",
+          "type": "array"
+        },
+        "requires_power_off": {
+          "const": false,
+          "default": false,
+          "title": "Requires Power Off",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "guidance_id",
+        "guidance_version",
+        "associated_with",
+        "suggested_checks"
+      ],
+      "title": "Cause",
+      "type": "object"
+    },
+    "Confidence": {
+      "additionalProperties": false,
+      "properties": {
+        "baseline_percentile": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Baseline Percentile",
+          "type": "number"
+        },
+        "tier": {
+          "enum": [
+            "below_threshold",
+            "possible",
+            "elevated"
+          ],
+          "title": "Tier",
+          "type": "string"
+        },
+        "wording": {
+          "title": "Wording",
+          "type": "string"
+        }
+      },
+      "required": [
+        "baseline_percentile",
+        "tier",
+        "wording"
+      ],
+      "title": "Confidence",
+      "type": "object"
+    },
+    "DisplayEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "start_seconds": {
+          "minimum": 0,
+          "title": "Start Seconds",
+          "type": "number"
+        },
+        "end_seconds": {
+          "exclusiveMinimum": 0,
+          "title": "End Seconds",
+          "type": "number"
+        },
+        "frequency_low_hz": {
+          "minimum": 0,
+          "title": "Frequency Low Hz",
+          "type": "number"
+        },
+        "frequency_high_hz": {
+          "maximum": 8000,
+          "title": "Frequency High Hz",
+          "type": "number"
+        },
+        "peak_z": {
+          "minimum": 0,
+          "title": "Peak Z",
+          "type": "number"
+        },
+        "original_audio": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Original Audio"
+        },
+        "enhanced_audio": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Enhanced Audio"
+        },
+        "event_id": {
+          "exclusiveMinimum": 0,
+          "title": "Event Id",
+          "type": "integer"
+        },
+        "acoustic_pattern": {
+          "enum": [
+            "low_frequency_increase",
+            "broadband_increase",
+            "narrowband",
+            "unclassified"
+          ],
+          "title": "Acoustic Pattern",
+          "type": "string"
+        },
+        "pattern_evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "confidence": {
+          "$ref": "#/$defs/Confidence"
+        },
+        "possible_causes": {
+          "items": {
+            "$ref": "#/$defs/Cause"
+          },
+          "title": "Possible Causes",
+          "type": "array"
+        },
+        "duration_seconds": {
+          "readOnly": true,
+          "title": "Duration Seconds",
+          "type": "number"
+        }
+      },
+      "required": [
+        "start_seconds",
+        "end_seconds",
+        "frequency_low_hz",
+        "frequency_high_hz",
+        "peak_z",
+        "event_id",
+        "acoustic_pattern",
+        "pattern_evidence",
+        "confidence",
+        "possible_causes",
+        "duration_seconds"
+      ],
+      "title": "DisplayEvent",
+      "type": "object"
+    },
+    "Evidence": {
+      "additionalProperties": false,
+      "properties": {
+        "duration_seconds": {
+          "exclusiveMinimum": 0,
+          "title": "Duration Seconds",
+          "type": "number"
+        },
+        "bandwidth_hz": {
+          "exclusiveMinimum": 0,
+          "title": "Bandwidth Hz",
+          "type": "number"
+        },
+        "repetition_rate_hz": {
+          "default": null,
+          "title": "Repetition Rate Hz",
+          "type": "null"
+        },
+        "peak_z": {
+          "minimum": 0,
+          "title": "Peak Z",
+          "type": "number"
+        }
+      },
+      "required": [
+        "duration_seconds",
+        "bandwidth_hz",
+        "peak_z"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "Reliability": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "const": "experimental",
+          "default": "experimental",
+          "title": "Status",
+          "type": "string"
+        },
+        "note": {
+          "const": "Detection performance for this appliance type has not been validated.",
+          "default": "Detection performance for this appliance type has not been validated.",
+          "title": "Note",
+          "type": "string"
+        }
+      },
+      "title": "Reliability",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "machine_type": {
+      "enum": [
+        "fan",
+        "pump"
+      ],
+      "title": "Machine Type",
+      "type": "string"
+    },
+    "recording_duration_seconds": {
+      "exclusiveMinimum": 0,
+      "title": "Recording Duration Seconds",
+      "type": "number"
+    },
+    "analysis_status": {
+      "enum": [
+        "danger_signs_reported",
+        "recording_quality_insufficient",
+        "insufficient_baseline_information",
+        "no_significant_acoustic_deviation_detected",
+        "unusual_acoustic_activity_detected",
+        "multiple_unusual_acoustic_events_detected",
+        "inconclusive_analysis"
+      ],
+      "title": "Analysis Status",
+      "type": "string"
+    },
+    "recording_quality": {
+      "enum": [
+        "acceptable",
+        "noisy",
+        "quiet",
+        "clipped",
+        "inconsistent",
+        "unknown"
+      ],
+      "title": "Recording Quality",
+      "type": "string"
+    },
+    "baseline": {
+      "$ref": "#/$defs/Baseline"
+    },
+    "system_reliability": {
+      "$ref": "#/$defs/Reliability",
+      "default": {
+        "status": "experimental",
+        "note": "Detection performance for this appliance type has not been validated."
+      }
+    },
+    "danger_signs_reported": {
+      "items": {
+        "enum": [
+          "burning_smell",
+          "smoke",
+          "sparks",
+          "gas_odor",
+          "leaks",
+          "overheating",
+          "electrical_tingling"
+        ],
+        "type": "string"
+      },
+      "title": "Danger Signs Reported",
+      "type": "array"
+    },
+    "events": {
+      "items": {
+        "$ref": "#/$defs/DisplayEvent"
+      },
+      "title": "Events",
+      "type": "array"
+    },
+    "closing_guidance": {
+      "title": "Closing Guidance",
+      "type": "string"
+    },
+    "diagnostic_limitations": {
+      "default": [
+        "Acoustic deviations do not establish mechanical failure.",
+        "Audio cannot determine whether an appliance can be operated safely."
+      ],
+      "items": {
+        "type": "string"
+      },
+      "title": "Diagnostic Limitations",
+      "type": "array"
+    }
+  },
+  "required": [
+    "machine_type",
+    "recording_duration_seconds",
+    "analysis_status",
+    "recording_quality",
+    "baseline",
+    "danger_signs_reported",
+    "events",
+    "closing_guidance"
+  ],
+  "title": "Result",
+  "type": "object"
+}

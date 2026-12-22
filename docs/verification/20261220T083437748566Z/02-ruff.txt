@@ -1,0 +1,24 @@
+unformatted: File would be reformatted
+  --> docs\phases\phase-2.1-user-guidance.md:60:17
+   |
+59 | # measured_events comes from localization.events. Region derives duration.
+   - regions = tuple(Region(**{k: v for k, v in e.items() if k != "duration_seconds"})
+   -                 for e in measured_events)
+   - request = Request(machine_type=machine, recording_duration_seconds=duration,
+   -                   recording_quality=quality, danger_signs_reported=signs,
+   -                   hazards=hazards, events=regions)
+60 + regions = tuple(
+61 +     Region(**{k: v for k, v in e.items() if k != "duration_seconds"}) for e in measured_events
+62 + )
+63 + request = Request(
+64 +     machine_type=machine,
+65 +     recording_duration_seconds=duration,
+66 +     recording_quality=quality,
+67 +     danger_signs_reported=signs,
+68 +     hazards=hazards,
+69 +     events=regions,
+70 + )
+71 | refs = [Reference.measured(x, h, profile) for x, h in healthy_audio_and_maps]
+   |
+
+1 file would be reformatted, 180 files already formatted

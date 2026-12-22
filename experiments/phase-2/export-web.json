@@ -1,0 +1,92 @@
+{
+  "browser": "158.0.8127.110",
+  "webgpuFallback": false,
+  "result": [
+    {
+      "model": "V2",
+      "machine": "fan",
+      "provider": "wasm",
+      "peak_abs": 0.0000026226043701171875,
+      "mae": 3.9735766078688597e-7,
+      "median_ms": 18.100000023841858,
+      "max_ms": 19.299999952316284
+    },
+    {
+      "model": "V2",
+      "machine": "pump",
+      "provider": "wasm",
+      "peak_abs": 0.000004887580871582031,
+      "mae": 5.695968100457992e-7,
+      "median_ms": 16.349999994039536,
+      "max_ms": 19.19999998807907
+    },
+    {
+      "model": "V3.1",
+      "machine": "fan",
+      "provider": "wasm",
+      "peak_abs": 0.00002002716064453125,
+      "mae": 4.4644490883097446e-7,
+      "median_ms": 58.75,
+      "max_ms": 64.10000002384186
+    },
+    {
+      "model": "V3.1",
+      "machine": "pump",
+      "provider": "wasm",
+      "peak_abs": 0.000010371208190917969,
+      "mae": 4.992679542307374e-7,
+      "median_ms": 59.35000002384186,
+      "max_ms": 64.10000002384186
+    },
+    {
+      "model": "V2",
+      "machine": "fan",
+      "provider": "webgpu",
+      "peak_abs": 0.000004410743713378906,
+      "mae": 5.608807872417137e-7,
+      "median_ms": 4.900000035762787,
+      "max_ms": 6.599999964237213
+    },
+    {
+      "model": "V2",
+      "machine": "pump",
+      "provider": "webgpu",
+      "peak_abs": 0.00000762939453125,
+      "mae": 7.668656364426409e-7,
+      "median_ms": 5.4000000059604645,
+      "max_ms": 6.800000011920929
+    },
+    {
+      "model": "V3.1",
+      "machine": "fan",
+      "provider": "webgpu",
+      "peak_abs": 0.00001679360866546631,
+      "mae": 4.996596113702062e-7,
+      "median_ms": 8.049999982118607,
+      "max_ms": 8.900000035762787
+    },
+    {
+      "model": "V3.1",
+      "machine": "pump",
+      "provider": "webgpu",
+      "peak_abs": 0.000008821487426757812,
+      "mae": 5.286685432350313e-7,
+      "median_ms": 7.4000000059604645,
+      "max_ms": 8.700000047683716
+    }
+  ],
+  "dashboard": [
+    {
+      "file": "fan-clean.wav",
+      "duration": 10
+    },
+    {
+      "file": "fan-clean-01.wav",
+      "duration": 10
+    },
+    {
+      "file": "fan-clean-11.wav",
+      "duration": 10
+    }
+  ]
+}

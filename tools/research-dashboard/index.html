@@ -1,0 +1,238 @@
+﻿<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PulseCheck · Listening lab</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:1320px;padding:3vw;background:#0b131e;color:#e6eef7;font:15px/1.5 system-ui}
+header,.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between}
+h1,h2,p{margin:.4em 0}
+h1{letter-spacing:-.04em}
+strong,output{color:#79ead3}
+section,article{background:#142131;border:1px solid #293b51;border-radius:16px;padding:18px;margin:14px 0;min-width:0}
+button,select{border:1px solid #49627a;border-radius:8px;padding:9px;background:#21334a;color:inherit;font:inherit;cursor:pointer;max-width:100%}
+button:hover,button[aria-pressed=true],#play{background:#79ead3;color:#102333}
+button{margin:3px 3px 3px 0}
+input{accent-color:#79ead3}
+small,figcaption,p{color:#afc2d8}
+figure{margin:12px 0}
+figcaption{margin-bottom:4px}
+.plot{position:relative;cursor:crosshair;background:#0b131e;overflow:hidden}
+.plot:after{content:"";position:absolute;left:var(--position,0%);background:white;width:2px;inset-block:0;pointer-events:none}
+.band:after{display:none}
+img,canvas{width:100%;display:block;height:90px}
+img{height:160px}
+.mark{position:absolute;border:2px solid #ffb755;background:#ffb75515}
+.truth{border:dashed 2px #79ead3;background:#79ead315}
+.axis{display:flex;justify-content:space-between;color:#a6b8cc;font:12px monospace;margin-top:4px}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(410px,100%),1fr));gap:16px}
+article{margin:0}
+#seek{width:100%;margin:8px 0}
+#status{color:#ffc979}
+</style>
+<header><h1><strong>PulseCheck</strong> / Listening lab</h1><label>Recording <select id="samples"></select></label></header>
+<p>Exploratory analysis · Deviations cannot establish a mechanical fault or safe operation.</p>
+<section>
+<div class="controls">
+<button id="play">Play</button><button id="reset">Full clip</button>
+<output id="clock"></output>
+<label>Listen to <select id="source"></select></label>
+<label>Strength <select id="strength"><option>Low</option><option selected>Medium</option><option>High</option></select></label>
+<label><input type="checkbox" id="blind"> Blind comparison</label>
+</div>
+<div id="wave"></div>
+<input id="seek" aria-label="Playback position" type="range" min="0" max="10" step=".005" value="0">
+<div id="status" role="status"></div>
+<div id="reference"></div>
+<div id="ratings" hidden>
+<p>Compare the current sample with the level-matched original. Ratings stay in this tab until downloaded. The download reveals model identities.</p>
+<div class="controls">
+<label>Sound of interest <select id="audibility"><option value="">Choose</option><option>Less clear</option><option>Unchanged</option><option>Clearer</option><option>Cannot tell</option></select></label>
+<label>Added artifacts <select id="artifacts"><option value="">Choose</option><option>None heard</option><option>Minor</option><option>Distracting</option><option>Cannot tell</option></select></label>
+<button id="rate" disabled>Save rating</button>
+<button id="download" disabled>Download ratings (0)</button>
+</div>
+<div id="feedback" role="status"></div>
+</div>
+</section>
+<p>Click a time plot to seek. Amber outlines show detections and dashed mint outlines show annotations. Select an interval to audition it across sources.</p>
+<main id="models"></main>
+<script src="data.js"></script>
+<script>
+"use strict";
+const byId=id=>document.getElementById(id);
+const audio=new Audio(), samples=window.samples || [];
+const duration=10, source=byId('source'), blind=byId('blind'), strength=byId('strength');
+let sample, order, stop=duration, start=0, generation=0;
+function element(parent,tag,text,cls){
+  const node=document.createElement(tag);
+  if(text!==undefined) node.textContent=text;
+  if(cls) node.className=cls;
+  parent.append(node);
+  return node;
+}
+const label=i=>blind.checked ? 'Sample '+String.fromCharCode(65+i) : order[i].name;
+const ratings=[], heard=new Set();
+const clarity=byId('audibility'), artifacts=byId('artifacts');
+let trial=0;
+function trackKey(){
+  return source.selectedIndex===0 ? 'original' : source.selectedIndex+'-'+strength.selectedIndex;
+}
+function canRate(){
+  byId('rate').disabled=!(blind.checked && source.selectedIndex>0 &&
+    heard.has('original') && heard.has(trackKey()) && clarity.value && artifacts.value);
+}
+clarity.onchange=artifacts.onchange=canRate;
+audio.onplaying=()=>{heard.add(trackKey());canRate()};
+byId('rate').onclick=()=>{
+  const i=source.selectedIndex-1;
+  const record={trial,recording:sample.name,alias:label(i),model:order[i].name,
+    strength:[.3,.65,.9][strength.selectedIndex],start,stop,
+    clarity:clarity.value,artifacts:artifacts.value};
+  const previous=ratings.findIndex(r=>r.trial===trial && r.alias===record.alias &&
+    r.strength===record.strength && r.start===start && r.stop===stop);
+  if(previous<0) ratings.push(record);else ratings[previous]=record;
+  byId('feedback').textContent='Saved '+record.alias+' at '+strength.value+' strength.';
+  byId('download').disabled=false;
+  byId('download').textContent='Download ratings ('+ratings.length+')';
+};
+byId('download').onclick=()=>{
+  const url=URL.createObjectURL(new Blob([JSON.stringify(ratings,null,2)],{type:'application/json'}));
+  const link=document.createElement('a');link.href=url;link.download='pulsecheck-ratings.json';
+  link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+function position(){
+  const t=audio.currentTime;
+  byId('clock').textContent=t.toFixed(2)+' / '+stop.toFixed(2)+' s';
+  byId('seek').value=t;
+  document.body.style.setProperty('--position',100*t/duration+'%');
+}
+function tick(){
+  if(audio.paused) return;
+  if(audio.currentTime>=stop){audio.pause();audio.currentTime=stop;}
+  position();
+  if(!audio.paused) requestAnimationFrame(tick);
+}
+audio.onplay=()=>{byId('play').textContent='Pause';tick()};
+audio.onpause=()=>{byId('play').textContent='Play'};
+audio.onseeked=position;
+audio.onerror=()=>byId('status').textContent='Audio unavailable for this source.';
+function play(){
+  const id=generation;
+  audio.play().catch(e=>{if(id===generation && e.name!=='AbortError') byId('status').textContent='Playback unavailable. Check the audio files.'});
+}
+function switchTrack(reset=false){
+  clarity.value=artifacts.value='';
+  byId('feedback').textContent='Play the original and an enhanced sample before rating.';
+  canRate();
+  const resume=!reset && !audio.paused;
+  const t=reset ? 0 : audio.currentTime;
+  generation++;
+  audio.pause();
+  byId('status').textContent='';
+  const i=source.selectedIndex-1;
+  strength.disabled=i<0;
+  audio.src=i<0 ? sample.original : order[i].audio[strength.selectedIndex];
+  audio.currentTime=t;
+  position();
+  if(resume) play();
+}
+function seek(t){
+  start=0; stop=duration;
+  audio.currentTime=t;
+  position();
+}
+byId('play').onclick=()=>{
+  if(!audio.paused){audio.pause();return}
+  if(audio.currentTime>=stop || audio.currentTime<start) audio.currentTime=start;
+  play();
+};
+byId('reset').onclick=()=>seek(0);
+byId('seek').oninput=e=>seek(+e.target.value);
+source.onchange=strength.onchange=()=>switchTrack();
+function region(e){
+  return [e.start_seconds??e.start, e.end_seconds??e.end,
+          e.frequency_low_hz??e.low_hz??0, e.frequency_high_hz??e.high_hz??8000];
+}
+function mel(f){return Math.log1p(f/700)}
+function mark(plot,event,truth=false){
+  const [a,b,lo,hi]=region(event);
+  const top=f=>100*(mel(8000)-mel(Math.max(20,f)))/(mel(8000)-mel(20));
+  Object.assign(element(plot,'span','',truth?'mark truth':'mark').style,
+    {left:10*a+'%',width:10*(b-a)+'%',top:top(hi)+'%',height:top(lo)-top(hi)+'%'});
+}
+function plot(parent,title,data,band=false){
+  const fig=element(parent,'figure');
+  element(fig,'figcaption',title);
+  const panel=element(fig,'div','',band?'plot band':'plot');
+  if(typeof data==='string'){
+    const img=element(panel,'img');img.alt=title;img.src=data;
+  }else{
+    const c=element(panel,'canvas');c.width=1200;c.height=180;
+    const ctx=c.getContext('2d'), max=data.reduce((v,n)=>Math.max(v,Math.abs(n)),1e-12);
+    ctx.strokeStyle='#79ead3';ctx.lineWidth=2;
+    const signed=data.some(n=>n<0);
+    data.forEach((n,i)=>ctx.lineTo(i*1200/Math.max(1,data.length-1),(signed?90:175)-(signed?85:170)*n/max));
+    ctx.stroke();
+  }
+  const axis=element(fig,'div','','axis');
+  for(const x of band?['20 Hz','Mel scale','8 kHz']:['0','2','4','6','8','10 s']) element(axis,'span',x);
+  if(!band) panel.onclick=e=>seek(duration*(e.clientX-panel.getBoundingClientRect().left)/panel.clientWidth);
+  return panel;
+}
+function eventButton(parent,event){
+  const [a,b,lo,hi]=region(event);
+  element(parent,'button',a.toFixed(2)+'–'+b.toFixed(2)+' s · '+Math.round(lo)+'–'+Math.round(hi)+' Hz').onclick=()=>{
+    start=a;stop=b;audio.currentTime=start;position();play();
+  };
+}
+function render(){
+  byId('ratings').hidden=!blind.checked && !ratings.length;
+  for(const control of [clarity,artifacts]) control.disabled=!blind.checked;
+  source.replaceChildren(new Option('Original'));
+  const models=byId('models'), ref=byId('reference');
+  models.replaceChildren();ref.replaceChildren();byId('wave').replaceChildren();
+  plot(byId('wave'),'Original waveform',sample.waveform);
+  const truth=[sample.truth].flat().filter(Boolean);
+  element(ref,'small',truth.length?'Annotated intervals ':'No annotated intervals supplied');
+  truth.forEach(e=>eventButton(ref,e));
+  order.forEach((m,i)=>{
+    source.add(new Option(label(i)));
+    const card=element(models,'article');
+    element(card,'h2',label(i));
+    if(blind.checked){element(card,'p','Visual results hidden during blind listening.');return}
+    element(card,'strong','Recording score '+m.score.toPrecision(4));
+    element(card,'p','20 Hz at bottom · 8 kHz at top · Mel scale');
+    plot(card,'Input',m.spectrogram);
+    plot(card,'Reconstruction',m.reconstruction);
+    const heat=plot(card,'Anomaly map',m.heatmap);
+    truth.forEach(e=>mark(heat,e,true));
+    element(card,'p',m.events.length+' detected intervals');
+    m.events.forEach(e=>{mark(heat,e);eventButton(card,e)});
+    plot(card,'Time profile · relative peak',m.timeline);
+    plot(card,'Frequency profile · relative peak',m.frequency,true);
+  });
+  switchTrack(true);
+}
+function load(){
+  heard.clear();trial++;
+  sample=samples[byId('samples').selectedIndex];
+  order=sample.models.slice();
+  if(blind.checked) for(let i=order.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];
+  }
+  start=0;stop=duration;render();
+}
+blind.onchange=()=>{if(blind.checked) load(); else render()};
+samples.forEach(s=>byId('samples').add(new Option(s.name)));
+byId('samples').onchange=load;
+if(samples.length) load();
+else {
+  byId('status').textContent='No examples loaded. Place generated data.js alongside this page.';
+  document.querySelectorAll('input,select,button').forEach(el=>el.disabled=true);
+}
+</script>
+</html>
+

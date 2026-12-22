@@ -1,0 +1,64 @@
+unformatted: File would be reformatted
+  --> docs\phases\phase-1-integrity.md:32:12
+   |
+31 | from pathlib import Path
+   - import csv,hashlib,collections
+   - base=Path("ml/data")
+   - seen={}
+   - for name,folder in [("splits-phase1","mimii"),("splits","mimii"),("dcase2020-confirm","dcase2020_eval")]:
+   -  rows=list(csv.DictReader((base/"manifests"/(name+".csv")).open()))
+   -  print(name,len(rows),len(set(r["path"] for r in rows)),collections.Counter((r["machine_type"],r["machine_id"],r.get("split"),r["label"]) for r in rows))
+   -  for r in rows:
+   -   p=base/"raw"/folder/r["path"]
+   -   if p not in seen:
+   -    data=p.read_bytes()
+   -    import soundfile as sf
+   -    pcm=sf.read(p,dtype="float32",always_2d=True)[0][:,0].tobytes()
+   -    seen[p]=(hashlib.sha256(data).hexdigest(),hashlib.sha256(pcm).hexdigest())
+   -   assert seen[p][0]==r['source_sha256']
+   - print(len(seen),*[len(set(v)) for v in zip(*seen.values())],len(set((base/"raw").rglob("*.wav"))-seen.keys()))
+32 + import csv, hashlib, collections
+33 +
+34 + base = Path("ml/data")
+35 + seen = {}
+36 + for name, folder in [
+37 +     ("splits-phase1", "mimii"),
+38 +     ("splits", "mimii"),
+39 +     ("dcase2020-confirm", "dcase2020_eval"),
+40 + ]:
+41 +     rows = list(csv.DictReader((base / "manifests" / (name + ".csv")).open()))
+42 +     print(
+43 +         name,
+44 +         len(rows),
+45 +         len(set(r["path"] for r in rows)),
+46 +         collections.Counter(
+47 +             (r["machine_type"], r["machine_id"], r.get("split"), r["label"]) for r in rows
+48 +         ),
+49 +     )
+50 +     for r in rows:
+51 +         p = base / "raw" / folder / r["path"]
+52 +         if p not in seen:
+53 +             data = p.read_bytes()
+54 +             import soundfile as sf
+55 +
+56 +             pcm = sf.read(p, dtype="float32", always_2d=True)[0][:, 0].tobytes()
+57 +             seen[p] = (hashlib.sha256(data).hexdigest(), hashlib.sha256(pcm).hexdigest())
+58 +         assert seen[p][0] == r["source_sha256"]
+59 + print(
+60 +     len(seen),
+61 +     *[len(set(v)) for v in zip(*seen.values())],
+62 +     len(set((base / "raw").rglob("*.wav")) - seen.keys()),
+63 + )
+64 +
+65 +
+66 | def splits(name):
+   -     return {r["path"]:r["split"] for r in csv.DictReader((base/"manifests"/(name+".csv")).open())}
+67 +     return {
+68 +         r["path"]: r["split"] for r in csv.DictReader((base / "manifests" / (name + ".csv")).open())
+69 +     }
+70 +
+71 +
+72 | assert splits("splits-phase1").items() <= splits("splits").items()
+   |
+
+1 file would be reformatted, 94 files already formatted
