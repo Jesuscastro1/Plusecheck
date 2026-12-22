@@ -1,0 +1,248 @@
+{
+  "experiment_id": "v4-drift-001",
+  "agent": "6 longitudinal monitoring",
+  "hypothesis": "Indiscriminate adaptation masks a gradual increase in band power.",
+  "git_commit": "b723652",
+  "sha256": {
+    "v4_drift.py": "95d279e9dc702b55f1b1e2fe4b88f1c7d7bebcc96c456e7895f6b48af8181222",
+    "history.py": "0277f9b05dc10a83f2e2e3c0a180a472970c537cdc820699b7338ba230eba193"
+  },
+  "dataset": "synthetic band power v1",
+  "split": "10 stable, 25 rising, 10 post-repair observations",
+  "training": "none",
+  "enrollment": "median of 5 healthy levels, verified refresh before scan 36 only",
+  "seed": "42, refresh seeds 0 through 4",
+  "preprocessing": "900 to 1100 Hz simulated relative dB, uniform jitter +/-0.1 dB",
+  "architecture": "fixed vs EWMA alpha .2 vs verified, 3 dB illustrative threshold",
+  "metrics": "flagged scan indices, deviations, trend relative to original",
+  "results": {
+    "fixed": {
+      "drift_flags": [
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ],
+      "post_repair_flags": [],
+      "readings": {
+        "7": {
+          "reference_db": -0.04499413632617615,
+          "deviation_db": 0.046065193946848625,
+          "state": "new",
+          "rolling_median": 0.046065193946848625,
+          "ewma": 0.04480518282518489,
+          "slope": -0.008779942811612484,
+          "possible_change": null
+        },
+        "8": {
+          "reference_db": -0.04499413632617615,
+          "deviation_db": 0.04969866973705112,
+          "state": "resolved in this scan",
+          "rolling_median": 0.046065193946848625,
+          "ewma": 0.04627322889874476,
+          "slope": -0.006766688408394399,
+          "possible_change": null
+        },
+        "25": {
+          "reference_db": -0.04499413632617615,
+          "deviation_db": 6.065739342599555,
+          "state": "increasing",
+          "rolling_median": 5.714493009595668,
+          "ewma": 5.116610052050169,
+          "slope": 0.3973507548802754,
+          "possible_change": 11
+        },
+        "35": {
+          "reference_db": -0.04499413632617615,
+          "deviation_db": 10.06046456537753,
+          "state": "increasing",
+          "rolling_median": 9.717335516388333,
+          "ewma": 9.146478814944093,
+          "slope": 0.39887483780400435,
+          "possible_change": 11
+        },
+        "36": {
+          "reference_db": -0.04499413632617615,
+          "deviation_db": 2.085908503569161,
+          "state": "resolved in this scan",
+          "rolling_median": 9.717335516388333,
+          "ewma": 7.028307721531613,
+          "slope": 0.39603687412666233,
+          "possible_change": 11
+        },
+        "45": {
+          "reference_db": -0.04499413632617615,
+          "deviation_db": 2.017960572120193,
+          "state": "no flagged event",
+          "rolling_median": 2.017960572120193,
+          "ewma": 2.216449487031098,
+          "slope": -0.006947306236543654,
+          "possible_change": 11
+        }
+      }
+    },
+    "adaptive": {
+      "drift_flags": [],
+      "post_repair_flags": [
+        36,
+        37,
+        38,
+        39
+      ],
+      "readings": {
+        "7": {
+          "reference_db": -0.03981270142390761,
+          "deviation_db": 0.04088375904458008,
+          "state": "new",
+          "rolling_median": 0.046065193946848625,
+          "ewma": 0.04480518282518489,
+          "slope": -0.008779942811612484,
+          "possible_change": null
+        },
+        "8": {
+          "reference_db": -0.031635949614991596,
+          "deviation_db": 0.06305685644823568,
+          "state": "resolved in this scan",
+          "rolling_median": 0.046065193946848625,
+          "ewma": 0.04627322889874476,
+          "slope": -0.006766688408394399,
+          "possible_change": null
+        },
+        "25": {
+          "reference_db": 4.059516813701347,
+          "deviation_db": 1.961228392572032,
+          "state": "no flagged event",
+          "rolling_median": 5.714493009595668,
+          "ewma": 5.116610052050169,
+          "slope": 0.3973507548802754,
+          "possible_change": 11
+        },
+        "35": {
+          "reference_db": 8.043286145828208,
+          "deviation_db": 1.9721842832231449,
+          "state": "no flagged event",
+          "rolling_median": 9.717335516388333,
+          "ewma": 9.146478814944093,
+          "slope": 0.39887483780400435,
+          "possible_change": 11
+        },
+        "36": {
+          "reference_db": 8.437723002472838,
+          "deviation_db": 6.396808635229853,
+          "state": "new",
+          "rolling_median": 9.717335516388333,
+          "ewma": 7.028307721531613,
+          "slope": 0.39603687412666233,
+          "possible_change": 11
+        },
+        "45": {
+          "reference_db": 2.8317568233350503,
+          "deviation_db": 0.8587903875410334,
+          "state": "no flagged event",
+          "rolling_median": 2.017960572120193,
+          "ewma": 2.216449487031098,
+          "slope": -0.006947306236543654,
+          "possible_change": 11
+        }
+      }
+    },
+    "verified": {
+      "drift_flags": [
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ],
+      "post_repair_flags": [],
+      "readings": {
+        "7": {
+          "reference_db": -0.04499413632617615,
+          "deviation_db": 0.046065193946848625,
+          "state": "new",
+          "rolling_median": 0.046065193946848625,
+          "ewma": 0.04480518282518489,
+          "slope": -0.008779942811612484,
+          "possible_change": null
+        },
+        "8": {
+          "reference_db": -0.04499413632617615,
+          "deviation_db": 0.04969866973705112,
+          "state": "resolved in this scan",
+          "rolling_median": 0.046065193946848625,
+          "ewma": 0.04627322889874476,
+          "slope": -0.006766688408394399,
+          "possible_change": null
+        },
+        "25": {
+          "reference_db": -0.04499413632617615,
+          "deviation_db": 6.065739342599555,
+          "state": "increasing",
+          "rolling_median": 5.714493009595668,
+          "ewma": 5.116610052050169,
+          "slope": 0.3973507548802754,
+          "possible_change": 11
+        },
+        "35": {
+          "reference_db": -0.04499413632617615,
+          "deviation_db": 10.06046456537753,
+          "state": "increasing",
+          "rolling_median": 9.717335516388333,
+          "ewma": 9.146478814944093,
+          "slope": 0.39887483780400435,
+          "possible_change": 11
+        },
+        "36": {
+          "reference_db": 1.9475929254183784,
+          "deviation_db": 0.09332144182460644,
+          "state": "resolved in this scan",
+          "rolling_median": 9.717335516388333,
+          "ewma": 7.028307721531613,
+          "slope": 0.39603687412666233,
+          "possible_change": 11
+        },
+        "45": {
+          "reference_db": 1.9475929254183784,
+          "deviation_db": 0.02537351037563851,
+          "state": "no flagged event",
+          "rolling_median": 2.017960572120193,
+          "ewma": 2.216449487031098,
+          "slope": -0.006947306236543654,
+          "possible_change": 11
+        }
+      }
+    }
+  },
+  "failures": "Adaptive absorbs drift. Original CUSUM persists beyond maintenance.",
+  "recommendation": "Keep immutable original and use explicitly verified updates.",
+  "runtime_s": 0.0014400000218302011,
+  "memory_mb": null,
+  "reproduction": "uv run python -m tools.research.v4_drift"
+}

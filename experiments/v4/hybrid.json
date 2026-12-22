@@ -1,0 +1,470 @@
+{
+  "experiment_id": "v4-hybrid-cosine",
+  "agent": 4,
+  "hypothesis": "Equal-weight distances improve ranking over individual cosine scores",
+  "git_commit": "b7236529186af4969694fa58a2d613bc6977c717",
+  "hashes": {
+    "attempt4-folds.csv": "38b6fcb89e6ffd0b7fbed242f358232bf954547829808e399fb50d8cd48060b1",
+    "beats_iter3_plus_as2m.npz": "96b5c2d49454172c44d61f5d16676abd771c58123f8c2427e3fca873a77224ed",
+    "enrollment_predictions.csv": "db03af1d9167f15167dbd6f3efdc974babfb43a3b68ba996c9394108d23bc38b",
+    "enrollment.csv": "fb1f67120c62803e7379f75438bb0e87d77ecf3e7276bbaa844fb6fc406315b8",
+    "A-metrics.json": "246d699887f0006978412d1fa546452d26573b2e9153e3cccb766a32238cd4ac"
+  },
+  "dataset": "MIMII +6 dB",
+  "split": "attempt4 development id_04 fan and pump",
+  "training": "archived screen and frozen BEATs only",
+  "seed": 42,
+  "enrollment": "K5 draws 0-4",
+  "preprocessing": "standardized log Mel for DSP and CNN, cached BEATs embeddings",
+  "architecture": "V2 / V3.1 spatial AE, BEATs iter3 plus AS2M; cosine nearest",
+  "metrics": [
+    "auc",
+    "average_precision",
+    "pauc10",
+    "sensitivity_at_1pct",
+    "sensitivity_at_5pct",
+    "sensitivity_at_10pct"
+  ],
+  "runtime_s": 1.3697894000215456,
+  "memory_bytes": null,
+  "historical_max_auc_delta": 1.1102230246251565e-16,
+  "results": [
+    {
+      "variant": "V2",
+      "group": "beats",
+      "units": {
+        "fan": {
+          "auc": 0.8773333333333333,
+          "average_precision": 0.8166485865475804,
+          "pauc10": 0.6325341130604288,
+          "sensitivity_at_1pct": 0.09,
+          "sensitivity_at_5pct": 0.376,
+          "sensitivity_at_10pct": 0.4720000000000001
+        },
+        "pump": {
+          "auc": 0.9713888888888889,
+          "average_precision": 0.9761115625403949,
+          "pauc10": 0.9395321637426901,
+          "sensitivity_at_1pct": 0.8459999999999999,
+          "sensitivity_at_5pct": 0.8959999999999999,
+          "sensitivity_at_10pct": 0.914
+        }
+      },
+      "macro": {
+        "auc": 0.9243611111111111,
+        "average_precision": 0.8963800745439876,
+        "pauc10": 0.7860331384015595,
+        "sensitivity_at_1pct": 0.4679999999999999,
+        "sensitivity_at_5pct": 0.6359999999999999,
+        "sensitivity_at_10pct": 0.6930000000000001
+      },
+      "worst_auc": 0.8773333333333333
+    },
+    {
+      "variant": "V2",
+      "group": "latent_cosine",
+      "units": {
+        "fan": {
+          "auc": 0.8797777777777778,
+          "average_precision": 0.8171112446120032,
+          "pauc10": 0.6448732943469786,
+          "sensitivity_at_1pct": 0.19,
+          "sensitivity_at_5pct": 0.34600000000000003,
+          "sensitivity_at_10pct": 0.496
+        },
+        "pump": {
+          "auc": 0.9971111111111112,
+          "average_precision": 0.9968450593487346,
+          "pauc10": 0.9852241715399611,
+          "sensitivity_at_1pct": 0.922,
+          "sensitivity_at_5pct": 0.9879999999999999,
+          "sensitivity_at_10pct": 0.9960000000000001
+        }
+      },
+      "macro": {
+        "auc": 0.9384444444444444,
+        "average_precision": 0.9069781519803689,
+        "pauc10": 0.8150487329434699,
+        "sensitivity_at_1pct": 0.556,
+        "sensitivity_at_5pct": 0.6669999999999999,
+        "sensitivity_at_10pct": 0.746
+      },
+      "worst_auc": 0.8797777777777778
+    },
+    {
+      "variant": "V2",
+      "group": "latent_cosine+beats",
+      "units": {
+        "fan": {
+          "auc": 0.8844999999999998,
+          "average_precision": 0.8247241618004939,
+          "pauc10": 0.6463157894736843,
+          "sensitivity_at_1pct": 0.10600000000000001,
+          "sensitivity_at_5pct": 0.376,
+          "sensitivity_at_10pct": 0.508
+        },
+        "pump": {
+          "auc": 0.9949074074074076,
+          "average_precision": 0.9947457234457125,
+          "pauc10": 0.9763352826510721,
+          "sensitivity_at_1pct": 0.9099999999999999,
+          "sensitivity_at_5pct": 0.9620000000000001,
+          "sensitivity_at_10pct": 0.9879999999999999
+        }
+      },
+      "macro": {
+        "auc": 0.9397037037037037,
+        "average_precision": 0.9097349426231032,
+        "pauc10": 0.8113255360623781,
+        "sensitivity_at_1pct": 0.508,
+        "sensitivity_at_5pct": 0.669,
+        "sensitivity_at_10pct": 0.748
+      },
+      "worst_auc": 0.8844999999999998
+    },
+    {
+      "variant": "V2",
+      "group": "spectral_cosine",
+      "units": {
+        "fan": {
+          "auc": 0.8882222222222221,
+          "average_precision": 0.8543151381311598,
+          "pauc10": 0.7153996101364521,
+          "sensitivity_at_1pct": 0.332,
+          "sensitivity_at_5pct": 0.48599999999999993,
+          "sensitivity_at_10pct": 0.61
+        },
+        "pump": {
+          "auc": 0.9897407407407407,
+          "average_precision": 0.9895458401786777,
+          "pauc10": 0.9561988304093567,
+          "sensitivity_at_1pct": 0.8540000000000001,
+          "sensitivity_at_5pct": 0.9339999999999999,
+          "sensitivity_at_10pct": 0.9640000000000001
+        }
+      },
+      "macro": {
+        "auc": 0.9389814814814814,
+        "average_precision": 0.9219304891549187,
+        "pauc10": 0.8357992202729044,
+        "sensitivity_at_1pct": 0.5930000000000001,
+        "sensitivity_at_5pct": 0.71,
+        "sensitivity_at_10pct": 0.787
+      },
+      "worst_auc": 0.8882222222222221
+    },
+    {
+      "variant": "V2",
+      "group": "spectral_cosine+beats",
+      "units": {
+        "fan": {
+          "auc": 0.8948148148148147,
+          "average_precision": 0.857061685998004,
+          "pauc10": 0.7059844054580896,
+          "sensitivity_at_1pct": 0.256,
+          "sensitivity_at_5pct": 0.4779999999999999,
+          "sensitivity_at_10pct": 0.6260000000000001
+        },
+        "pump": {
+          "auc": 0.9900370370370369,
+          "average_precision": 0.9901774629738771,
+          "pauc10": 0.9612085769980506,
+          "sensitivity_at_1pct": 0.8959999999999999,
+          "sensitivity_at_5pct": 0.9359999999999999,
+          "sensitivity_at_10pct": 0.96
+        }
+      },
+      "macro": {
+        "auc": 0.9424259259259258,
+        "average_precision": 0.9236195744859406,
+        "pauc10": 0.8335964912280701,
+        "sensitivity_at_1pct": 0.576,
+        "sensitivity_at_5pct": 0.707,
+        "sensitivity_at_10pct": 0.793
+      },
+      "worst_auc": 0.8948148148148147
+    },
+    {
+      "variant": "V2",
+      "group": "spectral_cosine+latent_cosine",
+      "units": {
+        "fan": {
+          "auc": 0.8898703703703704,
+          "average_precision": 0.8487677508781681,
+          "pauc10": 0.7020857699805069,
+          "sensitivity_at_1pct": 0.316,
+          "sensitivity_at_5pct": 0.438,
+          "sensitivity_at_10pct": 0.606
+        },
+        "pump": {
+          "auc": 0.9954629629629629,
+          "average_precision": 0.995106927544318,
+          "pauc10": 0.9777387914230019,
+          "sensitivity_at_1pct": 0.9,
+          "sensitivity_at_5pct": 0.982,
+          "sensitivity_at_10pct": 0.994
+        }
+      },
+      "macro": {
+        "auc": 0.9426666666666667,
+        "average_precision": 0.9219373392112431,
+        "pauc10": 0.8399122807017544,
+        "sensitivity_at_1pct": 0.608,
+        "sensitivity_at_5pct": 0.71,
+        "sensitivity_at_10pct": 0.8
+      },
+      "worst_auc": 0.8898703703703704
+    },
+    {
+      "variant": "V2",
+      "group": "spectral_cosine+latent_cosine+beats",
+      "units": {
+        "fan": {
+          "auc": 0.8938518518518519,
+          "average_precision": 0.8498776848710425,
+          "pauc10": 0.6938986354775828,
+          "sensitivity_at_1pct": 0.252,
+          "sensitivity_at_5pct": 0.42800000000000005,
+          "sensitivity_at_10pct": 0.576
+        },
+        "pump": {
+          "auc": 0.9947962962962963,
+          "average_precision": 0.9945913633856707,
+          "pauc10": 0.9749317738791422,
+          "sensitivity_at_1pct": 0.9179999999999999,
+          "sensitivity_at_5pct": 0.968,
+          "sensitivity_at_10pct": 0.982
+        }
+      },
+      "macro": {
+        "auc": 0.9443240740740741,
+        "average_precision": 0.9222345241283566,
+        "pauc10": 0.8344152046783625,
+        "sensitivity_at_1pct": 0.585,
+        "sensitivity_at_5pct": 0.698,
+        "sensitivity_at_10pct": 0.7789999999999999
+      },
+      "worst_auc": 0.8938518518518519
+    },
+    {
+      "variant": "V3.1",
+      "group": "beats",
+      "units": {
+        "fan": {
+          "auc": 0.8773333333333333,
+          "average_precision": 0.8166485865475804,
+          "pauc10": 0.6325341130604288,
+          "sensitivity_at_1pct": 0.09,
+          "sensitivity_at_5pct": 0.376,
+          "sensitivity_at_10pct": 0.4720000000000001
+        },
+        "pump": {
+          "auc": 0.9713888888888889,
+          "average_precision": 0.9761115625403949,
+          "pauc10": 0.9395321637426901,
+          "sensitivity_at_1pct": 0.8459999999999999,
+          "sensitivity_at_5pct": 0.8959999999999999,
+          "sensitivity_at_10pct": 0.914
+        }
+      },
+      "macro": {
+        "auc": 0.9243611111111111,
+        "average_precision": 0.8963800745439876,
+        "pauc10": 0.7860331384015595,
+        "sensitivity_at_1pct": 0.4679999999999999,
+        "sensitivity_at_5pct": 0.6359999999999999,
+        "sensitivity_at_10pct": 0.6930000000000001
+      },
+      "worst_auc": 0.8773333333333333
+    },
+    {
+      "variant": "V3.1",
+      "group": "latent_cosine",
+      "units": {
+        "fan": {
+          "auc": 0.9174629629629629,
+          "average_precision": 0.8957022342740393,
+          "pauc10": 0.7761793372319689,
+          "sensitivity_at_1pct": 0.316,
+          "sensitivity_at_5pct": 0.664,
+          "sensitivity_at_10pct": 0.7539999999999999
+        },
+        "pump": {
+          "auc": 0.9536481481481482,
+          "average_precision": 0.9630480414060548,
+          "pauc10": 0.9202729044834308,
+          "sensitivity_at_1pct": 0.8019999999999999,
+          "sensitivity_at_5pct": 0.8640000000000001,
+          "sensitivity_at_10pct": 0.8800000000000001
+        }
+      },
+      "macro": {
+        "auc": 0.9355555555555556,
+        "average_precision": 0.929375137840047,
+        "pauc10": 0.8482261208576998,
+        "sensitivity_at_1pct": 0.5589999999999999,
+        "sensitivity_at_5pct": 0.764,
+        "sensitivity_at_10pct": 0.817
+      },
+      "worst_auc": 0.9174629629629629
+    },
+    {
+      "variant": "V3.1",
+      "group": "latent_cosine+beats",
+      "units": {
+        "fan": {
+          "auc": 0.9098518518518519,
+          "average_precision": 0.8762106259464832,
+          "pauc10": 0.7238596491228071,
+          "sensitivity_at_1pct": 0.198,
+          "sensitivity_at_5pct": 0.55,
+          "sensitivity_at_10pct": 0.712
+        },
+        "pump": {
+          "auc": 0.9697777777777776,
+          "average_precision": 0.976166536817858,
+          "pauc10": 0.9475633528265108,
+          "sensitivity_at_1pct": 0.884,
+          "sensitivity_at_5pct": 0.9040000000000001,
+          "sensitivity_at_10pct": 0.9199999999999999
+        }
+      },
+      "macro": {
+        "auc": 0.9398148148148148,
+        "average_precision": 0.9261885813821706,
+        "pauc10": 0.835711500974659,
+        "sensitivity_at_1pct": 0.541,
+        "sensitivity_at_5pct": 0.7270000000000001,
+        "sensitivity_at_10pct": 0.816
+      },
+      "worst_auc": 0.9098518518518519
+    },
+    {
+      "variant": "V3.1",
+      "group": "spectral_cosine",
+      "units": {
+        "fan": {
+          "auc": 0.8976111111111111,
+          "average_precision": 0.8741894624371358,
+          "pauc10": 0.7467641325536064,
+          "sensitivity_at_1pct": 0.41999999999999993,
+          "sensitivity_at_5pct": 0.548,
+          "sensitivity_at_10pct": 0.6519999999999999
+        },
+        "pump": {
+          "auc": 0.9947962962962963,
+          "average_precision": 0.9946006815443932,
+          "pauc10": 0.9766666666666666,
+          "sensitivity_at_1pct": 0.8879999999999999,
+          "sensitivity_at_5pct": 0.9739999999999999,
+          "sensitivity_at_10pct": 0.994
+        }
+      },
+      "macro": {
+        "auc": 0.9462037037037037,
+        "average_precision": 0.9343950719907645,
+        "pauc10": 0.8617153996101365,
+        "sensitivity_at_1pct": 0.6539999999999999,
+        "sensitivity_at_5pct": 0.7609999999999999,
+        "sensitivity_at_10pct": 0.823
+      },
+      "worst_auc": 0.8976111111111111
+    },
+    {
+      "variant": "V3.1",
+      "group": "spectral_cosine+beats",
+      "units": {
+        "fan": {
+          "auc": 0.9003518518518518,
+          "average_precision": 0.872287583361594,
+          "pauc10": 0.7298050682261209,
+          "sensitivity_at_1pct": 0.31999999999999995,
+          "sensitivity_at_5pct": 0.512,
+          "sensitivity_at_10pct": 0.642
+        },
+        "pump": {
+          "auc": 0.9926481481481482,
+          "average_precision": 0.9926389751198774,
+          "pauc10": 0.9684990253411305,
+          "sensitivity_at_1pct": 0.9019999999999999,
+          "sensitivity_at_5pct": 0.954,
+          "sensitivity_at_10pct": 0.9719999999999999
+        }
+      },
+      "macro": {
+        "auc": 0.9465,
+        "average_precision": 0.9324632792407357,
+        "pauc10": 0.8491520467836258,
+        "sensitivity_at_1pct": 0.611,
+        "sensitivity_at_5pct": 0.733,
+        "sensitivity_at_10pct": 0.8069999999999999
+      },
+      "worst_auc": 0.9003518518518518
+    },
+    {
+      "variant": "V3.1",
+      "group": "spectral_cosine+latent_cosine",
+      "units": {
+        "fan": {
+          "auc": 0.9118888888888887,
+          "average_precision": 0.8907281656972733,
+          "pauc10": 0.7651072124756335,
+          "sensitivity_at_1pct": 0.39,
+          "sensitivity_at_5pct": 0.5680000000000001,
+          "sensitivity_at_10pct": 0.72
+        },
+        "pump": {
+          "auc": 0.9884999999999999,
+          "average_precision": 0.9889421751617491,
+          "pauc10": 0.9582066276803118,
+          "sensitivity_at_1pct": 0.8620000000000001,
+          "sensitivity_at_5pct": 0.93,
+          "sensitivity_at_10pct": 0.968
+        }
+      },
+      "macro": {
+        "auc": 0.9501944444444443,
+        "average_precision": 0.9398351704295111,
+        "pauc10": 0.8616569200779727,
+        "sensitivity_at_1pct": 0.6260000000000001,
+        "sensitivity_at_5pct": 0.7490000000000001,
+        "sensitivity_at_10pct": 0.844
+      },
+      "worst_auc": 0.9118888888888887
+    },
+    {
+      "variant": "V3.1",
+      "group": "spectral_cosine+latent_cosine+beats",
+      "units": {
+        "fan": {
+          "auc": 0.9107592592592593,
+          "average_precision": 0.884580854782717,
+          "pauc10": 0.7455945419103316,
+          "sensitivity_at_1pct": 0.33399999999999996,
+          "sensitivity_at_5pct": 0.53,
+          "sensitivity_at_10pct": 0.702
+        },
+        "pump": {
+          "auc": 0.9884629629629629,
+          "average_precision": 0.9890186773236949,
+          "pauc10": 0.9596491228070174,
+          "sensitivity_at_1pct": 0.882,
+          "sensitivity_at_5pct": 0.9339999999999999,
+          "sensitivity_at_10pct": 0.95
+        }
+      },
+      "macro": {
+        "auc": 0.9496111111111111,
+        "average_precision": 0.9367997660532059,
+        "pauc10": 0.8526218323586745,
+        "sensitivity_at_1pct": 0.608,
+        "sensitivity_at_5pct": 0.732,
+        "sensitivity_at_10pct": 0.826
+      },
+      "worst_auc": 0.9107592592592593
+    }
+  ],
+  "limitations": "Only two inspected machines, no operational cutoff or session guarantees.",
+  "recommendation": "Retain statistical control until independent validation.",
+  "reproduce": "python tools/research/v4_hybrid.py"
+}

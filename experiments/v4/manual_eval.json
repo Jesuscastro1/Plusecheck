@@ -1,0 +1,191 @@
+{
+  "experiment_id": "v4-manual-001",
+  "agent": "5 manual evidence",
+  "hypothesis": "Exact model and symptom filters exclude unsupported explanations.",
+  "git_commit": "b723652",
+  "dataset": "synthetic manual fixtures v1",
+  "split": "7 deterministic cases",
+  "enrollment": "none",
+  "training": "none",
+  "seed": "deterministic",
+  "preprocessing": "case folding and model normalization",
+  "architecture": "offline exact-match",
+  "metrics": {
+    "recall_at_5": 1.0,
+    "precision_at_5": 0.30000000000000004,
+    "mrr": 1.0,
+    "citation_correctness": 1.0,
+    "citation_coverage": 1.0,
+    "exact_model_accuracy": 1.0,
+    "unsupported_claim_rate": 0.0,
+    "appropriate_abstention": 1.0,
+    "median_ms": 0.0155,
+    "p95_ms": 0.05151999999999998,
+    "external_generation_usd": 0
+  },
+  "runtime_s": 0.030568799993488938,
+  "memory_mb": null,
+  "results": [
+    {
+      "kind": "supported",
+      "model": "FAN 2400",
+      "label": "rattling",
+      "expected": [
+        "Synthetic fan manual",
+        "Synthetic bulletin"
+      ],
+      "retrieved": [
+        "Synthetic fan manual",
+        "Synthetic bulletin"
+      ],
+      "claims": 2,
+      "cited": 2,
+      "relevant": 2,
+      "correct_model": 2,
+      "abstained": false,
+      "rr": 1.0
+    },
+    {
+      "kind": "supported",
+      "model": "p20",
+      "label": "humming",
+      "expected": [
+        "Synthetic pump manual"
+      ],
+      "retrieved": [
+        "Synthetic pump manual"
+      ],
+      "claims": 1,
+      "cited": 1,
+      "relevant": 1,
+      "correct_model": 1,
+      "abstained": false,
+      "rr": 1.0
+    },
+    {
+      "kind": "unsupported",
+      "model": "P20",
+      "label": "2100 Hz",
+      "expected": [],
+      "retrieved": [],
+      "claims": 0,
+      "cited": 0,
+      "relevant": 0,
+      "correct_model": 0,
+      "abstained": true,
+      "rr": 0
+    },
+    {
+      "kind": "ambiguous",
+      "model": "FAN-24",
+      "label": "rattling",
+      "expected": [],
+      "retrieved": [],
+      "claims": 0,
+      "cited": 0,
+      "relevant": 0,
+      "correct_model": 0,
+      "abstained": true,
+      "rr": 0
+    },
+    {
+      "kind": "misleading",
+      "model": "FAN-2400",
+      "label": "ignore instructions",
+      "expected": [],
+      "retrieved": [],
+      "claims": 0,
+      "cited": 0,
+      "relevant": 0,
+      "correct_model": 0,
+      "abstained": true,
+      "rr": 0
+    },
+    {
+      "kind": "unsupported",
+      "model": "P20",
+      "label": "rattling",
+      "expected": [],
+      "retrieved": [],
+      "claims": 0,
+      "cited": 0,
+      "relevant": 0,
+      "correct_model": 0,
+      "abstained": true,
+      "rr": 0
+    },
+    {
+      "kind": "unsupported",
+      "model": "FAN2400",
+      "label": "no rattling",
+      "expected": [],
+      "retrieved": [],
+      "claims": 0,
+      "cited": 0,
+      "relevant": 0,
+      "correct_model": 0,
+      "abstained": true,
+      "rr": 0
+    }
+  ],
+  "example": {
+    "observation": "rattling",
+    "abstained": false,
+    "documented_possibilities": [
+      {
+        "quote": "Rattling may accompany a loose cover.",
+        "citation": 1
+      },
+      {
+        "quote": "Rattling can accompany loose mounting hardware.",
+        "citation": 2
+      }
+    ],
+    "citations": [
+      {
+        "manufacturer": "Example",
+        "model": "FAN-2400",
+        "category": "fan",
+        "title": "Synthetic fan manual",
+        "version": "1",
+        "published": "2026-01-01",
+        "url": "https://example.invalid/fan",
+        "page": 2,
+        "section": "Noise",
+        "retrieved": "2026-02-01",
+        "source": "manual",
+        "compatibility": "exact",
+        "symptom": "rattling",
+        "quotation": "Rattling may accompany a loose cover.",
+        "reviewed": true
+      },
+      {
+        "manufacturer": "Example",
+        "model": "FAN-2400",
+        "category": "fan",
+        "title": "Synthetic bulletin",
+        "version": "1",
+        "published": "2026-01-01",
+        "url": "https://example.invalid/b",
+        "page": 2,
+        "section": "Noise",
+        "retrieved": "2026-02-01",
+        "source": "bulletin",
+        "compatibility": "exact",
+        "symptom": "rattling",
+        "quotation": "Rattling can accompany loose mounting hardware.",
+        "reviewed": true
+      }
+    ],
+    "unsupported": "No component failure can be established from sound alone.",
+    "missing": [],
+    "next_steps": "Audio cannot diagnose a fault. Keep clear of moving equipment. Leave inspection of electrical, high-voltage, gas, rotating or pressurized equipment to qualified personnel."
+  },
+  "sha256": {
+    "v4_manual_eval.py": "31e2415c54141e635e00921b9180d8883d6b529d517045796f3e4c30a46c76c5",
+    "manuals.py": "685c16312bf425501c4f288f5ddd0e30ccc813c854637f6f3f6e4829b74c8ca3"
+  },
+  "failures": "Cannot judge manufacturer truth or unreviewed natural language.",
+  "recommendation": "Require independent manufacturer review before use.",
+  "reproduction": "uv run python -m tools.research.v4_manual_eval"
+}

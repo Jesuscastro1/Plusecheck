@@ -1,0 +1,153 @@
+{
+  "experiment_id": "v4-preview-001",
+  "agent": "integration",
+  "hypothesis": "Any local event could support a recording-level alert",
+  "git": "b723652 plus V4 personal module",
+  "dataset": "MIMII +6dB",
+  "split": "attempt4-folds.csv",
+  "training": null,
+  "enrollment": "5 healthy, draw zero",
+  "seed": 42,
+  "preprocessing": "16 kHz channel 0, original, 0.5 gain or synthetic 20 dB Gaussian noise",
+  "architecture": "mel-db-1",
+  "metrics": "recordings with any event by condition and label",
+  "runtime_s": 104.49031159997685,
+  "memory": null,
+  "results": {
+    "fan/id_00": {
+      "original_abnormal": {
+        "count": 100,
+        "flagged": 43,
+        "rejected": 0
+      },
+      "original_normal": {
+        "count": 108,
+        "flagged": 39,
+        "rejected": 0
+      },
+      "half_gain_normal": {
+        "count": 108,
+        "flagged": 89,
+        "rejected": 0
+      },
+      "noise_20db_normal": {
+        "count": 108,
+        "flagged": 39,
+        "rejected": 0
+      }
+    },
+    "fan/id_02": {
+      "original_abnormal": {
+        "count": 100,
+        "flagged": 58,
+        "rejected": 0
+      },
+      "original_normal": {
+        "count": 108,
+        "flagged": 17,
+        "rejected": 0
+      },
+      "half_gain_normal": {
+        "count": 108,
+        "flagged": 108,
+        "rejected": 0
+      },
+      "noise_20db_normal": {
+        "count": 108,
+        "flagged": 18,
+        "rejected": 0
+      }
+    },
+    "fan/id_04": {
+      "original_abnormal": {
+        "count": 100,
+        "flagged": 62,
+        "rejected": 0
+      },
+      "original_normal": {
+        "count": 108,
+        "flagged": 44,
+        "rejected": 0
+      },
+      "half_gain_normal": {
+        "count": 108,
+        "flagged": 108,
+        "rejected": 0
+      },
+      "noise_20db_normal": {
+        "count": 108,
+        "flagged": 49,
+        "rejected": 0
+      }
+    },
+    "pump/id_00": {
+      "original_abnormal": {
+        "count": 100,
+        "flagged": 70,
+        "rejected": 0
+      },
+      "original_normal": {
+        "count": 108,
+        "flagged": 12,
+        "rejected": 0
+      },
+      "half_gain_normal": {
+        "count": 108,
+        "flagged": 41,
+        "rejected": 0
+      },
+      "noise_20db_normal": {
+        "count": 108,
+        "flagged": 12,
+        "rejected": 0
+      }
+    },
+    "pump/id_02": {
+      "original_abnormal": {
+        "count": 100,
+        "flagged": 93,
+        "rejected": 0
+      },
+      "original_normal": {
+        "count": 108,
+        "flagged": 106,
+        "rejected": 0
+      },
+      "half_gain_normal": {
+        "count": 108,
+        "flagged": 98,
+        "rejected": 0
+      },
+      "noise_20db_normal": {
+        "count": 108,
+        "flagged": 106,
+        "rejected": 0
+      }
+    },
+    "pump/id_04": {
+      "original_abnormal": {
+        "count": 100,
+        "flagged": 98,
+        "rejected": 0
+      },
+      "original_normal": {
+        "count": 108,
+        "flagged": 53,
+        "rejected": 0
+      },
+      "half_gain_normal": {
+        "count": 108,
+        "flagged": 108,
+        "rejected": 0
+      },
+      "noise_20db_normal": {
+        "count": 108,
+        "flagged": 54,
+        "rejected": 0
+      }
+    }
+  },
+  "failure_cases": "Artificial perturbations, one reference draw, no real event labels",
+  "recommendation": "Use events only for listening, never as a diagnosis",
+  "command": "python -m experiments.v4.preview"
+}

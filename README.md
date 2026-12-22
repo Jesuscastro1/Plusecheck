@@ -33,6 +33,28 @@ inspection steps. It will not identify a definitive fault. It is not a safety
 device or a substitute for professional inspection. Gas, high-voltage and
 pressurized systems require a qualified person.
 
+## Personalized V4 research prototype
+
+The target host is a loud VM. Record on the client device near the machine.
+Background noise can invalidate comparisons. Host capability and HTTPS still
+need validation. Use a trusted local development computer for this prototype.
+
+After installing the workspace dependencies below, run `uv run python -m app.server`
+and open http://127.0.0.1:8765/ in that computer's browser. Stop with Ctrl+C.
+Do not forward the port. The Python server serves the static UI directly.
+Register a machine, select its actual condition, and supply five separate
+10–15 second WAV clips in one mode and position. Use a sixth clip for a scan.
+Only attest to a healthy baseline after independent verification.
+
+The app stores private scan audio, reference samples and metadata in
+`.cache/monitor.sqlite3` without encryption. Each browser profile holds its
+access key. Delete machines before clearing browser storage. By default the
+next API request removes machines after 30 days without enrollment or scans.
+Set `PULSECHECK_RETENTION_DAYS` to change this. See the
+[V4 report](docs/phases/v4-report.md) for experimental results, the optional
+reviewed manual catalog and field limitations. Highlights are listening aids.
+No operating threshold has met the deployment targets.
+
 ## Settings and launch reminder
 
 | Setting | Value |
@@ -147,8 +169,8 @@ See [ADR 0009](docs/adr/0009-splits.md) for this explicit distinction.
 
 - `packages/pulsecheck-dsp`: shared WAV, resampling, normalization, Mel, patch and quality code.
 - `ml`: data preparation, CPU/GPU autoencoder training and per-ID evaluation (`pulsecheck-evaluate`); export still pending.
-- `backend`: future API, storage and inference.
-- `frontend`: TypeScript toolchain now; guided recording UI later.
+- `backend`: local V4 API, SQLite history and reviewed manual matching.
+- `frontend`: TypeScript scaffold and dependency-free V4 recording UI in `v4/`.
 - `docs/adr`: architectural decisions, including pending implementation details.
 - `docs/phases`: phase plans, reports and acceptance evidence.
 - `docs/verification`: timestamped command outputs and JSONL exit-code records.

@@ -1,0 +1,512 @@
+{
+  "experiment_id": "v4-dev-004",
+  "agent": "independent audit",
+  "hypothesis": "Clean reference feature control rankings transfer across five draws.",
+  "git_commit": "b7236529186af4969694fa58a2d613bc6977c717",
+  "sha256": {
+    "ml\\data\\manifests\\attempt4-folds.csv": "38b6fcb89e6ffd0b7fbed242f358232bf954547829808e399fb50d8cd48060b1",
+    "experiments\\v4\\controls.py": "9cb36e43e51ba6d15c81800f596b3b0d8fd41c3b3f83c4ad8e4d230b4059f86b",
+    "tools\\research\\v4_features.py": "50dbbeb92ecde56d2096ca58c85169e1d0a202b9128139fb746fb77ba686af5e",
+    "experiments\\v4\\development.py": "d4856f873f9b6815c0ccb724a965822c76b8c7dfe8517cf8f5d508ba18c8eeae",
+    "experiments\\v4\\thresholds.py": "97f94ab41568d469a530dc57ee098808391d261fde6507b88d944b6c48086216",
+    "experiments\\v4\\audit.py": "513c921834772724b9f69b73bf7c397d7f436455816b42bcda26a18b245190ae"
+  },
+  "dataset": "MIMII 6 dB",
+  "split": "attempt4 dev 00/02/04 fan and pump, leave one unit out",
+  "training": "calibrate macro FPR <=5% on other five units only",
+  "enrollment": "5 x 10s healthy clips per draw, 5 draws; no synthetic contamination",
+  "seed": "frozen ranks; machine bootstrap 42",
+  "preprocessing": "channel 0 16 kHz full ten seconds",
+  "architecture": "median envelope, nearest Welch, absolute delta from median RMS dB",
+  "metrics": "cross-fit operating points; intervals conditional on fitted thresholds",
+  "results": {
+    "envelope": {
+      "units": {
+        "fan/id_00": {
+          "threshold": 1.902379781007767,
+          "calibration_fpr": 0.05,
+          "held_out": {
+            "auc": 0.842962962962963,
+            "average_precision": 0.8241716015223156,
+            "pauc10": 0.6612865497076023,
+            "fpr": 0.13518518518518519,
+            "fnr": 0.446,
+            "sensitivity": 0.554,
+            "rejection": 0.0,
+            "sensitivity_at_1pct": 0.21800000000000003,
+            "sensitivity_at_5pct": 0.372,
+            "sensitivity_at_10pct": 0.48199999999999993
+          }
+        },
+        "fan/id_02": {
+          "threshold": 2.012212455272675,
+          "calibration_fpr": 0.05,
+          "held_out": {
+            "auc": 0.8936296296296297,
+            "average_precision": 0.9140501900867296,
+            "pauc10": 0.8412865497076023,
+            "fpr": 0.0,
+            "fnr": 0.944,
+            "sensitivity": 0.05600000000000001,
+            "rejection": 0.0,
+            "sensitivity_at_1pct": 0.66,
+            "sensitivity_at_5pct": 0.7,
+            "sensitivity_at_10pct": 0.734
+          }
+        },
+        "fan/id_04": {
+          "threshold": 2.012212455272675,
+          "calibration_fpr": 0.05,
+          "held_out": {
+            "auc": 0.9794259259259259,
+            "average_precision": 0.9784655697085125,
+            "pauc10": 0.9113840155945419,
+            "fpr": 0.0,
+            "fnr": 0.714,
+            "sensitivity": 0.28600000000000003,
+            "rejection": 0.0,
+            "sensitivity_at_1pct": 0.766,
+            "sensitivity_at_5pct": 0.8400000000000001,
+            "sensitivity_at_10pct": 0.9020000000000001
+          }
+        },
+        "pump/id_00": {
+          "threshold": 1.9677858054637911,
+          "calibration_fpr": 0.05,
+          "held_out": {
+            "auc": 0.976388888888889,
+            "average_precision": 0.977200000851159,
+            "pauc10": 0.9233528265107213,
+            "fpr": 0.04259259259259259,
+            "fnr": 0.13199999999999998,
+            "sensitivity": 0.8680000000000001,
+            "rejection": 0.0,
+            "sensitivity_at_1pct": 0.7860000000000001,
+            "sensitivity_at_5pct": 0.8879999999999999,
+            "sensitivity_at_10pct": 0.914
+          }
+        },
+        "pump/id_02": {
+          "threshold": 1.9960602819919588,
+          "calibration_fpr": 0.05,
+          "held_out": {
+            "auc": 0.7770555555555555,
+            "average_precision": 0.8295979074782307,
+            "pauc10": 0.7723976608187135,
+            "fpr": 0.01111111111111111,
+            "fnr": 0.4699999999999999,
+            "sensitivity": 0.53,
+            "rejection": 0.0,
+            "sensitivity_at_1pct": 0.538,
+            "sensitivity_at_5pct": 0.5820000000000001,
+            "sensitivity_at_10pct": 0.592
+          }
+        },
+        "pump/id_04": {
+          "threshold": 1.857768923044205,
+          "calibration_fpr": 0.05,
+          "held_out": {
+            "auc": 0.8509629629629629,
+            "average_precision": 0.867507344257896,
+            "pauc10": 0.7500779727095516,
+            "fpr": 0.20370370370370366,
+            "fnr": 0.274,
+            "sensitivity": 0.726,
+            "rejection": 0.0,
+            "sensitivity_at_1pct": 0.414,
+            "sensitivity_at_5pct": 0.546,
+            "sensitivity_at_10pct": 0.642
+          }
+        }
+      },
+      "macro": {
+        "auc": 0.8867376543209876,
+        "average_precision": 0.8984987689841405,
+        "pauc10": 0.8099642625081221,
+        "fpr": 0.06543209876543209,
+        "fnr": 0.49666666666666665,
+        "sensitivity": 0.5033333333333334,
+        "rejection": 0.0,
+        "sensitivity_at_1pct": 0.5636666666666666,
+        "sensitivity_at_5pct": 0.6546666666666666,
+        "sensitivity_at_10pct": 0.7110000000000002
+      },
+      "intervals": {
+        "auc": [
+          0.8307716049382715,
+          0.943221450617284
+        ],
+        "average_precision": [
+          0.8481827587242864,
+          0.9490309805904592
+        ],
+        "pauc10": [
+          0.7362865497076023,
+          0.8825211176088369
+        ],
+        "fpr": [
+          0.0070987654320987656,
+          0.13152777777777752
+        ],
+        "fnr": [
+          0.28295833333333337,
+          0.7110166666666665
+        ],
+        "sensitivity": [
+          0.2889833333333333,
+          0.7170416666666665
+        ],
+        "rejection": [
+          0.0,
+          0.0
+        ],
+        "sensitivity_at_1pct": [
+          0.3953333333333333,
+          0.7173916666666664
+        ],
+        "sensitivity_at_5pct": [
+          0.5139999999999999,
+          0.7976666666666666
+        ],
+        "sensitivity_at_10pct": [
+          0.5843333333333333,
+          0.8380000000000001
+        ]
+      },
+      "above_fpr_limit": 2,
+      "family_auc": {
+        "fan": 0.9053395061728396,
+        "pump": 0.8681358024691358
+      },
+      "worst_auc": 0.7770555555555555,
+      "draw0_auc": 0.8990895061728396
+    },
+    "welch_nearest": {
+      "units": {
+        "fan/id_00": {
+          "threshold": 2.7931553274393086,
+          "calibration_fpr": 0.05,
+          "held_out": {
+            "auc": 0.6221296296296297,
+            "average_precision": 0.5722897629235331,
+            "pauc10": 0.5127680311890839,
+            "fpr": 0.20185185185185187,
+            "fnr": 0.794,
+            "sensitivity": 0.20600000000000002,
+            "rejection": 0.0,
+            "sensitivity_at_1pct": 0.018,
+            "sensitivity_at_5pct": 0.08399999999999999,
+            "sensitivity_at_10pct": 0.15000000000000002
+          }
+        },
+        "fan/id_02": {
+          "threshold": 3.067534998059273,
+          "calibration_fpr": 0.05,
+          "held_out": {
+            "auc": 0.980185185185185,
+            "average_precision": 0.9692374523610958,
+            "pauc10": 0.8957115009746588,
+            "fpr": 0.0018518518518518517,
+            "fnr": 0.6859999999999999,
+            "sensitivity": 0.314,
+            "rejection": 0.0,
+            "sensitivity_at_1pct": 0.34800000000000003,
+            "sensitivity_at_5pct": 0.9639999999999999,
+            "sensitivity_at_10pct": 1.0
+          }
+        },
+        "fan/id_04": {
+          "threshold": 2.994174271821976,
+          "calibration_fpr": 0.05,
+          "held_out": {
+            "auc": 0.8579444444444444,
+            "average_precision": 0.7707592515907505,
+            "pauc10": 0.5778167641325537,
+            "fpr": 0.04444444444444444,
+            "fnr": 0.8620000000000001,
+            "sensitivity": 0.13799999999999998,
+            "rejection": 0.0,
+            "sensitivity_at_1pct": 0.054000000000000006,
+            "sensitivity_at_5pct": 0.202,
+            "sensitivity_at_10pct": 0.356
+          }
+        },
+        "pump/id_00": {
+          "threshold": 3.0104422569274907,
+          "calibration_fpr": 0.05,
+          "held_out": {
+            "auc": 0.9701666666666668,
+            "average_precision": 0.9726398016711286,
+            "pauc10": 0.9269200779727097,
+            "fpr": 0.03888888888888888,
+            "fnr": 0.41000000000000003,
+            "sensitivity": 0.59,
+            "rejection": 0.0,
+            "sensitivity_at_1pct": 0.778,
+            "sensitivity_at_5pct": 0.8960000000000001,
+            "sensitivity_at_10pct": 0.908
+          }
+        },
+        "pump/id_02": {
+          "threshold": 3.0803120210766797,
+          "calibration_fpr": 0.05,
+          "held_out": {
+            "auc": 0.8083518518518519,
+            "average_precision": 0.843380278269799,
+            "pauc10": 0.7532358674463937,
+            "fpr": 0.0,
+            "fnr": 0.612,
+            "sensitivity": 0.388,
+            "rejection": 0.0,
+            "sensitivity_at_1pct": 0.414,
+            "sensitivity_at_5pct": 0.556,
+            "sensitivity_at_10pct": 0.608
+          }
+        },
+        "pump/id_04": {
+          "threshold": 2.99089776724577,
+          "calibration_fpr": 0.049999999999999996,
+          "held_out": {
+            "auc": 0.9970370370370369,
+            "average_precision": 0.9964542592756566,
+            "pauc10": 0.9844054580896685,
+            "fpr": 0.0462962962962963,
+            "fnr": 0.024,
+            "sensitivity": 0.976,
+            "rejection": 0.0,
+            "sensitivity_at_1pct": 0.9399999999999998,
+            "sensitivity_at_5pct": 0.9879999999999999,
+            "sensitivity_at_10pct": 1.0
+          }
+        }
+      },
+      "macro": {
+        "auc": 0.8726358024691359,
+        "average_precision": 0.8541268010153273,
+        "pauc10": 0.7751429499675112,
+        "fpr": 0.05555555555555555,
+        "fnr": 0.5646666666666668,
+        "sensitivity": 0.43533333333333335,
+        "rejection": 0.0,
+        "sensitivity_at_1pct": 0.4253333333333333,
+        "sensitivity_at_5pct": 0.615,
+        "sensitivity_at_10pct": 0.6703333333333333
+      },
+      "intervals": {
+        "auc": [
+          0.7627486882716049,
+          0.9718781635802468
+        ],
+        "average_precision": [
+          0.7293640980414292,
+          0.9703857452532318
+        ],
+        "pauc10": [
+          0.6359184535412606,
+          0.9209121182586094
+        ],
+        "fpr": [
+          0.014189814814814811,
+          0.11635802469135803
+        ],
+        "fnr": [
+          0.327325,
+          0.757
+        ],
+        "sensitivity": [
+          0.243,
+          0.6726749999999999
+        ],
+        "rejection": [
+          0.0,
+          0.0
+        ],
+        "sensitivity_at_1pct": [
+          0.16265,
+          0.6937916666666658
+        ],
+        "sensitivity_at_5pct": [
+          0.329,
+          0.9113333333333333
+        ],
+        "sensitivity_at_10pct": [
+          0.40233333333333327,
+          0.9346666666666668
+        ]
+      },
+      "above_fpr_limit": 1,
+      "family_auc": {
+        "fan": 0.8200864197530864,
+        "pump": 0.9251851851851853
+      },
+      "worst_auc": 0.6221296296296297,
+      "draw0_auc": 0.8794598765432098
+    },
+    "rms": {
+      "units": {
+        "fan/id_00": {
+          "threshold": 1.5146736361681834,
+          "calibration_fpr": 0.049999999999999996,
+          "held_out": {
+            "auc": 0.8747222222222224,
+            "average_precision": 0.9038378872695627,
+            "pauc10": 0.8248538011695906,
+            "fpr": 0.0,
+            "fnr": 0.6060000000000001,
+            "sensitivity": 0.394,
+            "rejection": 0.0,
+            "sensitivity_at_1pct": 0.5940000000000001,
+            "sensitivity_at_5pct": 0.69,
+            "sensitivity_at_10pct": 0.74
+          }
+        },
+        "fan/id_02": {
+          "threshold": 1.5146736361681834,
+          "calibration_fpr": 0.049999999999999996,
+          "held_out": {
+            "auc": 0.9892222222222223,
+            "average_precision": 0.9895761994691366,
+            "pauc10": 0.9616959064327485,
+            "fpr": 0.0,
+            "fnr": 0.6699999999999999,
+            "sensitivity": 0.33,
+            "rejection": 0.0,
+            "sensitivity_at_1pct": 0.9039999999999999,
+            "sensitivity_at_5pct": 0.9399999999999998,
+            "sensitivity_at_10pct": 0.96
+          }
+        },
+        "fan/id_04": {
+          "threshold": 1.5146736361681834,
+          "calibration_fpr": 0.049999999999999996,
+          "held_out": {
+            "auc": 0.9419814814814813,
+            "average_precision": 0.9514824945077691,
+            "pauc10": 0.8839766081871346,
+            "fpr": 0.0,
+            "fnr": 0.316,
+            "sensitivity": 0.6839999999999999,
+            "rejection": 0.0,
+            "sensitivity_at_1pct": 0.69,
+            "sensitivity_at_5pct": 0.8,
+            "sensitivity_at_10pct": 0.8540000000000001
+          }
+        },
+        "pump/id_00": {
+          "threshold": 1.235473580065886,
+          "calibration_fpr": 0.049999999999999996,
+          "held_out": {
+            "auc": 0.9485740740740741,
+            "average_precision": 0.9569406259192001,
+            "pauc10": 0.9161403508771929,
+            "fpr": 0.20185185185185187,
+            "fnr": 0.10200000000000001,
+            "sensitivity": 0.898,
+            "rejection": 0.0,
+            "sensitivity_at_1pct": 0.8400000000000001,
+            "sensitivity_at_5pct": 0.8400000000000001,
+            "sensitivity_at_10pct": 0.844
+          }
+        },
+        "pump/id_02": {
+          "threshold": 1.4857450624940045,
+          "calibration_fpr": 0.05,
+          "held_out": {
+            "auc": 0.8048333333333334,
+            "average_precision": 0.8479304432435496,
+            "pauc10": 0.7570760233918129,
+            "fpr": 0.01111111111111111,
+            "fnr": 0.52,
+            "sensitivity": 0.4800000000000001,
+            "rejection": 0.0,
+            "sensitivity_at_1pct": 0.53,
+            "sensitivity_at_5pct": 0.5619999999999999,
+            "sensitivity_at_10pct": 0.564
+          }
+        },
+        "pump/id_04": {
+          "threshold": 1.208264983523627,
+          "calibration_fpr": 0.049999999999999996,
+          "held_out": {
+            "auc": 0.6572592592592593,
+            "average_precision": 0.6736009700021641,
+            "pauc10": 0.5830604288499025,
+            "fpr": 0.22592592592592595,
+            "fnr": 0.572,
+            "sensitivity": 0.42800000000000005,
+            "rejection": 0.0,
+            "sensitivity_at_1pct": 0.1,
+            "sensitivity_at_5pct": 0.22399999999999998,
+            "sensitivity_at_10pct": 0.258
+          }
+        }
+      },
+      "macro": {
+        "auc": 0.8694320987654321,
+        "average_precision": 0.8872281034018971,
+        "pauc10": 0.8211338531513971,
+        "fpr": 0.07314814814814814,
+        "fnr": 0.46433333333333343,
+        "sensitivity": 0.5356666666666666,
+        "rejection": 0.0,
+        "sensitivity_at_1pct": 0.6096666666666667,
+        "sensitivity_at_5pct": 0.6759999999999998,
+        "sensitivity_at_10pct": 0.7033333333333335
+      },
+      "intervals": {
+        "auc": [
+          0.7782993827160495,
+          0.9531512345679012
+        ],
+        "average_precision": [
+          0.797102434181407,
+          0.9605714173161017
+        ],
+        "pauc10": [
+          0.7191715399610136,
+          0.9130116959064326
+        ],
+        "fpr": [
+          0.0018518518518518517,
+          0.1484567901234568
+        ],
+        "fnr": [
+          0.2873333333333334,
+          0.6073333333333334
+        ],
+        "sensitivity": [
+          0.3926666666666667,
+          0.7126666666666667
+        ],
+        "rejection": [
+          0.0,
+          0.0
+        ],
+        "sensitivity_at_1pct": [
+          0.39333333333333337,
+          0.8007999999999994
+        ],
+        "sensitivity_at_5pct": [
+          0.482,
+          0.8467916666666658
+        ],
+        "sensitivity_at_10pct": [
+          0.5063333333333334,
+          0.8763333333333333
+        ]
+      },
+      "above_fpr_limit": 2,
+      "family_auc": {
+        "fan": 0.9353086419753088,
+        "pump": 0.8035555555555556
+      },
+      "worst_auc": 0.6572592592592593,
+      "draw0_auc": 0.8880864197530864
+    }
+  },
+  "failures": "See units above FPR limit. No additional quality screening.",
+  "recommendation": "Require independent machine and session calibration before deployment",
+  "runtime_s": 67.87877880001906,
+  "memory_mb": null,
+  "reproduction": "uv run python -m experiments.v4.controls"
+}
