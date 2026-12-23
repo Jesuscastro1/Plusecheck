@@ -18,6 +18,13 @@
         "calibration:C_M0_max",
         "calibration:C_M12_max",
         "baseline:diagonal_mahalanobis"
+      ],
+      "D": [
+        "calibration:C_M0_max",
+        "calibration:C_M12_max",
+        "baseline:diagonal_mahalanobis",
+        "dsp:F_hires_mean_max",
+        "dsp:F_mod_mean_max"
       ]
     },
     "30": {
@@ -25,6 +32,13 @@
         "calibration:C_M0_max",
         "calibration:C_M12_max",
         "baseline:diagonal_mahalanobis"
+      ],
+      "D": [
+        "calibration:C_M0_max",
+        "calibration:C_M12_max",
+        "baseline:diagonal_mahalanobis",
+        "dsp:F_hires_mean_max",
+        "dsp:F_mod_mean_max"
       ]
     },
     "100": {
@@ -32,15 +46,22 @@
         "calibration:C_M0_max",
         "calibration:C_M12_max",
         "baseline:diagonal_mahalanobis"
+      ],
+      "D": [
+        "calibration:C_M0_max",
+        "calibration:C_M12_max",
+        "baseline:diagonal_mahalanobis",
+        "dsp:F_hires_mean_max",
+        "dsp:F_mod_mean_max"
       ]
     }
   },
   "normalization": "per outer unit z-score from other five units' healthy queries",
   "note": "2.5 s prefix probe not cached; excluded. M3/M10 exist for 5 draws only.",
   "runtime_s": {
-    "5": 0.013753200066275895,
-    "30": 0.014146100031211972,
-    "100": 0.041010000044479966
+    "5": 0.042759899981319904,
+    "30": 0.07179159997031093,
+    "100": 0.1487300000153482
   },
   "reproduction": "uv run python -m experiments.v42.ensemble"
 }

@@ -14,14 +14,18 @@ import numpy as np
 
 from .common import ROOT, dataset
 
+C = ("calibration:C_M0_max", "calibration:C_M12_max", "baseline:diagonal_mahalanobis")
+# D fixed before any dsp score was evaluated: C plus Agent 07 hires and mod (mean, max-norm).
+D = C + ("dsp:F_hires_mean_max", "dsp:F_mod_mean_max")
 SETS = {
     5: {
         "A": ("v41:M12", "v41:M3", "v41:M10"),
         "B": ("v41:M12", "v41:M3", "v41:M10", "baseline:diagonal_mahalanobis"),
-        "C": ("calibration:C_M0_max", "calibration:C_M12_max", "baseline:diagonal_mahalanobis"),
+        "C": C,
+        "D": D,
     },
-    30: {"C": ("calibration:C_M0_max", "calibration:C_M12_max", "baseline:diagonal_mahalanobis")},
-    100: {"C": ("calibration:C_M0_max", "calibration:C_M12_max", "baseline:diagonal_mahalanobis")},
+    30: {"C": C, "D": D},
+    100: {"C": C, "D": D},
 }
 
 

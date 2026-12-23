@@ -66,12 +66,13 @@
                    {
                        "id":  7,
                        "role":  "DSP and fan 00",
-                       "status":  "pending",
+                       "status":  "scores complete (negative)",
                        "artifacts":  [
-
+                                         "experiments/v42/dsp.py",
+                                         "docs/v42/handoffs/agent_07.md"
                                      ],
                        "commit":  null,
-                       "next":  "Inspect assigned evidence"
+                       "next":  "No DSP family beats fan 00 .80; ensemble D worse than C"
                    },
                    {
                        "id":  8,
