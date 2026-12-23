@@ -1,0 +1,7 @@
+{"started_utc": "2026-12-23T04:13:52.248661+00:00", "ended_utc": "2026-12-23T04:13:53.194253+00:00", "command": ["ruff", "check", "."], "exit_code": 0}
+{"started_utc": "2026-12-23T04:13:53.194253+00:00", "ended_utc": "2026-12-23T04:13:53.309928+00:00", "command": ["ruff", "format", "--check", "."], "exit_code": 0}
+{"started_utc": "2026-12-23T04:13:53.309928+00:00", "ended_utc": "2026-12-23T04:13:57.308357+00:00", "command": ["pnpm", "lint"], "exit_code": 0}
+{"started_utc": "2026-12-23T04:13:57.308357+00:00", "ended_utc": "2026-12-23T04:13:59.191814+00:00", "command": ["mypy"], "exit_code": 0}
+{"started_utc": "2026-12-23T04:13:59.192815+00:00", "ended_utc": "2026-12-23T04:14:00.668146+00:00", "command": ["pnpm", "typecheck"], "exit_code": 0}
+{"started_utc": "2026-12-23T04:14:00.668146+00:00", "ended_utc": "2026-12-23T04:14:43.489304+00:00", "command": ["pytest"], "exit_code": 0}
+{"started_utc": "2026-12-23T04:14:43.489304+00:00", "ended_utc": "2026-12-23T04:14:45.711883+00:00", "command": ["pnpm", "test"], "exit_code": 0}

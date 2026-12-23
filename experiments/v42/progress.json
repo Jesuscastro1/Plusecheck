@@ -1,0 +1,102 @@
+{
+  "baseline": "ce2ce9f",
+  "branch": "feature/pulsecheck-v4.2",
+  "agents": [
+    {
+      "id": 1,
+      "role": "Baseline and missed faults",
+      "status": "pending",
+      "artifacts": [],
+      "commit": null,
+      "next": "Inspect assigned evidence"
+    },
+    {
+      "id": 2,
+      "role": "Calibration",
+      "status": "pending",
+      "artifacts": [],
+      "commit": null,
+      "next": "Inspect assigned evidence"
+    },
+    {
+      "id": 3,
+      "role": "Variance and distances",
+      "status": "pending",
+      "artifacts": [],
+      "commit": null,
+      "next": "Inspect assigned evidence"
+    },
+    {
+      "id": 4,
+      "role": "Temporal detection",
+      "status": "pending",
+      "artifacts": [],
+      "commit": null,
+      "next": "Inspect assigned evidence"
+    },
+    {
+      "id": 5,
+      "role": "Gain and domain shifts",
+      "status": "pending",
+      "artifacts": [],
+      "commit": null,
+      "next": "Inspect assigned evidence"
+    },
+    {
+      "id": 6,
+      "role": "Operating states",
+      "status": "pending",
+      "artifacts": [],
+      "commit": null,
+      "next": "Inspect assigned evidence"
+    },
+    {
+      "id": 7,
+      "role": "DSP and fan 00",
+      "status": "pending",
+      "artifacts": [],
+      "commit": null,
+      "next": "Inspect assigned evidence"
+    },
+    {
+      "id": 8,
+      "role": "Self-supervised features",
+      "status": "pending",
+      "artifacts": [],
+      "commit": null,
+      "next": "Inspect assigned evidence"
+    },
+    {
+      "id": 9,
+      "role": "Few-shot learning",
+      "status": "pending",
+      "artifacts": [],
+      "commit": null,
+      "next": "Inspect assigned evidence"
+    },
+    {
+      "id": 10,
+      "role": "Lightweight distillation",
+      "status": "pending",
+      "artifacts": [],
+      "commit": null,
+      "next": "Inspect assigned evidence"
+    },
+    {
+      "id": 11,
+      "role": "Fault recovery ensemble",
+      "status": "pending",
+      "artifacts": [],
+      "commit": null,
+      "next": "Inspect assigned evidence"
+    },
+    {
+      "id": 12,
+      "role": "Independent audit",
+      "status": "pending",
+      "artifacts": [],
+      "commit": null,
+      "next": "Inspect assigned evidence"
+    }
+  ]
+}

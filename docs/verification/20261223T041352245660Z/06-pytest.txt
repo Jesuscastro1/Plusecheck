@@ -1,0 +1,47 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.15, pytest-9.2.0, pluggy-1.7.0
+cachedir: .cache\pytest
+rootdir: C:\Users\USER\Desktop\acousticproject
+configfile: pyproject.toml
+testpaths: tests, packages/pulsecheck-dsp/tests, ml/tests, backend/tests
+plugins: hypothesis-6.177.0, platformdirs-4.15.1
+collected 238 items
+
+tests\test_architecture.py ....                                          [  1%]
+packages\pulsecheck-dsp\tests\test_conditions.py ..                      [  2%]
+packages\pulsecheck-dsp\tests\test_dsp.py ...................            [ 10%]
+packages\pulsecheck-dsp\tests\test_enhancement.py .......                [ 13%]
+packages\pulsecheck-dsp\tests\test_personal.py ....                      [ 15%]
+packages\pulsecheck-dsp\tests\test_playback.py ...                       [ 16%]
+packages\pulsecheck-dsp\tests\test_streaming.py ........................ [ 26%]
+...                                                                      [ 27%]
+ml\tests\test_attempt4.py .                                              [ 28%]
+ml\tests\test_compare21.py .                                             [ 28%]
+ml\tests\test_data_pipeline.py .............                             [ 34%]
+ml\tests\test_dense21.py .............s                                  [ 39%]
+ml\tests\test_event_audit.py .........                                   [ 43%]
+ml\tests\test_guidance.py .....................................          [ 59%]
+ml\tests\test_localization.py ............                               [ 64%]
+ml\tests\test_output.py .                                                [ 64%]
+ml\tests\test_polyphase.py .......                                       [ 67%]
+ml\tests\test_research.py ..                                             [ 68%]
+ml\tests\test_spatial.py .................                               [ 75%]
+ml\tests\test_spectral_diagnostics.py .......                            [ 78%]
+ml\tests\test_training.py .......                                        [ 81%]
+ml\tests\test_v41_calibration.py ..                                      [ 82%]
+ml\tests\test_v41_data.py ....                                           [ 84%]
+ml\tests\test_v41_events.py ..                                           [ 84%]
+ml\tests\test_v41_metric.py ..                                           [ 85%]
+ml\tests\test_v41_states.py ..                                           [ 86%]
+ml\tests\test_v41_study.py ...                                           [ 87%]
+ml\tests\test_v41_validation.py ........                                 [ 91%]
+ml\tests\test_v4_audit.py .....                                          [ 93%]
+ml\tests\test_v4_registry.py .                                           [ 93%]
+backend\tests\test_advisory.py .                                         [ 94%]
+backend\tests\test_manuals.py ...........                                [ 98%]
+backend\tests\test_monitor.py ..                                         [ 99%]
+backend\tests\test_retrieval.py .                                        [100%]
+
+=========================== short test summary info ===========================
+SKIPPED [1] ml\tests\test_dense21.py:88: could not import 'onnx': No module named 'onnx'
+======================= 237 passed, 1 skipped in 40.14s =======================
