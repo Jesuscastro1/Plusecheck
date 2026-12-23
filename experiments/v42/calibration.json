@@ -1,0 +1,12 @@
+{
+  "agent": 2,
+  "track": "healthy-only",
+  "method": "leave-one-out self-scores of the 5 references; per-draw normalization; other-unit 5% cutoff transfer",
+  "auc_note": "per-draw monotonic transform: AUC identical to raw scorer by construction",
+  "runtime_s": {
+    "5": 0.06531470001209527,
+    "30": 0.3148760999320075,
+    "100": 1.1017445999896154
+  },
+  "reproduction": "uv run python -m experiments.v42.calibration"
+}

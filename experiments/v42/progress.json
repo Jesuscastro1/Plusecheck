@@ -15,12 +15,13 @@
                    {
                        "id":  2,
                        "role":  "Calibration",
-                       "status":  "pending",
+                       "status":  "scores complete",
                        "artifacts":  [
-
+                                         "experiments/v42/calibration.py",
+                                         "docs/v42/handoffs/agent_02.md"
                                      ],
                        "commit":  null,
-                       "next":  "Inspect assigned evidence"
+                       "next":  "No gate pass; best C_M12_max .0494/.4497"
                    },
                    {
                        "id":  3,

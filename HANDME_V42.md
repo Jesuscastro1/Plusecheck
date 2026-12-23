@@ -74,3 +74,5 @@ NEXT (in order):
 2. Start agent 02 (calibration: per-unit healthy-reference cutoffs, family-wise threshold, family=True path in evaluate.threshold) - targets the 599 threshold-transfer misses.
 3. Agents 05 (gain/domain), 07 (DSP + fan 00), 08 (self-supervised/BEATs), 11 (ensemble of complementary banks: M3/M10/prefix recover 103/203/78 M12 misses).
 4. Agent 12 independent audit of comparison.json before any promotion. Phase 1 gate in AGENTS.md (held-out unit AUC) still governs; do not claim Phase 2.
+
+22:55, 2026-12-22. Agent 02 calibration done (experiments/v42/calibration.py, handoff agent_02.md). Leave-one-out self-scores of the 5 references normalize each draw; cutoff transferred from other units. AUC unchanged by construction. Best: C_M12_max FPR .0494 / misses .4497 (5 draws); C_M0_max misses .3657 at FPR .0515. No gate pass. Remaining gap is ranking, not threshold. NEXT: agent 11 ensemble of complementary banks (M3/M10/prefix) using C_*_max normalization, then 07 (fan 00), 05, 08.
