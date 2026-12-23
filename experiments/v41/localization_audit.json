@@ -1,0 +1,480 @@
+{
+  "agent": "09",
+  "seed": 411290,
+  "git_base": "12878d18e2dd56d90e462c95300c7494420bf185",
+  "sha256": {
+    "localization_audit.py": "08ba0de49302387e95761e6f4d40e020201035b0dd9c7085807276efd64cd4df",
+    "v41_events.py": "184b6b4d81fb19c5178c786f3f6d5cdfa50e3c144047ec0ee2428ebd06a7c816",
+    "personal.py": "5845c1679b9b8ca981e7cf080436c3c8a967f7814bfe933e3a5ce2213acefaaf"
+  },
+  "training": "none",
+  "hypothesis": "Frozen fusion improves V4 on independent injections",
+  "threshold": "unchanged detector constants, temporal IoU >=0.5",
+  "enrollment": "5 x 5s per background family",
+  "clean_controls": {
+    "white": {
+      "V4": {
+        "clips": 6,
+        "highlighted": 0,
+        "mean_highlight_fraction": 0.0
+      },
+      "fusion": {
+        "clips": 6,
+        "highlighted": 0,
+        "mean_highlight_fraction": 0.0
+      }
+    },
+    "colored": {
+      "V4": {
+        "clips": 6,
+        "highlighted": 0,
+        "mean_highlight_fraction": 0.0
+      },
+      "fusion": {
+        "clips": 6,
+        "highlighted": 6,
+        "mean_highlight_fraction": 0.9712
+      }
+    }
+  },
+  "results": {
+    "all": {
+      "V4": {
+        "clips": 324,
+        "truth": 324,
+        "predicted": 254,
+        "matched": 201,
+        "recall": 0.6203703703703703,
+        "precision": 0.7913385826771654,
+        "f1": 0.6955017301038062,
+        "time_iou": 0.7306961268626294,
+        "band_iou": 0.5193583314220039,
+        "onset_ms": 40.677860696517406,
+        "offset_ms": 39.38308457711442,
+        "peak_hz_error": 22.115356272445762
+      },
+      "fusion": {
+        "clips": 324,
+        "truth": 324,
+        "predicted": 366,
+        "matched": 115,
+        "recall": 0.3549382716049383,
+        "precision": 0.31420765027322406,
+        "f1": 0.3333333333333333,
+        "time_iou": 0.7916937860861194,
+        "band_iou": 0.5763364353887375,
+        "onset_ms": 44.913586956521804,
+        "offset_ms": 34.7385869565217,
+        "peak_hz_error": 5.280692751111474
+      }
+    },
+    "white": {
+      "V4": {
+        "clips": 162,
+        "truth": 162,
+        "predicted": 118,
+        "matched": 93,
+        "recall": 0.5740740740740741,
+        "precision": 0.788135593220339,
+        "f1": 0.6642857142857143,
+        "time_iou": 0.7198580111807825,
+        "band_iou": 0.4956982274389673,
+        "onset_ms": 40.17405913978492,
+        "offset_ms": 40.50470430107525,
+        "peak_hz_error": 21.433452739311704
+      },
+      "fusion": {
+        "clips": 162,
+        "truth": 162,
+        "predicted": 127,
+        "matched": 115,
+        "recall": 0.7098765432098766,
+        "precision": 0.905511811023622,
+        "f1": 0.7958477508650519,
+        "time_iou": 0.7916937860861194,
+        "band_iou": 0.5763364353887375,
+        "onset_ms": 44.913586956521804,
+        "offset_ms": 34.7385869565217,
+        "peak_hz_error": 5.280692751111474
+      }
+    },
+    "tone": {
+      "V4": {
+        "clips": 108,
+        "truth": 108,
+        "predicted": 99,
+        "matched": 75,
+        "recall": 0.6944444444444444,
+        "precision": 0.7575757575757576,
+        "f1": 0.7246376811594203,
+        "time_iou": 0.7416044586015942,
+        "band_iou": 0.6901257894841664,
+        "onset_ms": 37.68249999999999,
+        "offset_ms": 36.999166666666675,
+        "peak_hz_error": 22.115356272445762
+      },
+      "fusion": {
+        "clips": 108,
+        "truth": 108,
+        "predicted": 121,
+        "matched": 42,
+        "recall": 0.3888888888888889,
+        "precision": 0.34710743801652894,
+        "f1": 0.36681222707423583,
+        "time_iou": 0.82407970077374,
+        "band_iou": 0.32215116647909825,
+        "onset_ms": 43.80654761904772,
+        "offset_ms": 33.3005952380952,
+        "peak_hz_error": 5.280692751111474
+      }
+    },
+    "35ms": {
+      "V4": {
+        "clips": 108,
+        "truth": 108,
+        "predicted": 72,
+        "matched": 43,
+        "recall": 0.39814814814814814,
+        "precision": 0.5972222222222222,
+        "f1": 0.4777777777777778,
+        "time_iou": 0.546875000000001,
+        "band_iou": 0.4443765671692121,
+        "onset_ms": 15.517441860465063,
+        "offset_ms": 13.482558139534873,
+        "peak_hz_error": 19.62707470560027
+      },
+      "fusion": {
+        "clips": 108,
+        "truth": 108,
+        "predicted": 117,
+        "matched": 36,
+        "recall": 0.3333333333333333,
+        "precision": 0.3076923076923077,
+        "f1": 0.32,
+        "time_iou": 0.8837062578980451,
+        "band_iou": 0.6762795828615196,
+        "onset_ms": 2.0763888888888946,
+        "offset_ms": 2.0937500000000546,
+        "peak_hz_error": 7.812847386187134
+      }
+    },
+    "-6dB": {
+      "V4": {
+        "clips": 108,
+        "truth": 108,
+        "predicted": 54,
+        "matched": 32,
+        "recall": 0.2962962962962963,
+        "precision": 0.5925925925925926,
+        "f1": 0.3950617283950617,
+        "time_iou": 0.5845048744658121,
+        "band_iou": 0.42932463941192445,
+        "onset_ms": 61.45898437500002,
+        "offset_ms": 53.72851562499999,
+        "peak_hz_error": 23.616213612612942
+      },
+      "fusion": {
+        "clips": 108,
+        "truth": 108,
+        "predicted": 98,
+        "matched": 12,
+        "recall": 0.1111111111111111,
+        "precision": 0.12244897959183673,
+        "f1": 0.11650485436893204,
+        "time_iou": 0.5846153846153845,
+        "band_iou": 0.18611719472417576,
+        "onset_ms": 145.03125000000009,
+        "offset_ms": 124.96874999999994,
+        "peak_hz_error": 4.025910367247282
+      }
+    },
+    "chirp": {
+      "V4": {
+        "clips": 108,
+        "truth": 108,
+        "predicted": 97,
+        "matched": 75,
+        "recall": 0.6944444444444444,
+        "precision": 0.7731958762886598,
+        "f1": 0.7317073170731707,
+        "time_iou": 0.7559569879244937,
+        "band_iou": 0.3061170121939633,
+        "onset_ms": 38.79833333333332,
+        "offset_ms": 34.56166666666666,
+        "peak_hz_error": null
+      },
+      "fusion": {
+        "clips": 108,
+        "truth": 108,
+        "predicted": 121,
+        "matched": 42,
+        "recall": 0.3888888888888889,
+        "precision": 0.34710743801652894,
+        "f1": 0.36681222707423583,
+        "time_iou": 0.7865290872877404,
+        "band_iou": 0.5196863572844109,
+        "onset_ms": 51.050595238095305,
+        "offset_ms": 37.818452380952316,
+        "peak_hz_error": null
+      }
+    },
+    "burst": {
+      "V4": {
+        "clips": 108,
+        "truth": 108,
+        "predicted": 58,
+        "matched": 51,
+        "recall": 0.4722222222222222,
+        "precision": 0.8793103448275862,
+        "f1": 0.6144578313253012,
+        "time_iou": 0.6775061374496457,
+        "band_iou": 0.5818198919600608,
+        "onset_ms": 47.84681372549019,
+        "offset_ms": 49.97916666666664,
+        "peak_hz_error": null
+      },
+      "fusion": {
+        "clips": 108,
+        "truth": 108,
+        "predicted": 124,
+        "matched": 31,
+        "recall": 0.28703703703703703,
+        "precision": 0.25,
+        "f1": 0.2672413793103448,
+        "time_iou": 0.7548134290748889,
+        "band_iou": 0.9974681958592719,
+        "onset_ms": 38.09879032258067,
+        "offset_ms": 32.514112903225794,
+        "peak_hz_error": null
+      }
+    },
+    "3dB": {
+      "V4": {
+        "clips": 108,
+        "truth": 108,
+        "predicted": 92,
+        "matched": 84,
+        "recall": 0.7777777777777778,
+        "precision": 0.9130434782608695,
+        "f1": 0.84,
+        "time_iou": 0.7154948999551122,
+        "band_iou": 0.47824626563230543,
+        "onset_ms": 41.66369047619046,
+        "offset_ms": 41.25446428571425,
+        "peak_hz_error": 19.913695115745988
+      },
+      "fusion": {
+        "clips": 108,
+        "truth": 108,
+        "predicted": 136,
+        "matched": 49,
+        "recall": 0.4537037037037037,
+        "precision": 0.3602941176470588,
+        "f1": 0.4016393442622951,
+        "time_iou": 0.7578084274002617,
+        "band_iou": 0.5929766976707994,
+        "onset_ms": 38.12372448979603,
+        "offset_ms": 27.957908163265266,
+        "peak_hz_error": 5.7151788892834805
+      }
+    },
+    "12dB": {
+      "V4": {
+        "clips": 108,
+        "truth": 108,
+        "predicted": 108,
+        "matched": 85,
+        "recall": 0.7870370370370371,
+        "precision": 0.7870370370370371,
+        "f1": 0.7870370370370371,
+        "time_iou": 0.800755222591213,
+        "band_iou": 0.5938817628415007,
+        "onset_ms": 31.880147058823518,
+        "offset_ms": 32.13308823529414,
+        "peak_hz_error": 23.84376328135156
+      },
+      "fusion": {
+        "clips": 108,
+        "truth": 108,
+        "predicted": 132,
+        "matched": 54,
+        "recall": 0.5,
+        "precision": 0.4090909090909091,
+        "f1": 0.45,
+        "time_iou": 0.8684590341093757,
+        "band_iou": 0.6479523249471394,
+        "onset_ms": 28.826388888888907,
+        "offset_ms": 20.840277777777736,
+        "peak_hz_error": 5.264467407560864
+      }
+    },
+    "180ms": {
+      "V4": {
+        "clips": 108,
+        "truth": 108,
+        "predicted": 90,
+        "matched": 84,
+        "recall": 0.7777777777777778,
+        "precision": 0.9333333333333333,
+        "f1": 0.8484848484848485,
+        "time_iou": 0.8038881451392401,
+        "band_iou": 0.5368525832640304,
+        "onset_ms": 18.75520833333331,
+        "offset_ms": 17.354910714285715,
+        "peak_hz_error": 21.662165520014447
+      },
+      "fusion": {
+        "clips": 108,
+        "truth": 108,
+        "predicted": 120,
+        "matched": 36,
+        "recall": 0.3333333333333333,
+        "precision": 0.3,
+        "f1": 0.3157894736842105,
+        "time_iou": 0.7728369262873153,
+        "band_iou": 0.6046894728535354,
+        "onset_ms": 26.423611111111178,
+        "offset_ms": 14.57291666666658,
+        "peak_hz_error": 4.487834121973492
+      }
+    },
+    "650ms": {
+      "V4": {
+        "clips": 108,
+        "truth": 108,
+        "predicted": 92,
+        "matched": 74,
+        "recall": 0.6851851851851852,
+        "precision": 0.8043478260869565,
+        "f1": 0.74,
+        "time_iou": 0.7544282744282744,
+        "band_iou": 0.5430704761265966,
+        "onset_ms": 80.18327702702705,
+        "offset_ms": 79.43834459459457,
+        "peak_hz_error": 23.96629654317735
+      },
+      "fusion": {
+        "clips": 108,
+        "truth": 108,
+        "predicted": 129,
+        "matched": 43,
+        "recall": 0.39814814814814814,
+        "precision": 0.3333333333333333,
+        "f1": 0.3628691983122363,
+        "time_iou": 0.7304472271914133,
+        "band_iou": 0.46892567590611245,
+        "onset_ms": 96.25726744186059,
+        "offset_ms": 78.95203488372084,
+        "peak_hz_error": 4.121162080486354
+      }
+    },
+    "colored": {
+      "V4": {
+        "clips": 162,
+        "truth": 162,
+        "predicted": 136,
+        "matched": 108,
+        "recall": 0.6666666666666666,
+        "precision": 0.7941176470588235,
+        "f1": 0.7248322147651006,
+        "time_iou": 0.7400289486997752,
+        "band_iou": 0.5397323098518413,
+        "onset_ms": 41.11168981481482,
+        "offset_ms": 38.417245370370374,
+        "peak_hz_error": 22.779314975760503
+      },
+      "fusion": {
+        "clips": 162,
+        "truth": 162,
+        "predicted": 239,
+        "matched": 0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "f1": 0.0,
+        "time_iou": null,
+        "band_iou": null,
+        "onset_ms": null,
+        "offset_ms": null,
+        "peak_hz_error": null
+      }
+    }
+  },
+  "real_healthy": {
+    "fan/id_00": {
+      "V4": {
+        "clips": 10,
+        "highlighted": 5,
+        "mean_highlight_fraction": 0.16448
+      },
+      "fusion": {
+        "clips": 10,
+        "highlighted": 10,
+        "mean_highlight_fraction": 0.9852799999999998
+      }
+    },
+    "fan/id_02": {
+      "V4": {
+        "clips": 10,
+        "highlighted": 2,
+        "mean_highlight_fraction": 0.005120000000000005
+      },
+      "fusion": {
+        "clips": 10,
+        "highlighted": 10,
+        "mean_highlight_fraction": 0.9622399999999999
+      }
+    },
+    "fan/id_04": {
+      "V4": {
+        "clips": 10,
+        "highlighted": 2,
+        "mean_highlight_fraction": 0.0128
+      },
+      "fusion": {
+        "clips": 10,
+        "highlighted": 10,
+        "mean_highlight_fraction": 0.9865599999999999
+      }
+    },
+    "pump/id_00": {
+      "V4": {
+        "clips": 10,
+        "highlighted": 0,
+        "mean_highlight_fraction": 0.0
+      },
+      "fusion": {
+        "clips": 10,
+        "highlighted": 10,
+        "mean_highlight_fraction": 0.97088
+      }
+    },
+    "pump/id_02": {
+      "V4": {
+        "clips": 10,
+        "highlighted": 10,
+        "mean_highlight_fraction": 0.054400000000000004
+      },
+      "fusion": {
+        "clips": 10,
+        "highlighted": 10,
+        "mean_highlight_fraction": 0.9884799999999998
+      }
+    },
+    "pump/id_04": {
+      "V4": {
+        "clips": 10,
+        "highlighted": 4,
+        "mean_highlight_fraction": 0.12224000000000002
+      },
+      "fusion": {
+        "clips": 10,
+        "highlighted": 10,
+        "mean_highlight_fraction": 0.9116800000000002
+      }
+    }
+  },
+  "runtime_s": 10.488407699973322,
+  "memory_mb": null,
+  "reproduction": "uv run python -m experiments.v41.localization_audit",
+  "recommendation": "Synthetic challenge only. Require independently labeled real events."
+}

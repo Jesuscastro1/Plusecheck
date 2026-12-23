@@ -1,0 +1,89 @@
+{
+  "benchmark": "C descriptive DUE",
+  "agent": "09",
+  "hypothesis": "M0 differs across domains",
+  "git_base": "bb7676955ec4f5693833e84bc14bd888c7ea57d7",
+  "split": "section 00 only, labeled test, training references",
+  "archives": {
+    "fan": [
+      1072486301,
+      "2fd8c081d1adf559372763f204fd154f"
+    ],
+    "pump": [
+      1077021452,
+      "8c7090f0974336404070315a1e1445f4"
+    ]
+  },
+  "architecture": "V4 envelope L1 to median",
+  "seed": "lexical first five, one bank each",
+  "calibration": "none",
+  "training": "none",
+  "results": {
+    "fan": {
+      "A": {
+        "enrollment": "source",
+        "reference_paths": [
+          "fan/train/section_00_source_train_normal_0000_strength_1_ambient.wav",
+          "fan/train/section_00_source_train_normal_0001_strength_1_ambient.wav",
+          "fan/train/section_00_source_train_normal_0002_strength_1_ambient.wav",
+          "fan/train/section_00_source_train_normal_0003_strength_1_ambient.wav",
+          "fan/train/section_00_source_train_normal_0004_strength_1_ambient.wav"
+        ],
+        "metrics": {
+          "source": {
+            "healthy": 100,
+            "anomalous": 100,
+            "auc": 0.5002,
+            "average_precision": 0.5516788086790151,
+            "pauc10": 0.5389473684210526
+          },
+          "target": {
+            "healthy": 100,
+            "anomalous": 100,
+            "auc": 0.5974999999999999,
+            "average_precision": 0.5843215709448754,
+            "pauc10": 0.5052631578947369
+          }
+        }
+      },
+      "B": {
+        "blocked": "fewer than five healthy training references"
+      }
+    },
+    "pump": {
+      "A": {
+        "enrollment": "source",
+        "reference_paths": [
+          "pump/train/section_00_source_train_normal_0000_serial_no_000_water.wav",
+          "pump/train/section_00_source_train_normal_0001_serial_no_000_water.wav",
+          "pump/train/section_00_source_train_normal_0002_serial_no_000_water.wav",
+          "pump/train/section_00_source_train_normal_0003_serial_no_000_water.wav",
+          "pump/train/section_00_source_train_normal_0004_serial_no_000_water.wav"
+        ],
+        "metrics": {
+          "source": {
+            "healthy": 100,
+            "anomalous": 100,
+            "auc": 0.6496999999999999,
+            "average_precision": 0.6576382059946464,
+            "pauc10": 0.5589473684210526
+          },
+          "target": {
+            "healthy": 100,
+            "anomalous": 100,
+            "auc": 0.6160000000000001,
+            "average_precision": 0.5565530928000684,
+            "pauc10": 0.49315789473684213
+          }
+        }
+      },
+      "B": {
+        "blocked": "fewer than five healthy training references"
+      }
+    }
+  },
+  "runtime_s": 32.04286049993243,
+  "memory_mb": null,
+  "reproduction": "uv run python -m experiments.v41.domain_due",
+  "recommendation": "No selection or machine-level inference. Session identity unverified."
+}

@@ -1,0 +1,175 @@
+{
+  "experiment_id": "V41-E034",
+  "agent": 12,
+  "hypothesis": "Reusable FFT buffers support offline extraction",
+  "baseline": "V4.0 precomputed features",
+  "configuration": "Chrome headless single WASM thread",
+  "git_commit": "12878d1",
+  "dataset_version": "15s synthetic v1 + archived V2 patches",
+  "split": "development",
+  "enrollment": "none",
+  "seed": 42,
+  "training": "none",
+  "scoring": "pointwise absolute differences vs Python",
+  "threshold": "Mel max error below 0.001",
+  "runtime_s": 5.416,
+  "memory_mb": null,
+  "metrics": {
+    "dsp": {
+      "frames": 467,
+      "runs": [
+        {
+          "spectrogram_ms": 44.39999997615814,
+          "paint_submit_ms": 2.399999976158142,
+          "total_ms": 46.89999997615814
+        },
+        {
+          "spectrogram_ms": 43.200000047683716,
+          "paint_submit_ms": 0.09999990463256836,
+          "total_ms": 43.299999952316284
+        },
+        {
+          "spectrogram_ms": 43.700000047683716,
+          "paint_submit_ms": 0.2999999523162842,
+          "total_ms": 44
+        },
+        {
+          "spectrogram_ms": 56.40000009536743,
+          "paint_submit_ms": 0.19999992847442627,
+          "total_ms": 56.60000002384186
+        },
+        {
+          "spectrogram_ms": 25.899999976158142,
+          "paint_submit_ms": 0.10000002384185791,
+          "total_ms": 26
+        },
+        {
+          "spectrogram_ms": 26.700000047683716,
+          "paint_submit_ms": 0.2999999523162842,
+          "total_ms": 27
+        },
+        {
+          "spectrogram_ms": 27.300000071525574,
+          "paint_submit_ms": 0.19999992847442627,
+          "total_ms": 27.5
+        },
+        {
+          "spectrogram_ms": 27.300000071525574,
+          "paint_submit_ms": 0.09999990463256836,
+          "total_ms": 27.399999976158142
+        }
+      ],
+      "max_abs_mel": 4.76837158203125e-7,
+      "simd": true,
+      "worker_available": true,
+      "webgpu_available": true
+    },
+    "onnx": {
+      "rows": [
+        {
+          "family": "fan",
+          "precision": "fp32",
+          "bytes": 262408,
+          "startup_ms": [
+            914.5,
+            3.1999999284744263
+          ],
+          "cold_ms": 32.39999997615814,
+          "warm_ms": [
+            16.799999952316284,
+            15.899999976158142,
+            16.399999976158142,
+            17,
+            17.300000071525574,
+            15.799999952316284,
+            16.799999952316284
+          ],
+          "max_abs_error": 0.0000026226043701171875
+        },
+        {
+          "family": "fan",
+          "precision": "fp16",
+          "bytes": 132400,
+          "startup_ms": [
+            9.799999952316284,
+            6.600000023841858
+          ],
+          "cold_ms": 63.800000071525574,
+          "warm_ms": [
+            20.100000023841858,
+            19.200000047683716,
+            16.600000023841858,
+            19.100000023841858,
+            18.799999952316284,
+            17.799999952316284,
+            18.600000023841858
+          ],
+          "max_abs_error": 0.0028383731842041016
+        },
+        {
+          "family": "pump",
+          "precision": "fp32",
+          "bytes": 262408,
+          "startup_ms": [
+            4.799999952316284,
+            3.5
+          ],
+          "cold_ms": 19,
+          "warm_ms": [
+            17.5,
+            17.899999976158142,
+            18.899999976158142,
+            19.5,
+            19.600000023841858,
+            18.5,
+            19.100000023841858
+          ],
+          "max_abs_error": 0.000004887580871582031
+        },
+        {
+          "family": "pump",
+          "precision": "fp16",
+          "bytes": 132400,
+          "startup_ms": [
+            7,
+            6.700000047683716
+          ],
+          "cold_ms": 19.299999952316284,
+          "warm_ms": [
+            20.199999928474426,
+            19.899999976158142,
+            20,
+            19.5,
+            18.299999952316284,
+            18.5,
+            19.100000023841858
+          ],
+          "max_abs_error": 0.0041332244873046875
+        }
+      ],
+      "script_ms": 103.10000002384186
+    },
+    "assets": {
+      "ort.all.min.js": 791826,
+      "V2-fan-fp32.input": 155648,
+      "V2-fan-fp32.output": 155648,
+      "V2-fan-fp32.onnx": 262408,
+      "ort-wasm-simd-threaded.jsep.mjs": 49998,
+      "ort-wasm-simd-threaded.jsep.wasm": 23824254,
+      "V2-fan-fp16.onnx": 132400,
+      "V2-pump-fp32.input": 155648,
+      "V2-pump-fp32.output": 155648,
+      "V2-pump-fp32.onnx": 262408,
+      "V2-pump-fp16.onnx": 132400
+    }
+  },
+  "chrome": "158.0.8127.110",
+  "cpu": "AMD Ryzen 5 3600 6-Core Processor              ",
+  "failures": "No device, actual detection or enhancement benchmark.",
+  "recommendation": "Validate on consumer hardware.",
+  "reproduction": "node tools/research/v41_browser.cjs",
+  "artifacts": [
+    "experiments/v41/browser.json",
+    "docs/v41/browser.md"
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "agent": 12,
+  "git_commit": "bb76769",
+  "experiment_id": "V41-E034-service",
+  "seed": 41,
+  "fixture": "synthetic mono 16 kHz, 15 s, five healthy references",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "python": "3.11.15",
+  "results": {
+    "v4_control": {
+      "first_ms": 146.64839999750257,
+      "warm_median_ms": 149.6606000000611,
+      "calls_ms": [
+        146.64839999750257,
+        149.6606000000611,
+        153.62809994257987,
+        151.90359996631742,
+        141.00330008659512,
+        143.83850002195686
+      ],
+      "python_peak_bytes": 12789307,
+      "output_bytes": 2329757
+    },
+    "v41_advisory": {
+      "first_ms": 152.37939998041838,
+      "warm_median_ms": 179.86360006034374,
+      "calls_ms": [
+        152.37939998041838,
+        185.73120003566146,
+        154.18969991151243,
+        186.15150009281933,
+        152.57749997545034,
+        179.86360006034374
+      ],
+      "python_peak_bytes": 12792197,
+      "output_bytes": 2332299
+    }
+  },
+  "limitations": "In-memory SQLite, no network, no device or browser. Python allocations only.",
+  "runtime_s": 4.174219299922697,
+  "reproduce": "python -m experiments.v41.latency"
+}

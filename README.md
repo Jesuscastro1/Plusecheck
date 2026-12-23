@@ -47,7 +47,8 @@ explicit verification before a healthy baseline can be saved.
 Existing machines and API clients without a policy retain the V4.0 comparison.
 New statistical models and short-event detectors remain research-only.
 See the [V4.1 research plan](docs/phases/v41-plan.md) and
-[evaluation protocol](docs/v41/validation.md). The V4.0 storage, launch and
+[evaluation protocol](docs/v41/validation.md), [measured results](docs/phases/v41-report.md)
+and [handoff](handoff.md). The V4.0 storage, launch and
 privacy instructions still apply.
 
 The target host is a loud VM. Record on the client device near the machine.

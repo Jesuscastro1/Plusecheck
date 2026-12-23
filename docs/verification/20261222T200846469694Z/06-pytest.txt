@@ -1,0 +1,57 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.15, pytest-9.2.0, pluggy-1.7.0
+cachedir: .cache\pytest
+rootdir: C:\Users\USER\Desktop\acousticproject
+configfile: pyproject.toml
+testpaths: tests, packages/pulsecheck-dsp/tests, ml/tests, backend/tests
+plugins: hypothesis-6.177.0, platformdirs-4.15.1
+collected 223 items / 4 errors
+
+=================================== ERRORS ====================================
+______________ ERROR collecting ml/tests/test_v41_calibration.py ______________
+ImportError while importing test module 'C:\Users\USER\Desktop\acousticproject\ml\tests\test_v41_calibration.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+.tools\python\cpython-3.11-windows-x86_64-none\Lib\importlib\__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ml\tests\test_v41_calibration.py:4: in <module>
+    from experiments.v41.calibration import evaluate, history, thresholds
+E   ModuleNotFoundError: No module named 'experiments'
+_________________ ERROR collecting ml/tests/test_v41_data.py __________________
+ImportError while importing test module 'C:\Users\USER\Desktop\acousticproject\ml\tests\test_v41_data.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+.tools\python\cpython-3.11-windows-x86_64-none\Lib\importlib\__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ml\tests\test_v41_data.py:9: in <module>
+    from tools.research.v41_data import decode, fingerprint, parse, read_haasd_idx
+E   ModuleNotFoundError: No module named 'tools'
+________________ ERROR collecting ml/tests/test_v41_events.py _________________
+ImportError while importing test module 'C:\Users\USER\Desktop\acousticproject\ml\tests\test_v41_events.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+.tools\python\cpython-3.11-windows-x86_64-none\Lib\importlib\__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ml\tests\test_v41_events.py:3: in <module>
+    from tools.research.v41_events import detect, fuse, locate, score
+E   ModuleNotFoundError: No module named 'tools'
+________________ ERROR collecting ml/tests/test_v41_metric.py _________________
+ImportError while importing test module 'C:\Users\USER\Desktop\acousticproject\ml\tests\test_v41_metric.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+.tools\python\cpython-3.11-windows-x86_64-none\Lib\importlib\__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ml\tests\test_v41_metric.py:4: in <module>
+    from tools.research.v41_metric import compare, fit_metric, safe_bank
+E   ModuleNotFoundError: No module named 'tools'
+=========================== short test summary info ===========================
+ERROR ml/tests/test_v41_calibration.py
+ERROR ml/tests/test_v41_data.py
+ERROR ml/tests/test_v41_events.py
+ERROR ml/tests/test_v41_metric.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 4 errors during collection !!!!!!!!!!!!!!!!!!!
+============================= 4 errors in 17.96s ==============================
