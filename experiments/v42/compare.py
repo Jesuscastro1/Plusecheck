@@ -12,7 +12,7 @@ import numpy as np
 from experiments.v42 import evaluate as ev
 from experiments.v42.common import ROOT, dataset
 
-SOURCES = ("baseline", "distances", "states", "temporal", "calibration")
+SOURCES = ("baseline", "distances", "states", "temporal", "calibration", "ensemble")
 GATES = dict(auc=0.920, worst_auc=0.820, fpr=0.05, fnr=0.20, recall=0.80)
 
 

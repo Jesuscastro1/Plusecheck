@@ -1,0 +1,46 @@
+{
+  "agent": 11,
+  "track": "healthy-only",
+  "sets": {
+    "5": {
+      "A": [
+        "v41:M12",
+        "v41:M3",
+        "v41:M10"
+      ],
+      "B": [
+        "v41:M12",
+        "v41:M3",
+        "v41:M10",
+        "baseline:diagonal_mahalanobis"
+      ],
+      "C": [
+        "calibration:C_M0_max",
+        "calibration:C_M12_max",
+        "baseline:diagonal_mahalanobis"
+      ]
+    },
+    "30": {
+      "C": [
+        "calibration:C_M0_max",
+        "calibration:C_M12_max",
+        "baseline:diagonal_mahalanobis"
+      ]
+    },
+    "100": {
+      "C": [
+        "calibration:C_M0_max",
+        "calibration:C_M12_max",
+        "baseline:diagonal_mahalanobis"
+      ]
+    }
+  },
+  "normalization": "per outer unit z-score from other five units' healthy queries",
+  "note": "2.5 s prefix probe not cached; excluded. M3/M10 exist for 5 draws only.",
+  "runtime_s": {
+    "5": 0.013753200066275895,
+    "30": 0.014146100031211972,
+    "100": 0.041010000044479966
+  },
+  "reproduction": "uv run python -m experiments.v42.ensemble"
+}

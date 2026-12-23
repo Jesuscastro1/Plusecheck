@@ -253,3 +253,4 @@ Inspected instructions, git status, worktrees, branches, V4.1 reports, 38 regist
 
 - 2026-12-22 22:40 V4.2: resumed after Codex session; added experiments/v42/compare.py; ran common comparison 5/30/100 draws; 0/56 methods pass gates; M12 reproduced .9046/.0549/.4793. Journal in HANDME_V42.md.
 - 2026-12-22 22:55 V4.2 agent 02: calibration.py (LOO reference self-score normalization); compare rerun; no gate pass; best C_M12_max FPR .0494 misses .4497.
+- 2026-12-22 23:10 V4.2 agent 11: ensemble.py (sets A/B/C, other-unit z-score, max/mean); E_C_mean AUC .9426 worst .7995 FPR .0556 misses .3597; no gate pass.

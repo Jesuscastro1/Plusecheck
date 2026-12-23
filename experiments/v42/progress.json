@@ -106,12 +106,13 @@
                    {
                        "id":  11,
                        "role":  "Fault recovery ensemble",
-                       "status":  "pending",
+                       "status":  "scores complete",
                        "artifacts":  [
-
+                                         "experiments/v42/ensemble.py",
+                                         "docs/v42/handoffs/agent_11.md"
                                      ],
                        "commit":  null,
-                       "next":  "Inspect assigned evidence"
+                       "next":  "E_C_mean .9426/.7995/.0556/.3597; fan 00 binding"
                    },
                    {
                        "id":  12,

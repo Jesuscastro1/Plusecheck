@@ -1,0 +1,8 @@
+
+> pulsecheck-workspace@ typecheck C:\Users\USER\Desktop\acousticproject
+> pnpm --filter @pulsecheck/frontend typecheck
+
+
+> @pulsecheck/frontend@0.0.0 typecheck C:\Users\USER\Desktop\acousticproject\frontend
+> tsc --noEmit
+
