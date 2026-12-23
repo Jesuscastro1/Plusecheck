@@ -61,3 +61,16 @@ Reproducible comparisons, measured decisions, passing tests, updated handoffs an
 ## Checkpoint journal
 
 22:15 Central, 2026-12-22. Remote main verified ce2ce9f. Recovery tag pulsecheck-v4.1-final pushed. Branch feature/pulsecheck-v4.2. Baseline 237 passed, one skipped plus one frontend pass. Windows 10, Python 3.11.15, 12 logical CPUs, GTX 1660 SUPER, 175.9 GB disk free. Agents 01, 03 and 12 active. Frozen manifest, five references, 208 queries per unit. common.py validated development labels. Isolated replay running via python -m tools.research.v42.replay, logs .cache/v42/replay/*.log. Check Get-Process python and log timestamps before restarting. V4.1 scores remain reference only. No selection yet.
+
+22:17. Initial checkpoint 0690ee7 pushed. Agent 01 replay verified M12 .90456 AUC / .05494 FPR / .47933 misses. Of 600 anomalous clips, 221 consistently missed across all banks. Agent 03 generated 20 distance methods for 5, 30, 100 draws with focused tests passing. Baseline cache assertions passed. See agent_01 and agent_03 handoffs. Agents 04, 06 and independent audit in progress. Isolated replay still active.
+
+22:40, 2026-12-22 (Claude Code session; Codex session ended ~22:20, no python processes alive, replay logs complete at 22:19).
+- Score caches present for agents 01 (forensics), 03 (distances), 04 (temporal), 06 (states) at 5/30/100 draws in .cache/v42. Agents 02, 05, 07-11 have NOT started; agent 12 wrote docs/v42/protocol.md only.
+- NEW experiments/v42/compare.py: runs every cache through evaluate.py (other-unit healthy cutoff, 5% budget, paired whole-unit bootstrap vs M12). Output experiments/v42/comparison.json. Run: uv run python -m experiments.v42.compare [5 30 100]. No test yet; add ml/tests/test_v42_compare.py.
+- Result: ZERO of 56 methods pass all five gates at any draw count. M12 reproduced exactly (.9046/.0549/.4793). Best miss rate is M1 == D_mad (identical arrays, dedupe) at .379 FNR, .0636 FPR, 5 draws. Misses sit at 38-51% everywhere vs <=20% target; worst-unit AUC mostly < .82 (fan 00).
+- Interpretation: distance/state/temporal reformulations do not close the miss gap. Agent 01 shows 839/1438 M12 misses overlap the healthy ranking (rank problem, not threshold), 599 are threshold-transfer. Fan 00 FPR 19% blocks a lower cutoff.
+NEXT (in order):
+1. Add test for compare.py; run uv run python scripts/tasks.py check; commit compare.py + comparison.json + v42 scripts/tests (no caches) and push feature/pulsecheck-v4.2.
+2. Start agent 02 (calibration: per-unit healthy-reference cutoffs, family-wise threshold, family=True path in evaluate.threshold) - targets the 599 threshold-transfer misses.
+3. Agents 05 (gain/domain), 07 (DSP + fan 00), 08 (self-supervised/BEATs), 11 (ensemble of complementary banks: M3/M10/prefix recover 103/203/78 M12 misses).
+4. Agent 12 independent audit of comparison.json before any promotion. Phase 1 gate in AGENTS.md (held-out unit AUC) still governs; do not claim Phase 2.

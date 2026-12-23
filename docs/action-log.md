@@ -250,3 +250,5 @@ Reviewed git status, history, ignore rules, research tools and file sizes. Defau
 
 ## 2026-12-22 | V4.2 baseline
 Inspected instructions, git status, worktrees, branches, V4.1 reports, 38 registry entries, analysis paths, available hardware, manifests and cached inputs. Verified local and remote ce2ce9f. Created feature/pulsecheck-v4.2 and pushed new recovery tag pulsecheck-v4.1-final. Pre-existing worktrees and CSV outputs left untouched. uv run python scripts/tasks.py check passed 237 Python and one frontend test, one optional skip (20261223T041352245660Z). Started python -m tools.research.v42.replay in an isolated cache. Exclusive shared-branch paths prevent competing Git index writes.
+
+- 2026-12-22 22:40 V4.2: resumed after Codex session; added experiments/v42/compare.py; ran common comparison 5/30/100 draws; 0/56 methods pass gates; M12 reproduced .9046/.0549/.4793. Journal in HANDME_V42.md.
