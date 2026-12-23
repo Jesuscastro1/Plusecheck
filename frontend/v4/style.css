@@ -204,6 +204,24 @@ meter {
 [hidden] {
   display: none !important;
 }
+@media screen and (min-width: 850px) {
+  #maps {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 1rem;
+  }
+  #maps > :nth-child(2) {
+    grid-row: 2;
+    grid-column: 1;
+  }
+  #maps > :nth-child(6) {
+    grid-row: 4;
+    grid-column: 1;
+  }
+  #maps canvas {
+    min-width: 0;
+  }
+}
 @media print {
   header,
   button,

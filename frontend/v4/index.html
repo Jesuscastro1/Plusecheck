@@ -71,8 +71,24 @@
               placeholder="e.g. 1 m away, facing front"
           /></label>
           <label
+            >Monitoring profile<select name="policy">
+              <option value="v41_advisory">V4.1 · Guided comparison</option>
+              <option value="v4_control">V4.0 · Original comparison</option>
+            </select></label
+          >
+          <label
+            >Side and microphone direction<select name="orientation">
+              <option value="">Unspecified</option>
+              <option>Facing front</option>
+              <option>Facing left side</option>
+              <option>Facing right side</option>
+              <option>Facing rear</option>
+            </select></label
+          >
+          <label
             >Current condition<select name="condition" required>
               <option value="">Choose one</option>
+              <option value="unknown">I don't know yet</option>
               <option value="normal">My machine is operating normally</option>
               <option value="suspect">
                 My machine may already have a problem
@@ -86,6 +102,26 @@
         <button class="back">← Machines</button>
         <h1 id="name"></h1>
         <p id="summary"></p>
+        <p id="setup"></p>
+        <details>
+          <summary>Check microphone placement</summary>
+          <p>
+            Choose a position photo from this device for comparison. It stays in
+            this tab and disappears when you leave the machine.
+          </p>
+          <label
+            >Optional reference photo<input
+              id="photo"
+              type="file"
+              accept="image/jpeg,image/png"
+          /></label>
+          <img
+            id="guidePhoto"
+            alt="Your reference microphone placement"
+            hidden
+            style="max-width: 100%; max-height: 260px"
+          />
+        </details>
         <nav aria-label="Machine tools">
           <button data-tab="enroll">Baseline</button
           ><button data-tab="scan">New scan</button
@@ -108,14 +144,27 @@
             </p>
             <label
               >Repair or inspection record (required to verify a previously
-              suspect machine)<input id="repair"
+              suspect or unknown machine)<input id="repair"
             /></label>
             <label
               ><input type="checkbox" id="verified" /> I confirm the machine is
               healthy</label
             >
+            <div id="guidance">
+              <p>
+                Check one clip at a time if you like. Saving still takes five
+                distinct recordings.
+              </p>
+              <button id="review" class="quiet">Check recordings</button>
+              <label
+                ><input type="checkbox" id="confirmPosition" /> I checked the
+                position and operating mode</label
+              >
+            </div>
           </div>
           <div id="scan">
+            <button id="reference" class="quiet">Play the reference</button>
+            <audio id="sample" controls hidden></audio>
             <div class="grid">
               <label>Current mode<input id="mode" /></label
               ><label>Current position<input id="position" /></label
@@ -149,6 +198,7 @@
           <button id="submit">Submit</button
           ><button id="clear" class="quiet">Clear clips</button>
           <p id="quality"></p>
+          <p id="settings"></p>
         </div>
         <div id="history" hidden>
           <h2>Acoustic history</h2>
@@ -162,6 +212,12 @@
         <article hidden id="result">
           <small>Machine report</small>
           <h2 id="outcome"></h2>
+          <div id="comparison"></div>
+          <details id="technical">
+            <summary>Technical view and operating timeline</summary>
+            <p id="conditionMetrics"></p>
+            <ol id="timeline"></ol>
+          </details>
           <p id="date"></p>
           <p>
             Highlights are listening aids. Normal changes in microphone position

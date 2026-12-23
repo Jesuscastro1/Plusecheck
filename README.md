@@ -33,7 +33,22 @@ inspection steps. It will not identify a definitive fault. It is not a safety
 device or a substitute for professional inspection. Gas, high-voltage and
 pressurized systems require a qualified person.
 
-## Personalized V4 research prototype
+## V4.1 guided recording research prototype
+
+Select **V4.1 · Guided comparison** when registering a machine to review
+recordings before saving them. The optional placement photo stays in the tab.
+Keep the same microphone, angle, mode and position. The app compares each scan
+to the first recording of the current baseline and shows a suggested timeline
+of level and frequency changes. It cannot measure microphone distance or
+identify the cause of a change. A level difference alone never blocks analysis.
+Unknown or suspect machines require documented inspection or repair and
+explicit verification before a healthy baseline can be saved.
+
+Existing machines and API clients without a policy retain the V4.0 comparison.
+New statistical models and short-event detectors remain research-only.
+See the [V4.1 research plan](docs/phases/v41-plan.md) and
+[evaluation protocol](docs/v41/validation.md). The V4.0 storage, launch and
+privacy instructions still apply.
 
 The target host is a loud VM. Record on the client device near the machine.
 Background noise can invalidate comparisons. Host capability and HTTPS still

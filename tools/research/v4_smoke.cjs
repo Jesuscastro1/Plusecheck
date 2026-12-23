@@ -64,11 +64,39 @@ s.serve_forever()`,
     page.on("dialog", (d) => d.accept());
     page.setDefaultTimeout(8000);
     await page.goto("http://127.0.0.1:" + port + "/");
-    await page.click("#add");
+    await page.locator("#add").focus();
+    await page.keyboard.press("Enter");
     for (const key of ["manufacturer", "model", "mode", "position", "device"])
       await page.fill("[name=" + key + "]", "Sample");
     await page.selectOption("[name=condition]", "normal");
     await page.click("#create button");
+    await page.click("[data-tab=scan]");
+    await page.setInputFiles("#file", clip(15));
+    await page.waitForSelector("#clips li");
+    await page.click("#submit");
+    await page.waitForFunction(() =>
+      document
+        .querySelector("#status")
+        .textContent.includes("Insufficient baseline"),
+    );
+    await page.click("[data-tab=enroll]");
+    await page.evaluate(() =>
+      Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
+        value: () =>
+          Promise.reject(new DOMException("Denied", "NotAllowedError")),
+      }),
+    );
+    await page.click("#mic");
+    await page.waitForFunction(() =>
+      document.querySelector("#status").textContent.includes("access denied"),
+    );
+    await page.setInputFiles("#file", clip(1));
+    await page.waitForSelector("#clips li");
+    await page.click("#review");
+    await page.waitForFunction(() =>
+      document.querySelector("#quality").textContent.includes("4 more"),
+    );
+    await page.click("#clear");
     await page.check("#verified");
     await page.setInputFiles(
       "#file",
@@ -86,6 +114,12 @@ s.serve_forever()`,
     );
     await page.setInputFiles("#file", clip(6, true));
     await page.waitForSelector("#clips li");
+    await page.fill("#mode", "Different load");
+    await page.click("#submit");
+    await page.waitForFunction(() =>
+      document.querySelector("#status").textContent.includes("Incompatible"),
+    );
+    await page.fill("#mode", "Sample");
     const start = Date.now();
     await page.click("#submit");
     await page.waitForSelector("#events button");
@@ -104,7 +138,7 @@ s.serve_forever()`,
     await page.waitForFunction(
       () =>
         document.querySelector("#track").textContent.includes("enhanced") &&
-        document.querySelector("audio").currentTime > 0,
+        document.querySelector("#player").currentTime > 0,
     );
     await page.click("#events button:first-of-type");
     await page.waitForFunction(() =>

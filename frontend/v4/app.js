@@ -8,6 +8,25 @@ let machine,
   streamURL,
   source,
   busy = false;
+let captureSettings = [];
+function clearPhoto() {
+  const img = $("guidePhoto");
+  if (img.src) URL.revokeObjectURL(img.src);
+  img.removeAttribute("src");
+  img.hidden = true;
+  $("photo").value = "";
+}
+$("photo").onchange = () => {
+  const f = $("photo").files[0];
+  clearPhoto();
+  if (!f) return;
+  if (!["image/jpeg", "image/png"].includes(f.type) || f.size > 10000000) {
+    showStatus("Select a JPEG or PNG up to 10 MB.");
+    return;
+  }
+  $("guidePhoto").src = URL.createObjectURL(f);
+  $("guidePhoto").hidden = false;
+};
 function append(container, tag, text) {
   const el = document.createElement(tag);
   el.textContent = text;
@@ -69,6 +88,8 @@ function resetAudio() {
   scan = null;
 }
 async function home() {
+  clearSample();
+  clearPhoto();
   const machines = await api("machines");
   resetAudio();
   clips = [];
@@ -93,6 +114,16 @@ async function home() {
 }
 function select(m) {
   machine = m;
+  $("guidance").hidden = m.policy !== "v41_advisory";
+  $("setup").textContent = [
+    m.policy === "v41_advisory" ? "Guided comparison" : "Original comparison",
+    m.position,
+    m.orientation,
+    m.device,
+    m.mode,
+  ]
+    .filter(Boolean)
+    .join(" · ");
   show("detail");
   $("name").textContent = m.manufacturer + " " + m.model;
   $("levels").replaceChildren();
@@ -104,7 +135,7 @@ function select(m) {
 }
 function verify() {
   $("verified").disabled =
-    machine.condition === "suspect" && !$("repair").value.trim();
+    machine.condition !== "normal" && !$("repair").value.trim();
   if ($("verified").disabled) $("verified").checked = false;
 }
 function path(action) {
@@ -112,6 +143,8 @@ function path(action) {
 }
 async function switchTab(name) {
   resetAudio();
+  clearSample();
+  $("reference").hidden = !machine.version;
   tab = name;
   clearClips();
   $("summary").textContent = [
@@ -176,9 +209,12 @@ async function switchTab(name) {
   }
 }
 function clearClips() {
+  captureSettings = [];
+  $("settings").textContent = "";
   clips = [];
   $("clips").replaceChildren();
   $("quality").textContent = "";
+  $("confirmPosition").checked = false;
   $("file").value = "";
 }
 function wav(samples, rate) {
@@ -236,6 +272,7 @@ async function accept(buf, label) {
   for (let i = 0; i < u.length; i += 8192)
     str += String.fromCharCode(...u.subarray(i, i + 8192));
   clips.push(btoa(str));
+  captureSettings.push({});
   append(
     "clips",
     "li",
@@ -243,6 +280,7 @@ async function accept(buf, label) {
   );
 }
 async function record() {
+  clearSample();
   if (!navigator.mediaDevices?.getUserMedia)
     throw Error("Use HTTPS or localhost and grant microphone access.");
   const ctx = new AudioContext();
@@ -271,10 +309,16 @@ async function record() {
           .subarray(0, data.length - i);
         data.set(block, i);
         i += block.length;
+        const peak = block.reduce((p, x) => Math.max(p, Math.abs(x)), 0);
         showStatus(
           "Recording · " +
             Math.ceil((data.length - i) / ctx.sampleRate) +
-            " s left",
+            " s left · " +
+            (peak >= 0.999
+              ? "Possible clipping"
+              : peak < 0.002
+                ? "Very quiet"
+                : "Signal present"),
         );
         if (i === data.length) {
           clearTimeout(timer);
@@ -286,6 +330,31 @@ async function record() {
       sink.connect(ctx.destination);
     });
     await accept(wav(data, ctx.sampleRate), "Microphone");
+    const settings = mic.getAudioTracks()[0].getSettings();
+    const applied = Object.fromEntries(
+      [
+        "sampleRate",
+        "channelCount",
+        "autoGainControl",
+        "noiseSuppression",
+        "echoCancellation",
+      ]
+        .filter((k) => k in settings)
+        .map((k) => [k, settings[k]]),
+    );
+    if (tab !== "investigate")
+      captureSettings[captureSettings.length - 1] = applied;
+    $("settings").textContent =
+      "Microphone settings · " +
+      (Object.entries(applied)
+        .map(([k, v]) => k + " " + v)
+        .join(" · ") || "Not reported by browser");
+  } catch (err) {
+    if (err.name === "NotAllowedError")
+      throw Error(
+        "Microphone access denied. Allow access in this browser or choose a WAV file.",
+      );
+    throw err;
   } finally {
     mic?.getTracks().forEach((t) => t.stop());
     await ctx.close();
@@ -305,6 +374,8 @@ async function submit() {
     const r = await api(path("enrollment"), {
       clips,
       verified: $("verified").checked,
+      confirmed_position: $("confirmPosition").checked,
+      capture_settings: captureSettings,
       repair: $("repair").value,
     });
     const reviews = Object.values(r.reviews).map(
@@ -328,6 +399,7 @@ async function submit() {
   if (!clips.length) throw Error("Add a recording first.");
   const r = await api(path("analyze"), {
     clip: clips[0],
+    capture_settings: captureSettings,
     ...Object.fromEntries(
       ["mode", "device", "position", "observation"].map((k) => [k, $(k).value]),
     ),
@@ -421,6 +493,36 @@ async function report(r) {
   pictures = [];
   $("history").hidden = $("capture").hidden = true;
   $("result").hidden = false;
+  clearSample();
+  $("comparison").replaceChildren();
+  $("timeline").replaceChildren();
+  $("technical").hidden = !r.conditions;
+  if (r.conditions) {
+    const c = r.conditions;
+    append("comparison", "h3", "Recording quality · " + c.status);
+    for (const note of c.guidance) append("comparison", "p", note);
+    append(
+      "comparison",
+      "p",
+      "The device, position and mode labels match. Check the actual setup. One clip cannot reliably separate background noise.",
+    );
+    $("conditionMetrics").textContent =
+      "Broadband shift " +
+      c.gain_db.toFixed(1) +
+      " dB · remaining difference " +
+      c.shape_db.toFixed(1) +
+      " dB. These are sound patterns, not verified operating states.";
+    for (const item of c.timeline)
+      append(
+        "timeline",
+        "li",
+        item.start_s.toFixed(2) +
+          "–" +
+          item.end_s.toFixed(2) +
+          " s · " +
+          item.state,
+      );
+  }
   const m = r.maps,
     state = r.trend.state;
   $("outcome").textContent =
@@ -431,6 +533,9 @@ async function report(r) {
         : r.events.length
           ? "Acoustic change detected"
           : "No highlighted change detected";
+  if (r.conditions?.guidance.length)
+    $("outcome").textContent =
+      "Check recording conditions · " + $("outcome").textContent;
   $("date").textContent = [
     new Date(r.created).toLocaleString(),
     "Baseline v" + r.version + " (" + r.baseline_state + ")",
@@ -585,6 +690,32 @@ $("file").onchange = () =>
     }
   });
 $("repair").oninput = verify;
+function clearSample() {
+  const sample = $("sample");
+  sample.pause();
+  if (sample.src) URL.revokeObjectURL(sample.src);
+  sample.removeAttribute("src");
+  sample.hidden = true;
+}
+$("reference").onclick = () =>
+  run(async () => {
+    clearSample();
+    const blob = await api(path("reference"));
+    $("sample").src = URL.createObjectURL(blob);
+    $("sample").hidden = false;
+    await $("sample").play();
+  });
+$("review").onclick = () =>
+  run(async () => {
+    if (!clips.length) throw Error("Add a recording first.");
+    const result = await api(path("review"), { clips });
+    const reasons = Object.values(result.reviews).flatMap((q) => q.reasons);
+    $("quality").textContent = [
+      result.state.replaceAll("_", " "),
+      result.remaining + " more needed to save",
+      ...new Set([...reasons, ...result.changes.flatMap((c) => c.guidance)]),
+    ].join(" · ");
+  });
 $("clear").onclick = clearClips;
 $("mic").onclick = () => run(record);
 $("submit").onclick = () => run(submit);

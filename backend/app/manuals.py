@@ -9,6 +9,8 @@ from datetime import date
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from .retrieval import rank
+
 SOURCES = ("manual", "bulletin", "troubleshooting", "related", "technical", "community")
 SAFETY = (
     "Audio cannot diagnose a fault. Keep clear of moving equipment. "
@@ -57,7 +59,8 @@ class Passage:
             or self.page < 1
             or self.source not in SOURCES
             or not model_key(self.model)
-            or date.fromisoformat(self.retrieved) < date.fromisoformat(self.published)
+            or date.fromisoformat(self.retrieved)
+            < (date.min if self.published == "unknown" else date.fromisoformat(self.published))
             or key(self.symptom) not in key(self.quotation)
         ):
             raise ValueError("Invalid or unreviewed passage")
@@ -95,10 +98,8 @@ def explain(
         and re.search(r"[a-z]", key(p.symptom))
         and not re.search(r"\d|\bhz\b", key(p.symptom))
     ]
-    ranks: dict[int, int] = {}
-    if semantic and eligible:
-        chunks = [f"{p.title}\n{p.quotation}" for p in eligible]
-        ranks = {i: rank for rank, i in enumerate(semantic(observation, chunks))}
+    chunks = [f"{p.title}\n{p.quotation}" for p in eligible]
+    ranks = rank(observation, chunks, semantic)
     ordered = sorted(
         enumerate(eligible),
         key=lambda item: (SOURCES.index(item[1].source), ranks.get(item[0], len(ranks))),

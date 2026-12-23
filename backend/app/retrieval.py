@@ -1,12 +1,82 @@
-"""Optional offline MPNet and cosine Chroma adapter for reviewed, model-filtered text."""
+"""Local BM25 and optional reciprocal-rank fusion for approved passages."""
 
 import hashlib
 import importlib
 import json
-from collections.abc import Sequence
+import math
+import re
+from collections import Counter
+from collections.abc import Callable, Sequence
+from dataclasses import asdict, dataclass
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
+
+
+def tokens(text: str) -> Counter[str]:
+    return Counter(re.findall(r"\w+", text.casefold()))
+
+
+def rank(
+    query: str,
+    chunks: Sequence[str],
+    semantic: Callable[[str, Sequence[str]], Sequence[int]] | None = None,
+) -> dict[int, int]:
+    if not chunks:
+        return {}
+    docs = [tokens(c) for c in chunks]
+    n = len(docs)
+    avg = sum(d.total() for d in docs) / n or 1
+    weights = {t: math.log((n + 1) / (sum(t in d for d in docs) + 0.5)) for t in tokens(query)}
+    scores = [
+        sum(
+            w * d[t] * 2.2 / (d[t] + 1.2 * (0.25 + 0.75 * d.total() / avg))
+            for t, w in weights.items()
+        )
+        for d in docs
+    ]
+    ordered = sorted(range(n), key=lambda i: -scores[i])
+    fused = {i: 1 / (61 + r) for r, i in enumerate(ordered)}
+    if semantic:
+        for r, i in enumerate(dict.fromkeys(semantic(query, chunks))):
+            if i in fused:
+                fused[i] += 1 / (61 + r)
+    return {i: r for r, i in enumerate(sorted(ordered, key=lambda i: -fused[i]))}
+
+
+@dataclass(frozen=True)
+class Observations:
+    operating_state: str
+    baseline_verified: bool
+    recording_quality: str
+    events: tuple[str, ...]
+    frequency_hz: tuple[float, float] | None
+    repetition_s: float | None
+    recurrence: int
+    change_db: float | None
+    uncertainty: str
+
+
+def report(
+    machine: dict[str, str], observations: Observations, symptom: str, catalog: Sequence[Any]
+) -> dict[str, Any]:
+    from .manuals import explain
+
+    result = explain(
+        machine["manufacturer"],
+        machine["model"],
+        machine["category"],
+        symptom if observations.recording_quality == "acceptable" else "",
+        catalog,
+    )
+    return dict(
+        machine=machine,
+        observations=asdict(observations),
+        reported_symptom=symptom,
+        evidence=result,
+        customer_actions=[],
+        inspection=result["next_steps"],
+    )
 
 
 class LocalIndex:

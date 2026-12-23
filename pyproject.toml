@@ -32,6 +32,7 @@ strict = true
 files = ["packages/pulsecheck-dsp/src", "backend/app", "ml/src", "scripts"]
 
 [tool.pytest.ini_options]
+pythonpath = ["."]
 testpaths = ["tests", "packages/pulsecheck-dsp/tests", "ml/tests", "backend/tests"]
 addopts = "-ra --strict-markers"
 cache_dir = ".cache/pytest"

@@ -14,6 +14,7 @@ from typing import Any
 from uuid import uuid4
 
 import numpy as np
+import pulsecheck_dsp.conditions as conditions
 import pulsecheck_dsp.personal as personal
 import soundfile as sf
 import soxr
@@ -80,6 +81,25 @@ def stamp() -> str:
     return datetime.now(UTC).isoformat()
 
 
+def capture_settings(body: Record, n: int) -> list[Record]:
+    settings = body.get("capture_settings", [])
+    if not isinstance(settings, list) or len(settings) not in (0, n):
+        raise ValueError("Expected one set of microphone settings per clip")
+    for row in settings:
+        if not isinstance(row, dict):
+            raise ValueError("Invalid microphone settings")
+        for key, value in row.items():
+            if key in ("sampleRate", "channelCount") and type(value) is int and 0 < value <= 384000:
+                continue
+            if (
+                key in ("autoGainControl", "noiseSuppression", "echoCancellation")
+                and type(value) is bool
+            ):
+                continue
+            raise ValueError("Unexpected microphone metadata")
+    return settings
+
+
 def dumps(data: object) -> str:
     return json.dumps(data, allow_nan=False, separators=(",", ":"))
 
@@ -130,9 +150,20 @@ class Monitor:
                     "age",
                 )
             }
-            if m["condition"] not in ("normal", "suspect"):
-                raise ValueError("Choose normal or suspect")
-            item = dict(m, id=uuid4().hex, version=0, schema=1, created=stamp())
+            if m["condition"] not in ("normal", "suspect", "unknown"):
+                raise ValueError("Choose normal, suspect or unknown")
+            policy = field(b, "policy", True) or "v4_control"
+            if policy not in ("v4_control", "v41_advisory"):
+                raise ValueError("Unknown monitoring policy")
+            item = dict(
+                m,
+                id=uuid4().hex,
+                version=0,
+                schema=1,
+                created=stamp(),
+                policy=policy,
+                orientation=field(b, "orientation", True),
+            )
             sql(
                 "INSERT INTO machines VALUES(?,?,?,?)",
                 (item["id"], owner, dumps(item), time.time()),
@@ -158,6 +189,12 @@ class Monitor:
                 return meta
             raise LookupError
         action = parts[2]
+        advisory = meta.get("policy") == "v41_advisory"
+        if action == "reference" and method == "GET" and version:
+            data = sql(
+                "SELECT reference FROM profiles WHERE machine=? AND version=?", (mid, version)
+            ).fetchone()[0]
+            return wav(np.frombuffer(data, dtype=np.float32))
         if method == "GET" and action == "history":
             return self.history(mid)
         if method == "GET" and action == "baseline":
@@ -169,6 +206,16 @@ class Monitor:
             raise LookupError
         if action == "enrollment":
             return self.enroll(meta, b)
+        if action == "review" and advisory:
+            clips = b.get("clips")
+            if not isinstance(clips, list) or not 1 <= len(clips) <= 15:
+                raise ValueError("Select 1–15 references")
+            bank = {str(i): decode(c) for i, c in enumerate(clips, 1)}
+            base = personal.enroll(bank, mode=meta["mode"])
+            review = conditions.review(bank)
+            if "center_db" not in base:
+                review["state"] = base["state"]
+            return dict(review, reviews=base["reviews"])
         if action != "analyze":
             raise LookupError
         if not version:
@@ -178,6 +225,14 @@ class Monitor:
         audio = decode(b.get("clip"))
         profile = self.profile(mid, version)
         result = personal.analyze(profile, audio, mode=meta["mode"])
+        if advisory and "conditions" in profile:
+            result["capture_settings"] = capture_settings(b, 1)
+            comparison = conditions.compare(profile["conditions"], conditions.describe(audio))
+            result.update(
+                conditions=comparison,
+                policy="v41_advisory",
+                orientation=meta.get("orientation", ""),
+            )
         original = (
             result
             if version == 1
@@ -190,7 +245,13 @@ class Monitor:
         retrieval = "reviewed text"
         try:
             passages = load_catalog(Path(catalog)) if catalog else ()
-            identity = (meta["manufacturer"], meta["model"], meta["category"], observation)
+            comparable = not result.get("conditions", {}).get("guidance")
+            identity = (
+                meta["manufacturer"],
+                meta["model"],
+                meta["category"],
+                observation if comparable else "",
+            )
             evidence = explain(*identity, passages)
             if model_dir and passages and not evidence["abstained"]:
                 try:
@@ -221,6 +282,19 @@ class Monitor:
         if any(r["sha256"] == result["sha256"] for r in previous):
             raise ValueError("Already analyzed this recording. Reopen it in history.")
         result["trend"] = trend([*previous, result])
+        if advisory:
+            event: Record = max(result["events"], key=lambda item: item["score"], default={})
+            result["acoustic_evidence"] = dict(
+                machine={k: meta[k] for k in ("manufacturer", "model", "category", "mode")},
+                baseline_verified=profile["state"] == "verified",
+                recording_quality=result["conditions"]["status"],
+                event_count=len(result["events"]),
+                dominant_band_hz=[event["low_hz"], event["high_hz"]] if event else None,
+                change_db=event.get("change_db"),
+                repetition_s=event.get("repetition_s"),
+                recurring=result["trend"].get("recurring", False),
+                uncertainty="Listening clues only. No verified mechanical cause.",
+            )
         sql(
             "INSERT INTO scans VALUES(?,?,?,?,?)",
             (result["id"], mid, dumps(result), dumps(maps), audio.tobytes()),
@@ -250,12 +324,23 @@ class Monitor:
             raise ValueError("Choose 5–15 distinct reference clips")
         repair = field(b, "repair", True)
         verified = b.get("verified") is True
-        if verified and meta["condition"] == "suspect" and not repair:
+        if verified and meta["condition"] != "normal" and not repair:
             raise ValueError("Document verified maintenance before marking this machine healthy")
         if meta["version"] and not verified:
             raise ValueError("Replacing a reference requires explicit verification")
         bank = {str(i): decode(c) for i, c in enumerate(clips, 1)}
         base = personal.enroll(bank, mode=meta["mode"], verified=verified)
+        if meta.get("policy") == "v41_advisory":
+            base["capture_settings"] = capture_settings(b, len(bank))
+            review = conditions.review(bank)
+            base["conditions"] = review["reference"]
+            base["condition_review"] = review["state"]
+            if (
+                review["state"] != "sufficiently consistent"
+                and base["state"] in ("verified", "provisional")
+                and b.get("confirmed_position") is not True
+            ):
+                raise ValueError("Review the position and operating mode before confirming.")
         if base["state"] in ("verified", "provisional"):
             meta["version"] += 1
             meta["state"] = base["state"]

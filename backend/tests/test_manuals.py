@@ -3,6 +3,7 @@ from dataclasses import asdict, replace
 
 import pytest
 from app.manuals import Passage, explain, load_catalog
+from app.retrieval import Observations, rank, report
 
 FAN = Passage(
     "Example",
@@ -73,3 +74,15 @@ def test_metadata_before_reranking():
 def test_invalid_passage(change):
     with pytest.raises(ValueError):
         replace(FAN, **change)
+
+
+def test_fusion_and_quality():
+    chunks = ["foo", "rattling cover", "bar"]
+    assert rank("rattling", chunks)[1] == 0
+    assert rank("rattling", chunks, lambda *_: [2, 2, 100])[2] == 0
+    obs = Observations("high", False, "poor", (), (300.0, 500.0), None, 0, None, "noisy")
+    m = dict(manufacturer="Example", model="fan2400", category="fan")
+    assert report(m, obs, "rattling", [FAN])["evidence"]["abstained"]
+    assert not report(m, replace(obs, recording_quality="acceptable"), "rattling", [FAN])[
+        "evidence"
+    ]["abstained"]
