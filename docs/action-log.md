@@ -1,3 +1,22 @@
+## 2026-12-25 | PulseCheck V4.3
+
+- Confirmed 7f4741c, made recovery/v4.2-7f4741c and switched to feature/pulsecheck-v4.3.
+  Sandbox denied initial Git writes. Approved Git calls succeeded. Prior local
+  experiments, queue infrastructure and existing modifications are separate.
+- Local Ollama responded to two reviewed requests. Regression tests initially
+  reproduced opposite-direction recurrence and false progression, plus missing
+  medoid selection. All fixed. Added scipy explicitly to backend via uv add.
+- Ran python -m experiments.v43.replay, compare, conditions, localization,
+  pooling, report and schema. Raw DSP matched 1645 clips. See the V4.3 ledger.
+  Rejected threshold promotion. No independent data opened.
+- Fixed mypy inference and missing scipy stub handling, Ruff import order and
+  long lines, a local script encoding error and a duplicate pytest module name.
+  Synthetic uv run node tools/research/v4_smoke.cjs passed. uv run python
+  scripts/tasks.py build --local-log passed (20261225T193935103188Z).
+  uv run python scripts/tasks.py check --local-log passed (20261225T193938549961Z)
+  with 307 Python passes, one optional ONNX skip and one frontend pass.
+  Automatic commit checks rerun on staged changes. No remote CI claim.
+
 | 22:50 |# Action timeline
 | 22:50 |
 | 22:50 |Times below are 2026-12-16 in America/Chicago (UTC−06:00), unless explicitly UTC.

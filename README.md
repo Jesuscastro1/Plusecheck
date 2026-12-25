@@ -1,5 +1,20 @@
 # PulseCheck
 
+## V4.3 personalized monitoring research
+
+See the [V4.3 report](docs/phases/v43-report.md) and [recovery handoff](HANDOFF_V43.md).
+New enrollment selects representative audio and compares median conditions.
+History tracks increases and decreases separately. Select a marked event to
+hear context, adjust the band filter for increased energy or loop the clip.
+Reduced energy requires listening to a separate reference. In History, restore
+an earlier baseline to use it for future scans without changing saved scans.
+
+The markers are experimental. Short clicks were missed and interference often
+triggered highlights. A change score cannot establish a fault, cause or safety.
+Keep five or more verified recordings where possible. The application does
+not run the offline research ensemble. [Reproduction steps](docs/v43/experiment-log.md)
+use existing development caches. No new model download is needed for monitoring.
+
 Acoustic diagnostic research for fans and pumps, with planned phone and laptop
 recording. The GitHub repository is named **Plusecheck**, as requested; the product
 is **PulseCheck**.
