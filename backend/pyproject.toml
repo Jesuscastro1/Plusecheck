@@ -3,7 +3,10 @@ name = "pulsecheck-backend"
 version = "0.0.0"
 description = "PulseCheck runtime API; implementation begins in Phase 3"
 requires-python = ">=3.11,<3.13"
-dependencies = ["pulsecheck-dsp"]
+dependencies = [
+    "pulsecheck-dsp",
+    "scipy>=1.11",
+]
 
 [build-system]
 requires = ["hatchling"]

@@ -18,6 +18,7 @@ import pulsecheck_dsp.conditions as conditions
 import pulsecheck_dsp.personal as personal
 import soundfile as sf
 import soxr
+from pulsecheck_dsp.localization import preview
 from pulsecheck_dsp.normalize import Audio
 
 from .history import trend
@@ -159,6 +160,7 @@ class Monitor:
                 m,
                 id=uuid4().hex,
                 version=0,
+                state="no_reference",
                 schema=1,
                 created=stamp(),
                 policy=policy,
@@ -204,6 +206,17 @@ class Monitor:
             ]
         if method != "POST":
             raise LookupError
+        if action == "rollback":
+            target = b.get("version")
+            if type(target) is not int or not 0 < target < version or b.get("confirm") is not True:
+                raise ValueError("Confirm an earlier baseline version")
+            restored = self.profile(mid, target)
+            meta.update(version=target, state=restored["state"])
+            sql(
+                "UPDATE machines SET metadata=?,touched=? WHERE id=?",
+                (dumps(meta), time.time(), mid),
+            )
+            return meta
         if action == "enrollment":
             return self.enroll(meta, b)
         if action == "review" and advisory:
@@ -270,6 +283,8 @@ class Monitor:
             schema=1,
             created=stamp(),
             baseline_state=profile["state"],
+            evidence_state=profile.get("evidence_state", profile["state"]),
+            population_reference=None,
             original_score=original["score"],
             original_state=self.profile(mid, 1)["state"],
             observation=observation,
@@ -330,9 +345,17 @@ class Monitor:
             raise ValueError("Replacing a reference requires explicit verification")
         bank = {str(i): decode(c) for i, c in enumerate(clips, 1)}
         base = personal.enroll(bank, mode=meta["mode"], verified=verified)
+        if base["state"] not in ("verified", "provisional"):
+            return dict(state=base["state"], version=meta["version"], reviews=base["reviews"])
+        review = conditions.review(bank)
+        base["representative_id"] = review["medoid"]
+        base["evidence_state"] = (
+            "suspected_contaminated_reference"
+            if not verified and meta["condition"] == "suspect"
+            else base["state"]
+        )
         if meta.get("policy") == "v41_advisory":
             base["capture_settings"] = capture_settings(b, len(bank))
-            review = conditions.review(bank)
             base["conditions"] = review["reference"]
             base["condition_review"] = review["state"]
             if (
@@ -342,7 +365,9 @@ class Monitor:
             ):
                 raise ValueError("Review the position and operating mode before confirming.")
         if base["state"] in ("verified", "provisional"):
-            meta["version"] += 1
+            meta["version"] = self.db.execute(
+                "SELECT COALESCE(MAX(version),0)+1 FROM profiles WHERE machine=?", (meta["id"],)
+            ).fetchone()[0]
             meta["state"] = base["state"]
             base.update(
                 created=stamp(),
@@ -353,7 +378,7 @@ class Monitor:
             )
             self.db.execute(
                 "INSERT INTO profiles VALUES(?,?,?,?)",
-                (meta["id"], meta["version"], dumps(base), bank["1"].tobytes()),
+                (meta["id"], meta["version"], dumps(base), bank[review["medoid"]].tobytes()),
             )
             self.db.execute(
                 "UPDATE machines SET metadata=?,touched=? WHERE id=?",
@@ -386,4 +411,7 @@ class Monitor:
         if p[2] == "original":
             return wav(audio)
         r["maps"] = json.loads(row[1])
+        if p[2].startswith("filter-"):
+            _, strength, event_id = p[2].split("-", 2)
+            return wav(preview(audio, r, event_id, intensity=float(strength) / 100))
         return wav(personal.listen(audio, r, event_id=None if p[2] == "enhanced" else p[2]))

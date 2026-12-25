@@ -1343,10 +1343,15 @@ version = "0.0.0"
 source = { editable = "backend" }
 dependencies = [
     { name = "pulsecheck-dsp" },
+    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12' or (extra == 'extra-13-pulsecheck-ml-cpu' and extra == 'extra-13-pulsecheck-ml-cu128')" },
+    { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' or (extra == 'extra-13-pulsecheck-ml-cpu' and extra == 'extra-13-pulsecheck-ml-cu128')" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "pulsecheck-dsp", editable = "packages/pulsecheck-dsp" }]
+requires-dist = [
+    { name = "pulsecheck-dsp", editable = "packages/pulsecheck-dsp" },
+    { name = "scipy", specifier = ">=1.11" },
+]
 
 [[package]]
 name = "pulsecheck-dsp"

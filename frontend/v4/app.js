@@ -174,7 +174,7 @@ async function switchTab(name) {
     $("rows").replaceChildren();
     const rows = await api(path("history"));
     const profiles = await api(path("baseline"));
-    for (const p of profiles)
+    for (const p of profiles) {
       append(
         "rows",
         "p",
@@ -186,6 +186,13 @@ async function switchTab(name) {
           new Date(p.created).toLocaleDateString() +
           (p.repair ? " · " + p.repair : ""),
       );
+      if (p.revision < machine.version)
+        button("rows", "Restore baseline v" + p.revision, async () => {
+          if (!confirm("Use this earlier baseline for future scans? Saved scans stay unchanged.")) return;
+          machine = await api(path("rollback"), {version: p.revision, confirm: true});
+          await switchTab("history");
+        });
+    }
     if (!rows.length) append("rows", "p", "No scans recorded.");
     const max = rows.reduce((n, r) => Math.max(n, r.score), 1);
     for (const r of rows.reverse()) {
@@ -478,6 +485,8 @@ async function audio(which, play = true) {
   streamURL = URL.createObjectURL(blob);
   source = which;
   player.src = streamURL;
+  player.loop = $("repeatClip").checked;
+  $("repeatClip").onchange = () => { player.loop = $("repeatClip").checked; };
   $("track").textContent =
     "Listening to " +
     which +
@@ -601,7 +610,11 @@ async function report(r) {
   for (const which of ["original", "enhanced", "reference"])
     button("sounds", "▶ " + which, () => audio(which));
   if (!r.events.length) append("events", "p", "No events flagged.");
-  for (const e of r.events)
+  if (r.evidence_state === "suspected_contaminated_reference")
+    append("comparison","p","The reference may already contain a fault. Verify machine condition before re-enrollment.");
+  for (const e of r.events) {
+    const progression = r.trend.event_progression?.find((p) => p.id === e.id);
+    if (progression) append("events","p", (e.event_type || "Change") + " / " + progression.state + " / " + progression.matches + " earlier matches");
     button(
       "events",
       "▶ " +
@@ -623,6 +636,11 @@ async function report(r) {
         return audio(e.id);
       },
     );
+    if (e.change_db > 0)
+      button("events","Listen to filtered band",() => audio("filter-" + $("strength").value + "-" + e.id));
+    else
+      button("events","Compare with reference",() => audio("reference"));
+  }
   const evidence = r.explanation;
   append(
     "evidence",

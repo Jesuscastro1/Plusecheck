@@ -7,6 +7,7 @@ import numpy as np
 
 from pulsecheck_dsp.config import DEFAULT_FEATURES as CFG
 from pulsecheck_dsp.enhancement import enhance, segment
+from pulsecheck_dsp.localization import events
 from pulsecheck_dsp.melspec import log_mel, mel_centers
 from pulsecheck_dsp.normalize import Audio
 from pulsecheck_dsp.quality import QualityConfig, check_quality
@@ -158,7 +159,8 @@ def analyze(baseline: Record, audio: Audio, *, mode: str) -> Record:
     times = (np.arange(db.shape[1]) * CFG.hop + CFG.n_fft / 2) / CFG.sr
     return dict(
         score=score,
-        events=_events(z, delta),
+        events=events(z, delta),
+        detector="tf-43",
         sha256=digest,
         quality=qc.to_dict(),
         maps=dict(

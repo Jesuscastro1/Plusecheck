@@ -55,6 +55,13 @@ def test_monitor():
     assert a["events"] and a["baseline_state"] == "provisional"
     for kind in ("original", "enhanced", "reference", a["events"][0]["id"]):
         assert m.handle(token, "GET", scan + "/audio/" + kind, {}).startswith(b"RIFF")
+    event = next(e for e in a["events"] if e["change_db"] > 0)
+    assert a["evidence_state"] == "suspected_contaminated_reference"
+    assert a["population_reference"] is None
+    filtered = scan + "/audio/filter-75-" + event["id"]
+    assert m.handle(token, "GET", filtered, {}).startswith(b"RIFF")
+    with pytest.raises(ValueError):
+        m.handle(token, "GET", scan + "/audio/filter-101-" + event["id"], {})
     for resource in ("machines" + path, scan, scan + "/audio/original"):
         with pytest.raises(LookupError):
             m.handle("b" * 64, "GET", resource, {})
@@ -71,6 +78,14 @@ def test_monitor():
     assert call("POST", path + "/analyze", **meta, clip=clip())["original_state"] == "provisional"
     assert len(call("GET", path + "/baseline")) == 2
     assert len(call("GET", path + "/history")) == 2
+    with pytest.raises(ValueError):
+        call("POST", path + "/rollback", version=1)
+    assert call("POST", path + "/rollback", version=1, confirm=True)["state"] == "provisional"
+    assert (
+        call("POST", path + "/enrollment", clips=clips, verified=True, repair="reviewed")["version"]
+        == 3
+    )
+    assert len(call("GET", path + "/baseline")) == 3
     call("DELETE", path)
     assert not call("GET")
     assert not db.execute("SELECT * FROM profiles").fetchall()
