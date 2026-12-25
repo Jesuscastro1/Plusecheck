@@ -1,0 +1,38 @@
+{
+  "units": {
+    "fan/id_00": {
+      "files": 274,
+      "hash": "6110ccd02e1185fe9c4fb536e3a442d5fc05f202efc93bc4678c16bf90f4ba3f"
+    },
+    "fan/id_02": {
+      "files": 265,
+      "hash": "5435fcedaee61e543f7bd8619c4c48082f7870efa85f9513135d6829e46cf965"
+    },
+    "fan/id_04": {
+      "files": 275,
+      "hash": "13bb62bc5961d1305e9299a563cdd8748075c7115bdf865bb94193aee2bf0096"
+    },
+    "pump/id_00": {
+      "files": 279,
+      "hash": "e44012c5e1c0808c820510e9d8b7d5b503ac6e3e339a3f81ce26771ac79372fc"
+    },
+    "pump/id_02": {
+      "files": 276,
+      "hash": "9f6e21c529cbf8dd4f502de45ee85f450cf40b5a9745f05f4e014b70ae0473bd"
+    },
+    "pump/id_04": {
+      "files": 276,
+      "hash": "d9c0824ea88f4d0edb575161195e40db1759201ea48395bcf50b07a517a8e145"
+    }
+  },
+  "seconds": 95.84868880000431,
+  "lineage": "SHA256 ordered path + SHA256 decoded samples",
+  "queries": 208,
+  "enrollment": 5,
+  "draws": [
+    5,
+    30,
+    100
+  ],
+  "seed": 4100
+}

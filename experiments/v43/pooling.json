@@ -1,0 +1,169 @@
+{
+  "experiment_id": "v43-pooling-development",
+  "seed": 430119,
+  "dataset_sha256": "1964257fc18707aa9863b7163a6046d45a06e345683363b2fa5fca5831d59a50",
+  "revision": "7f4741c7ea8243dd79bf4e84a22459fcfd81d702",
+  "seconds": 4.892880499945022,
+  "source_sha256": "a1c12548b238c46d4c82be027b4c94db3ad6e9990c294577c92e90bb020e5435",
+  "resolution": {
+    "256": {
+      "bin_hz": 62.5,
+      "window_s": 0.016,
+      "hop_s": 0.008
+    },
+    "512": {
+      "bin_hz": 31.25,
+      "window_s": 0.032,
+      "hop_s": 0.016
+    },
+    "1024": {
+      "bin_hz": 15.625,
+      "window_s": 0.064,
+      "hop_s": 0.032
+    },
+    "2048": {
+      "bin_hz": 7.8125,
+      "window_s": 0.128,
+      "hop_s": 0.064
+    }
+  },
+  "command": "python -m experiments.v43.pooling",
+  "auc": {
+    "linear_256": {
+      "short": 0.17708,
+      "long": 0.28194
+    },
+    "linear_512": {
+      "short": 0.16042,
+      "long": 0.26528
+    },
+    "mel_512_64": {
+      "short": 0.18611,
+      "long": 0.31667
+    },
+    "linear_1024": {
+      "short": 0.18056,
+      "long": 0.29653
+    },
+    "mel_1024_64": {
+      "short": 0.19306,
+      "long": 0.32361
+    },
+    "iqr": {
+      "short": 0.19236,
+      "long": 0.32361
+    },
+    "trimmed": {
+      "short": 0.19306,
+      "long": 0.32361
+    },
+    "percentile": {
+      "short": 0.18681,
+      "long": 0.31458
+    },
+    "shrinkage": {
+      "short": 0.20069,
+      "long": 0.39444
+    },
+    "top_0.1pct": {
+      "short": 0.26319,
+      "long": 0.44514
+    },
+    "top_0.5pct": {
+      "short": 0.19306,
+      "long": 0.46528
+    },
+    "top_1pct": {
+      "short": 0.19167,
+      "long": 0.38056
+    },
+    "top_2pct": {
+      "short": 0.19306,
+      "long": 0.34722
+    },
+    "top_5pct": {
+      "short": 0.19306,
+      "long": 0.32361
+    },
+    "top_10pct": {
+      "short": 0.18472,
+      "long": 0.32847
+    },
+    "temporal_top3": {
+      "short": 0.26319,
+      "long": 0.45069
+    },
+    "log_mean_exp": {
+      "short": 0.28194,
+      "long": 0.42083
+    },
+    "integrated": {
+      "short": 0.14861,
+      "long": 0.25278
+    },
+    "duration": {
+      "short": 0.15833,
+      "long": 0.26528
+    },
+    "repetition": {
+      "short": 0.5,
+      "long": 0.5
+    },
+    "positive": {
+      "short": 0.62847,
+      "long": 0.65625
+    },
+    "negative": {
+      "short": 0.41597,
+      "long": 0.46806
+    },
+    "mel_1024_128": {
+      "short": 0.17778,
+      "long": 0.32083
+    },
+    "crest": {
+      "short": 0.59028,
+      "long": 0.58194
+    },
+    "flatness": {
+      "short": 0.45486,
+      "long": 0.65764
+    },
+    "flux": {
+      "short": 0.32361,
+      "long": 0.35486
+    },
+    "kurtosis": {
+      "short": 0.81389,
+      "long": 0.72014
+    },
+    "welch": {
+      "short": 0.17222,
+      "long": 0.29097
+    },
+    "harmonic": {
+      "short": 0.17431,
+      "long": 0.30903
+    },
+    "linear_2048": {
+      "short": 0.21042,
+      "long": 0.32014
+    },
+    "mel_2048_64": {
+      "short": 0.18542,
+      "long": 0.32083
+    },
+    "mel_2048_128": {
+      "short": 0.20694,
+      "long": 0.33819
+    },
+    "envelope": {
+      "short": 0.32014,
+      "long": 0.41597
+    },
+    "periodicity": {
+      "short": 0.46181,
+      "long": 0.63472
+    }
+  }
+}
