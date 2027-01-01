@@ -80,3 +80,18 @@ def test_provisional_steady_contamination():
     for level in (0.05, 0.06, 0.07, 0.08):
         personal.analyze(ref, clip(level), mode="run")
     assert ref["state"] == "provisional" and ref["center_db"] == original
+
+
+@pytest.mark.parametrize("container", ["WAV", "WAVEX"])
+def test_24_bit_containers(container):
+    buf = io.BytesIO()
+    x = 0.25 * np.sin(2 * np.pi * 440 * np.arange(48000 * 5) / 48000)
+    sf.write(buf, x, 48000, format=container, subtype="PCM_24")
+    assert len(decode(base64.b64encode(buf.getvalue()).decode())) == 80000
+
+
+def test_other_container_is_named_in_the_error():
+    buf = io.BytesIO()
+    sf.write(buf, np.zeros(80000), 16000, format="FLAC")
+    with pytest.raises(ValueError, match="Use a WAV file"):
+        decode(base64.b64encode(buf.getvalue()).decode())

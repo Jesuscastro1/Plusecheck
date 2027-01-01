@@ -46,9 +46,10 @@ def decode(value: object) -> Audio:
         raise ValueError("Expected a base64 WAV file up to 6 MB")
     try:
         with sf.SoundFile(io.BytesIO(base64.b64decode(value, validate=True))) as f:
+            if f.format not in ("WAV", "WAVEX"):
+                raise ValueError("Use a WAV file. Other audio formats are not supported.")
             if (
-                f.format != "WAV"
-                or f.channels not in (1, 2)
+                f.channels not in (1, 2)
                 or not 16000 <= f.samplerate <= 96000
                 or not 5 * f.samplerate <= f.frames <= 30 * f.samplerate
             ):

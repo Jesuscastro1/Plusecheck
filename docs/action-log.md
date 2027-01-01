@@ -314,3 +314,9 @@ Ran two inline .venv/Scripts/python.exe analyses using common.dataset(), evaluat
 - Ignored .claude/. tasks.py now logs to ignored .cache/verification. Milestone evidence needs --record. CI uploads the new path with include-hidden-files.
 - pulsecheck-manifest and pulsecheck-split refuse to replace an existing file without --force. README writes local manifests to ml/data/interim. Added pulsecheck-train --manifest because the three-ID download lacks the id_04 clips in the committed splits.csv.
 - Ran both commands against the committed mimii.csv and splits.csv without --force. Both exited with an error and the files were unchanged. Details in bugfixReadMe.md.
+
+## 2027-01-01 | Audit fixes, Phase 1 (evaluation and observability)
+
+- pulsecheck-evaluate gained --trained-manifest and --original-test-only. Clips without a stored score skip the drift check only when a verified extension added them; a missing score for an original test clip is an error. Invalid combinations give usage errors.
+- Scored fan run 20261217T045458974401Z and pump run 20261217T050700101486Z with splits-phase1.csv. Drift 2.6e-07 and 2.8e-07. Held-out id_06 AUC .3373 and .3582 reproduce the recorded failures, so the gate is unchanged. The fan run also scored against splits.csv as an extension, with 304 clips lacking stored scores. Two evaluations in parallel took about four minutes.
+- The local server logs request lines and tracebacks for unexpected errors, without tokens or bodies. WAVEX uploads are accepted.

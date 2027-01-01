@@ -1,6 +1,7 @@
 """Serve the single-user research prototype only on loopback."""
 
 import json
+import logging
 import os
 import sqlite3
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -9,6 +10,7 @@ from threading import Lock
 
 from .monitor import Monitor, dumps
 
+logger = logging.getLogger(__name__)
 ROOT = Path(__file__).resolve().parents[2]
 STATIC = {
     "/": ("index.html", "text/html"),
@@ -22,7 +24,8 @@ def handler(monitor: Monitor) -> type[BaseHTTPRequestHandler]:
 
     class Local(BaseHTTPRequestHandler):
         def log_message(self, format: str, *args: object) -> None:
-            pass
+            # Request line and status only. Tokens and bodies must never be logged.
+            logger.info("%s", ascii(format % args))
 
         def reply(self, status: int, value: object, mime: str = "application/json") -> None:
             data = value if isinstance(value, bytes) else dumps(value).encode()
@@ -86,6 +89,7 @@ def handler(monitor: Monitor) -> type[BaseHTTPRequestHandler]:
             except (ConnectionError, TimeoutError):
                 return
             except Exception:
+                logger.exception("Unexpected error handling %s %s", self.command, ascii(self.path))
                 self.reply(500, {"error": "Local processing failed"})
 
         do_POST = do_GET
@@ -95,6 +99,7 @@ def handler(monitor: Monitor) -> type[BaseHTTPRequestHandler]:
 
 
 def main() -> None:
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     path = ROOT / ".cache" / "monitor.sqlite3"
     path.parent.mkdir(exist_ok=True)
     db = sqlite3.connect(path, check_same_thread=False)
