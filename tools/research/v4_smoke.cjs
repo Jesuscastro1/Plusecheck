@@ -1,7 +1,8 @@
 // Exercise the real loopback UI with seeded synthetic audio and an in-memory database.
+// Needs pnpm install and an installed Google Chrome. Run with scripts/tasks.py smoke.
 const {
   chromium,
-} = require("../../.cache/exports/node_modules/playwright-core");
+} = require("../../frontend/node_modules/playwright-core");
 const { spawn } = require("node:child_process");
 const { once } = require("node:events");
 const assert = require("node:assert/strict");
@@ -140,7 +141,11 @@ s.serve_forever()`,
         document.querySelector("#track").textContent.includes("enhanced") &&
         document.querySelector("#player").currentTime > 0,
     );
-    await page.click("#events button:first-of-type");
+    await page.click("#events button:has-text('1 s of context')");
+    await page.waitForFunction(() =>
+      document.querySelector("#track").textContent.includes("original"),
+    );
+    await page.click("#events button:has-text('▶')");
     await page.waitForFunction(() =>
       document.querySelector("#track").textContent.includes("event-"),
     );

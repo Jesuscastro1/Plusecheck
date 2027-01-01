@@ -89,3 +89,12 @@ def test_training_batch_recovery(tmp_path, monkeypatch):
     monkeypatch.setattr(train, "run_training", simulate)
     assert queue.training("fan", tmp_path) == str(tmp_path / "16")
     assert calls == ["stop", 32, 16]
+
+
+def test_fallback_runs_when_unload_fails(monkeypatch):
+    replies = [RuntimeError("missing model"), {"response": "ok"}]
+    monkeypatch.setattr(runtime, "api", Mock(side_effect=replies))
+    monkeypatch.setattr(runtime, "unload", Mock(side_effect=RuntimeError("other model resident")))
+    result = runtime.infer("dsp", "test")
+    assert result["response"] == "ok"
+    assert result["retries"] == ["missing model", "Unload failed: other model resident"]

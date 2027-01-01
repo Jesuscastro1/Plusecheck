@@ -95,6 +95,15 @@ Set `PULSECHECK_RETENTION_DAYS` to change this. See the
 reviewed manual catalog and field limitations. Highlights are listening aids.
 No operating threshold has met the deployment targets.
 
+`PULSECHECK_CATALOG` names an optional JSON file of reviewed manual passages. To rank
+those passages with a local MPNet model, add `--extra semantic` to the `uv sync` command
+below (a large download) and set `PULSECHECK_MPNET` to the model's directory. If ranking
+fails, scans still finish and the server log shows the reason. This ranking has been
+tested with mocks only.
+
+`uv run python scripts/tasks.py smoke` drives this UI in installed Google Chrome with
+synthetic audio and an in-memory database.
+
 ## Settings and launch reminder
 
 | Setting | Value |

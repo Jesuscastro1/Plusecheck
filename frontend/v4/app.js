@@ -189,8 +189,16 @@ async function switchTab(name) {
       );
       if (p.revision < machine.version)
         button("rows", "Restore baseline v" + p.revision, async () => {
-          if (!confirm("Use this earlier baseline for future scans? Saved scans stay unchanged.")) return;
-          machine = await api(path("rollback"), {version: p.revision, confirm: true});
+          if (
+            !confirm(
+              "Use this earlier baseline for future scans? Saved scans stay unchanged.",
+            )
+          )
+            return;
+          machine = await api(path("rollback"), {
+            version: p.revision,
+            confirm: true,
+          });
           await switchTab("history");
         });
     }
@@ -263,7 +271,10 @@ async function accept(buf, label) {
     buf.slice(0),
   );
   const left = audio.getChannelData(0),
-    x = audio.numberOfChannels === 2 && !left.some(Boolean) ? audio.getChannelData(1) : left,
+    x =
+      audio.numberOfChannels === 2 && !left.some(Boolean)
+        ? audio.getChannelData(1)
+        : left,
     rms = Math.sqrt(x.reduce((s, v) => s + v * v, 0) / x.length),
     level = rms ? (20 * Math.log10(rms)).toFixed(1) + " dBFS" : "silent";
   if (tab === "investigate") {
@@ -422,7 +433,9 @@ let contextEnd = null;
 $("zoom").onchange = () => {
   const view = $("viewport");
   $("timelineCharts").style.width = 100 * Number($("zoom").value) + "%";
-  view.scrollLeft = view.scrollWidth * (+$("time").value / $("time").max) - view.clientWidth / 2;
+  view.scrollLeft =
+    view.scrollWidth * (+$("time").value / $("time").max) -
+    view.clientWidth / 2;
 };
 function chart(canvas, draw) {
   const m = scan.maps,
@@ -471,27 +484,29 @@ function seek() {
   read();
 }
 async function waveform(which, blob, reportScan) {
-    const decoded = await new OfflineAudioContext(1, 1, 16000).decodeAudioData(await blob.arrayBuffer());
-    if (scan !== reportScan) return;
-    const x = decoded.getChannelData(0);
-    const draw = (ctx, w, h) => {
-      ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = "#75edd1";
-      for (let i = 0; i < w; i++) {
-        const part = x.subarray((i * x.length) / w, ((i + 1) * x.length) / w);
-        const amp =
-          (part.reduce((a, b) => Math.max(a, Math.abs(b)), 0) * h) / 2;
-        ctx.fillRect(i, h / 2 - amp, 1, 2 * amp + 1);
-      }
-    };
-    if (which === "original") chart($("wave"), draw);
-    else {
-      const c = $("referenceWave");
-      c.width = $("wave").width;
-      c.height = $("wave").height;
-      draw(c.getContext("2d"), c.width, c.height);
-      $("referenceDuration").textContent = decoded.duration.toFixed(1) + " s · separate timeline, no time alignment";
+  const decoded = await new OfflineAudioContext(1, 1, 16000).decodeAudioData(
+    await blob.arrayBuffer(),
+  );
+  if (scan !== reportScan) return;
+  const x = decoded.getChannelData(0);
+  const draw = (ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "#75edd1";
+    for (let i = 0; i < w; i++) {
+      const part = x.subarray((i * x.length) / w, ((i + 1) * x.length) / w);
+      const amp = (part.reduce((a, b) => Math.max(a, Math.abs(b)), 0) * h) / 2;
+      ctx.fillRect(i, h / 2 - amp, 1, 2 * amp + 1);
     }
+  };
+  if (which === "original") chart($("wave"), draw);
+  else {
+    const c = $("referenceWave");
+    c.width = $("wave").width;
+    c.height = $("wave").height;
+    draw(c.getContext("2d"), c.width, c.height);
+    $("referenceDuration").textContent =
+      decoded.duration.toFixed(1) + " s · separate timeline, no time alignment";
+  }
 }
 async function audio(which, play = true, end = null) {
   const reportScan = scan;
@@ -505,7 +520,9 @@ async function audio(which, play = true, end = null) {
   source = which;
   player.src = streamURL;
   player.loop = $("repeatClip").checked;
-  $("repeatClip").onchange = () => { player.loop = $("repeatClip").checked; };
+  $("repeatClip").onchange = () => {
+    player.loop = $("repeatClip").checked;
+  };
   $("track").textContent =
     "Listening to " +
     which +
@@ -634,16 +651,37 @@ async function report(r) {
     button("sounds", "▶ " + which, () => audio(which));
   if (!r.events.length) append("events", "p", "No events flagged.");
   if (r.evidence_state === "suspected_contaminated_reference")
-    append("comparison","p","The reference may already contain a fault. Verify machine condition before re-enrollment.");
+    append(
+      "comparison",
+      "p",
+      "The reference may already contain a fault. Verify machine condition before re-enrollment.",
+    );
   for (const e of r.events) {
-    append("events", "p", "Spectral change · " + (e.end_s - e.start_s).toFixed(2) +
-      " s · peak near " + Math.round(e.peak_hz) + " Hz");
+    append(
+      "events",
+      "p",
+      "Spectral change · " +
+        (e.end_s - e.start_s).toFixed(2) +
+        " s · peak near " +
+        Math.round(e.peak_hz) +
+        " Hz",
+    );
     button("events", "Play with 1 s of context", () => {
       $("time").value = Math.max(0, e.start_s - 1);
       return audio("original", true, e.end_s + 1);
     });
     const progression = r.trend.event_progression?.find((p) => p.id === e.id);
-    if (progression) append("events","p", (e.event_type || "Change") + " / " + progression.state + " / " + progression.matches + " earlier matches");
+    if (progression)
+      append(
+        "events",
+        "p",
+        (e.event_type || "Change") +
+          " / " +
+          progression.state +
+          " / " +
+          progression.matches +
+          " earlier matches",
+      );
     button(
       "events",
       "▶ " +
@@ -666,9 +704,10 @@ async function report(r) {
       },
     );
     if (e.change_db > 0)
-      button("events","Listen to filtered band",() => audio("filter-" + $("strength").value + "-" + e.id));
-    else
-      button("events","Compare with reference",() => audio("reference"));
+      button("events", "Listen to filtered band", () =>
+        audio("filter-" + $("strength").value + "-" + e.id),
+      );
+    else button("events", "Compare with reference", () => audio("reference"));
   }
   const evidence = r.explanation;
   append(

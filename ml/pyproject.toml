@@ -3,7 +3,16 @@ name = "pulsecheck-ml"
 version = "0.0.0"
 description = "Offline PulseCheck research and training"
 requires-python = ">=3.11,<3.13"
-dependencies = ["pulsecheck-dsp", "scikit-learn>=1.6", "matplotlib>=3.9", "pyyaml>=6", "tensorboard>=2.18"]
+dependencies = [
+    "pulsecheck-dsp",
+    "numpy>=1.26,<3",
+    "pydantic>=2.10,<3",
+    "soundfile>=0.13",
+    "scikit-learn>=1.6",
+    "matplotlib>=3.9",
+    "pyyaml>=6",
+    "tensorboard>=2.18",
+]
 
 [project.optional-dependencies]
 # Pick exactly one: `--extra cpu` (CI, laptops) or `--extra cu128` (NVIDIA GPU training).

@@ -17,6 +17,7 @@ TASKS = {
     "typecheck": [["mypy"], ["pnpm", "typecheck"]],
     "test": [["pytest"], ["pnpm", "test"]],
     "build": [["pnpm", "build"]],
+    "smoke": [["node", "tools/research/v4_smoke.cjs"]],
     "train": [["pulsecheck-train", "--machine", "fan"], ["pulsecheck-train", "--machine", "pump"]],
 }
 
@@ -40,7 +41,9 @@ def run(command: list[str], log_dir: Path, index: int) -> int:
     print(f"[{started}] {' '.join(command)}", flush=True)
     environment = os.environ.copy()
     environment["PATH"] = (
-        str(ROOT / ".tools" / "node" / "node_modules" / ".bin")
+        str(Path(sys.executable).parent)
+        + os.pathsep
+        + str(ROOT / ".tools" / "node" / "node_modules" / ".bin")
         + os.pathsep
         + environment.get("PATH", "")
     )

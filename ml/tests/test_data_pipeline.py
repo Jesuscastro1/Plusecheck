@@ -1,3 +1,4 @@
+import http.client
 import zipfile
 from dataclasses import replace
 from pathlib import Path
@@ -231,3 +232,20 @@ def test_manifest_commands_refuse_overwrite(tmp_path: Path, monkeypatch, capsys)
         monkeypatch.setattr(sys, "argv", [*command, "--force"])
         module.main()
         assert len(read_manifest(output)) == 12
+
+
+@pytest.mark.parametrize("error", [ConnectionResetError(), http.client.IncompleteRead(b"ab")])
+def test_range_reader_retries_dropped_reads(monkeypatch, error) -> None:
+    from unittest.mock import MagicMock
+
+    from pulsecheck_ml.data import download as module
+
+    response = MagicMock(status=206)
+    response.__enter__.return_value = response
+    monkeypatch.setattr(module.urllib.request, "urlopen", lambda *_, **__: response)
+    monkeypatch.setattr(module.time, "sleep", lambda _: None)
+    response.read.side_effect = [error, error, b"data"]
+    assert module.RangeReader("https://example.invalid", 4)._get(0, 4) == b"data"
+    response.read.side_effect = [error] * 8
+    with pytest.raises(type(error)):
+        module.RangeReader("https://example.invalid", 4)._get(0, 4)

@@ -189,7 +189,8 @@ canvas {
 #referenceWave {
   cursor: default;
 }
-#wave, #referenceWave {
+#wave,
+#referenceWave {
   height: 85px;
 }
 output {

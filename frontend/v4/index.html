@@ -228,18 +228,29 @@
           <audio controls id="player"></audio>
           <p id="track"></p>
           <h3>Acoustic microscope · research view</h3>
-          <label>Timeline zoom
-            <select id="zoom"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select>
+          <label
+            >Timeline zoom
+            <select id="zoom">
+              <option value="1">1×</option>
+              <option value="2">2×</option>
+              <option value="4">4×</option>
+            </select>
           </label>
           <div id="viewport">
-          <div id="timelineCharts">
-          <h3>Original waveform</h3>
-          <canvas id="wave" aria-label="Original recording waveform"></canvas>
-          <h3>Reference waveform · independent recording</h3>
-          <canvas id="referenceWave" aria-label="Reference recording waveform"></canvas>
-          <p id="referenceDuration"></p>
-          <div id="maps"></div>
-          </div>
+            <div id="timelineCharts">
+              <h3>Original waveform</h3>
+              <canvas
+                id="wave"
+                aria-label="Original recording waveform"
+              ></canvas>
+              <h3>Reference waveform · independent recording</h3>
+              <canvas
+                id="referenceWave"
+                aria-label="Reference recording waveform"
+              ></canvas>
+              <p id="referenceDuration"></p>
+              <div id="maps"></div>
+            </div>
           </div>
           <p>
             Low frequencies at bottom, high at top. Brighter bands show more
@@ -256,13 +267,31 @@
           /></label>
           <output id="reading"></output>
           <h3>Sound events</h3>
-          <p>Estimates use frequency bands and time frames. Boundaries are approximate.
-            A decrease can be heard by comparing with the reference. Missing sound cannot be restored.</p>
-          <p>Use the original for context. Filtering is a listening aid and can hide other sounds. Missing energy cannot be restored. The reference is a separate recording, not time-aligned.</p>
-          <label>Filter strength for the next preview
-            <input id="strength" type="range" min="0" max="100" value="75" step="5" />
+          <p>
+            Estimates use frequency bands and time frames. Boundaries are
+            approximate. A decrease can be heard by comparing with the
+            reference. Missing sound cannot be restored.
+          </p>
+          <p>
+            Use the original for context. Filtering is a listening aid and can
+            hide other sounds. Missing energy cannot be restored. The reference
+            is a separate recording, not time-aligned.
+          </p>
+          <label
+            >Filter strength for the next preview
+            <input
+              id="strength"
+              type="range"
+              min="0"
+              max="100"
+              value="75"
+              step="5"
+            />
           </label>
-          <label><input type="checkbox" id="repeatClip" /> Loop selected audio</label>
+          <label
+            ><input type="checkbox" id="repeatClip" /> Loop selected
+            audio</label
+          >
           <div id="events"></div>
           <h3>Manual evidence</h3>
           <div id="evidence"></div>

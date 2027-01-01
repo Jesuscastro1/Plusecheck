@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import http.client
 import io
 import json
 import random
@@ -90,7 +91,13 @@ class RangeReader(io.RawIOBase):
                     float(retry_after) if retry_after.isdigit() else min(120.0, 5.0 * 2**attempt)
                 )
                 time.sleep(delay)
-            except (TimeoutError, urllib.error.URLError):
+            except (
+                ConnectionError,
+                TimeoutError,
+                http.client.HTTPException,
+                urllib.error.URLError,
+            ):
+                # ConnectionError and IncompleteRead also cover drops while reading the body.
                 if attempt == attempts - 1:
                     raise
                 time.sleep(min(120.0, 5.0 * 2**attempt))

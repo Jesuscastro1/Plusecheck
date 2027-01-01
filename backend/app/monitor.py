@@ -4,6 +4,7 @@ import base64
 import hashlib
 import io
 import json
+import logging
 import os
 import re
 import sqlite3
@@ -25,6 +26,7 @@ from .history import trend
 from .manuals import explain, load_catalog
 from .retrieval import offline_index
 
+logger = logging.getLogger(__name__)
 Record = dict[str, Any]
 SCHEMA = """
 PRAGMA foreign_keys=ON;
@@ -277,8 +279,14 @@ class Monitor:
                     retrieval = "local MPNet ranking"
                 except Exception:
                     # A missing model or a broken optional index must not block analysis.
+                    logger.warning(
+                        "Semantic ranking unavailable. It needs the backend 'semantic' extra and "
+                        "PULSECHECK_MPNET set to a local model directory.",
+                        exc_info=True,
+                    )
                     retrieval = "reviewed text (semantic ranking unavailable)"
         except (OSError, ValueError, TypeError, KeyError):
+            logger.warning("Manual catalog unavailable", exc_info=True)
             evidence = {"abstained": True, "reason": "Manual catalog unavailable"}
         evidence["retrieval"] = retrieval
         result.update(
