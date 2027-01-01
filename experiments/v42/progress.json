@@ -46,12 +46,10 @@
                    {
                        "id":  5,
                        "role":  "Gain and domain shifts",
-                       "status":  "pending",
-                       "artifacts":  [
-
-                                     ],
+                       "status":  "scores complete (negative)",
+                       "artifacts":  ["experiments/v42/gain.py", "docs/v42/serial-report.md"],
                        "commit":  null,
-                       "next":  "Inspect assigned evidence"
+                       "next":  "Validate microphone gain on real captures"
                    },
                    {
                        "id":  6,
@@ -77,32 +75,26 @@
                    {
                        "id":  8,
                        "role":  "Self-supervised features",
-                       "status":  "pending",
-                       "artifacts":  [
-
-                                     ],
+                       "status":  "scores complete (negative)",
+                       "artifacts":  ["experiments/v42/transfer.py", "docs/v42/serial-report.md"],
                        "commit":  null,
-                       "next":  "Inspect assigned evidence"
+                       "next":  "Cached teacher only, provenance unresolved"
                    },
                    {
                        "id":  9,
                        "role":  "Few-shot learning",
-                       "status":  "pending",
-                       "artifacts":  [
-
-                                     ],
+                       "status":  "scores complete (negative)",
+                       "artifacts":  ["experiments/v42/transfer.py", "docs/v42/serial-report.md"],
                        "commit":  null,
-                       "next":  "Inspect assigned evidence"
+                       "next":  "No gate pass, fan 00 AUC 0.6862"
                    },
                    {
                        "id":  10,
                        "role":  "Lightweight distillation",
-                       "status":  "pending",
-                       "artifacts":  [
-
-                                     ],
+                       "status":  "scores complete (negative)",
+                       "artifacts":  ["experiments/v42/transfer.py", "docs/v42/serial-report.md"],
                        "commit":  null,
-                       "next":  "Inspect assigned evidence"
+                       "next":  "Student loses discrimination"
                    },
                    {
                        "id":  11,
@@ -118,12 +110,10 @@
                    {
                        "id":  12,
                        "role":  "Independent audit",
-                       "status":  "protocol frozen",
-                       "artifacts":  [
-
-                                     ],
+                       "status":  "score audit complete",
+                       "artifacts":  ["experiments/v42/audit_scores.py", "docs/v42/serial-report.md"],
                        "commit":  null,
-                       "next":  "Audit comparison.json"
+                       "next":  "Score audit passed, raw provenance still open"
                    }
                ]
 }

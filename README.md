@@ -255,3 +255,43 @@ E2E workflow fails explicitly until the real end-to-end suite is implemented.
 Code is [MIT licensed](LICENSE). Dataset licensing is checked at download
 time; the code license does not relicense data or establish weight redistribution
 rights.
+
+## Local research queue on Windows
+
+Start Ollama locally with the default loopback address. Install uv and the NVIDIA
+driver first. From the repository root, run setup once with the worker stopped.
+It syncs the cu128 workspace, downloads both models, builds the alias, and benchmarks.
+The process-only policy option allows this local script without changing Windows defaults.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File scripts/setup-local-ai.ps1
+uv run python scripts/tasks.py local-ai
+```
+
+The second command alone starts the foreground overnight worker. Keep Windows awake.
+Submit work from another terminal. Stop with Ctrl+C. Use UTF-8 for model output.
+
+```powershell
+uv run python -m local_ai dsp "Explain how to verify a 440 Hz spectral peak."
+uv run python -m local_ai fft 42
+uv run python -X utf8 -m local_ai status
+```
+
+The 12 role names are acquisition, enrollment, learned-distances, domain-change,
+microphone, states, dsp, calibration, validation, customer-ui, documentation-retrieval
+and browser. Each supplies a role to one local model. Include the relevant observations
+in your prompt. No repository access, arbitrary commands or automatic cloud calls
+are granted to the model. Reserve architecture, difficult math and final review for Codex.
+
+Only fixed Python jobs execute. The fft job takes a nonnegative seed. The train job
+takes fan or pump and invokes the existing baseline CUDA pipeline with its configured
+manifest. Check the data gate before scheduling training. Run GPU workloads through
+this queue because independently started processes do not honor its lock.
+Use a dedicated local Ollama service with no competing clients.
+
+Run `uv run python -m local_ai drain` for a single pass or
+`uv run python -m local_ai benchmark` to repeat the synthetic benchmark with the worker
+stopped. Results and prompts are plaintext in ignored `.local-ai/queue.sqlite`.
+Back up that directory, including runs and benchmark logs. Interrupted jobs restart
+on the next launch, up to three attempts. Failed jobs remain visible in status.
+Resubmit them after resolving the cause. See the [benchmark and limits](docs/phases/local-ai-report.md).

@@ -81,9 +81,11 @@ def run(command: list[str], log_dir: Path, index: int) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("task", choices=[*TASKS, "check", "dev", "export", "seed-demo"])
+    parser.add_argument("task", choices=[*TASKS, "check", "dev", "export", "seed-demo", "local-ai"])
     parser.add_argument("--local-log", action="store_true", help="Keep hook logs in ignored .cache")
     args = parser.parse_args()
+    if args.task == "local-ai":
+        return subprocess.call([sys.executable, "-m", "local_ai", "run"], cwd=ROOT)
     if args.task in {"dev", "export", "seed-demo"}:
         if args.task == "dev":
             print("Reminder: your target host is a loud VM. Validate noise conditions and HTTPS.")

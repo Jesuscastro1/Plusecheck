@@ -281,3 +281,30 @@ Inspected instructions, git status, worktrees, branches, V4.1 reports, 38 regist
 - 2026-12-22 22:55 V4.2 agent 02: calibration.py (LOO reference self-score normalization); compare rerun; no gate pass; best C_M12_max FPR .0494 misses .4497.
 - 2026-12-22 23:10 V4.2 agent 11: ensemble.py (sets A/B/C, other-unit z-score, max/mean); E_C_mean AUC .9426 worst .7995 FPR .0556 misses .3597; no gate pass.
 - 2026-12-22 23:30 V4.2 agent 07: dsp.py (hires/tonal/mel/mod); ensemble D pre-registered; negative result, fan 00 best .719 vs E_C_mean .800; no gate pass.
+
+## 2026-12-23 | V4.2 sequential development checks
+
+Ran python -m experiments.v42.gain, then experiments.v42.transfer and experiments.v42.audit_scores under the local virtual environment. Reproduced clean M12 and audited 286 saved results. No pass. See docs/v42/serial-report.md. Ruff format and check passed on the new modules. Targeted pytest passed three tests with a sandbox cache warning. Initial uv cache access was denied. Retried uv run python scripts/tasks.py check with cache access and passed lint, format, type checks, 282 Python tests and one frontend test with one Python skip. Evidence in docs/verification/20261224T050734379024Z. Progress JSON validation initially stopped before writing on its UTF-8 byte order mark. Preserved the mark and validated the updated JSON.
+
+## 2026-12-23 | Fan 00 diagnostic follow-up
+
+Ran two inline .venv/Scripts/python.exe analyses using common.dataset(), evaluate.threshold(), scipy.stats.rankdata and baseline{5,100}.npz. Compared all 100 faults with 108 healthy recordings per draw. Verified M12 pair differences equal half the sum of M0 and Welch differences to 1e-12. Adding Welch reversed 8,302 correct pairs and repaired 2,410 incorrect pairs in 54,000 comparisons. At 100 draws the counts were 170,410 and 49,946 of 1,080,000. Envelope, Welch and M12 mean AUC were .8430/.6221/.7339 and .8476/.6259/.7360 respectively. Primary draw 1 contributed 52 of 103 false alarms. Of 37 faults missed across all five draws, 34 were caught at most ten times in 100 secondary draws, six never. Repeated comparisons reuse recordings. This identifies a scoring weakness, not a physical cause. No tuning or gate change.
+
+## 2026-12-25 | Local research infrastructure
+
+- Inspected ollama list, nvidia-smi and CUDA availability. Pulled qwen3.5:4b
+  and qwen3:4b and ran ollama create pulsecheck-ai -f local_ai/Modelfile.
+- uv add --dev psutil types-psutil filelock recorded dependencies. Default
+  sandbox denied uv cache and pytest temp access. Authorized runs passed.
+- Ran the local benchmark function and python -m local_ai drain with fft 42
+  and a DSP prompt. Both results persisted. See phases/local-ai-report.md.
+- Direct setup invocation was blocked by Windows execution policy. The scoped
+  RemoteSigned invocation reached all benchmark stages. The outer PowerShell
+  output pipeline returned 1 despite complete JSONL, so a clean setup exit
+  remains unconfirmed. No persistent policy change.
+- Corrected Ruff formatting and line length, annotated the retry list and
+  included local_ai in workspace mypy so ML source resolves.
+- uv run python scripts/tasks.py check --local-log passed lint, types, 288
+  Python tests and one frontend test. One ONNX test skipped due to missing
+  optional dependency. Evidence .cache/verification/20261225T190913788233Z.
+  Six local tests include simulated GPU OOM and exclusion. No phase change.
