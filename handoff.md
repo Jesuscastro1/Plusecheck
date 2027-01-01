@@ -1,3 +1,7 @@
+# PulseCheck V4.3
+
+Start with [HANDOFF_V43.md](HANDOFF_V43.md). The earlier record below is historical.
+
 # PulseCheck V4.1 handoff | December 22, 2026
 
 Product PulseCheck, repository [Jesuscastro1/Plusecheck](https://github.com/Jesuscastro1/Plusecheck). Work branch `feature/pulsecheck-v4.1`. Verified recovery tag `pulsecheck-v4.0-final` at `12878d1`. Use `git log -3 --oneline` and `git status -sb` to check current revision and local changes.

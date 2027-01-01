@@ -81,6 +81,7 @@ function show(id) {
   window.scrollTo(0, 0);
 }
 function resetAudio() {
+  contextEnd = null;
   player.pause();
   player.removeAttribute("src");
   player.load();
@@ -174,7 +175,7 @@ async function switchTab(name) {
     $("rows").replaceChildren();
     const rows = await api(path("history"));
     const profiles = await api(path("baseline"));
-    for (const p of profiles)
+    for (const p of profiles) {
       append(
         "rows",
         "p",
@@ -186,6 +187,21 @@ async function switchTab(name) {
           new Date(p.created).toLocaleDateString() +
           (p.repair ? " · " + p.repair : ""),
       );
+      if (p.revision !== machine.version)
+        button("rows", "Restore baseline v" + p.revision, async () => {
+          if (
+            !confirm(
+              "Use this baseline for future scans? Saved scans stay unchanged.",
+            )
+          )
+            return;
+          machine = await api(path("rollback"), {
+            version: p.revision,
+            confirm: true,
+          });
+          await switchTab("history");
+        });
+    }
     if (!rows.length) append("rows", "p", "No scans recorded.");
     const max = rows.reduce((n, r) => Math.max(n, r.score), 1);
     for (const r of rows.reverse()) {
@@ -254,7 +270,11 @@ async function accept(buf, label) {
   const audio = await new OfflineAudioContext(1, 1, 16000).decodeAudioData(
     buf.slice(0),
   );
-  const x = audio.getChannelData(0),
+  const left = audio.getChannelData(0),
+    x =
+      audio.numberOfChannels === 2 && !left.some(Boolean)
+        ? audio.getChannelData(1)
+        : left,
     rms = Math.sqrt(x.reduce((s, v) => s + v * v, 0) / x.length),
     level = rms ? (20 * Math.log10(rms)).toFixed(1) + " dBFS" : "silent";
   if (tab === "investigate") {
@@ -263,7 +283,7 @@ async function accept(buf, label) {
     $("place").value = "";
     return;
   }
-  if (clips.length >= (tab === "enroll" ? 5 : 1))
+  if (clips.length >= (tab === "enroll" ? 15 : 1))
     throw Error("Clear clips to replace the selection.");
   if (audio.duration < 5 || audio.duration > 30)
     throw Error("Use 5–30 seconds of sound.");
@@ -362,8 +382,8 @@ async function record() {
 }
 async function submit() {
   if (tab === "enroll") {
-    if (clips.length !== 5)
-      throw Error("Collect five recordings before submitting.");
+    if (clips.length < 5 || clips.length > 15)
+      throw Error("Collect 5–15 recordings before submitting.");
     if (
       machine.version &&
       !confirm(
@@ -409,6 +429,14 @@ async function submit() {
 }
 
 let pictures = [];
+let contextEnd = null;
+$("zoom").onchange = () => {
+  const view = $("viewport");
+  $("timelineCharts").style.width = 100 * Number($("zoom").value) + "%";
+  view.scrollLeft =
+    view.scrollWidth * (+$("time").value / $("time").max) -
+    view.clientWidth / 2;
+};
 function chart(canvas, draw) {
   const m = scan.maps,
     w = m.time_s.length,
@@ -455,29 +483,46 @@ function seek() {
     player.currentTime = +$("time").value;
   read();
 }
-async function audio(which, play = true) {
-  const blob = await api("analyses/" + scan.id + "/audio/" + which);
-  if (which === "original") {
-    const x = (
-      await new OfflineAudioContext(1, 1, 16000).decodeAudioData(
-        await blob.arrayBuffer(),
-      )
-    ).getChannelData(0);
-    pictures.length = 4;
-    chart($("wave"), (ctx, w, h) => {
-      ctx.fillStyle = "#75edd1";
-      for (let i = 0; i < w; i++) {
-        const part = x.subarray((i * x.length) / w, ((i + 1) * x.length) / w);
-        const amp =
-          (part.reduce((a, b) => Math.max(a, Math.abs(b)), 0) * h) / 2;
-        ctx.fillRect(i, h / 2 - amp, 1, 2 * amp + 1);
-      }
-    });
+async function waveform(which, blob, reportScan) {
+  const decoded = await new OfflineAudioContext(1, 1, 16000).decodeAudioData(
+    await blob.arrayBuffer(),
+  );
+  if (scan !== reportScan) return;
+  const x = decoded.getChannelData(0);
+  const draw = (ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "#75edd1";
+    for (let i = 0; i < w; i++) {
+      const part = x.subarray((i * x.length) / w, ((i + 1) * x.length) / w);
+      const amp = (part.reduce((a, b) => Math.max(a, Math.abs(b)), 0) * h) / 2;
+      ctx.fillRect(i, h / 2 - amp, 1, 2 * amp + 1);
+    }
+  };
+  if (which === "original") chart($("wave"), draw);
+  else {
+    const c = $("referenceWave");
+    c.width = $("wave").width;
+    c.height = $("wave").height;
+    draw(c.getContext("2d"), c.width, c.height);
+    $("referenceDuration").textContent =
+      decoded.duration.toFixed(1) + " s · separate timeline, no time alignment";
   }
+}
+async function audio(which, play = true, end = null) {
+  const reportScan = scan;
+  const blob = await api("analyses/" + scan.id + "/audio/" + which);
+  if (scan !== reportScan) return;
+  if (which === "original" && !play) await waveform(which, blob, reportScan);
+  if (scan !== reportScan) return;
+  contextEnd = end;
   if (streamURL) URL.revokeObjectURL(streamURL);
   streamURL = URL.createObjectURL(blob);
   source = which;
   player.src = streamURL;
+  player.loop = $("repeatClip").checked;
+  $("repeatClip").onchange = () => {
+    player.loop = $("repeatClip").checked;
+  };
   $("track").textContent =
     "Listening to " +
     which +
@@ -490,6 +535,10 @@ async function audio(which, play = true) {
 async function report(r) {
   resetAudio();
   scan = r;
+  $("referenceWave").width = 1;
+  $("referenceDuration").textContent = "";
+  $("zoom").value = "1";
+  $("timelineCharts").style.width = "100%";
   pictures = [];
   $("history").hidden = $("capture").hidden = true;
   $("result").hidden = false;
@@ -601,7 +650,38 @@ async function report(r) {
   for (const which of ["original", "enhanced", "reference"])
     button("sounds", "▶ " + which, () => audio(which));
   if (!r.events.length) append("events", "p", "No events flagged.");
-  for (const e of r.events)
+  if (r.evidence_state === "suspected_contaminated_reference")
+    append(
+      "comparison",
+      "p",
+      "The reference may already contain a fault. Verify machine condition before re-enrollment.",
+    );
+  for (const e of r.events) {
+    append(
+      "events",
+      "p",
+      "Spectral change · " +
+        (e.end_s - e.start_s).toFixed(2) +
+        " s · peak near " +
+        Math.round(e.peak_hz) +
+        " Hz",
+    );
+    button("events", "Play with 1 s of context", () => {
+      $("time").value = Math.max(0, e.start_s - 1);
+      return audio("original", true, e.end_s + 1);
+    });
+    const progression = r.trend.event_progression?.find((p) => p.id === e.id);
+    if (progression)
+      append(
+        "events",
+        "p",
+        (e.event_type || "Change") +
+          " / " +
+          progression.state +
+          " / " +
+          progression.matches +
+          " earlier matches",
+      );
     button(
       "events",
       "▶ " +
@@ -623,6 +703,12 @@ async function report(r) {
         return audio(e.id);
       },
     );
+    if (e.change_db > 0)
+      button("events", "Listen to filtered band", () =>
+        audio("filter-" + $("strength").value + "-" + e.id),
+      );
+    else button("events", "Compare with reference", () => audio("reference"));
+  }
   const evidence = r.explanation;
   append(
     "evidence",
@@ -659,10 +745,18 @@ async function report(r) {
   );
   read();
   await audio("original", false);
+  if (scan === r) {
+    const ref = await api("analyses/" + r.id + "/audio/reference");
+    await waveform("reference", ref, r);
+  }
 }
 $("time").oninput = seek;
 $("frequency").oninput = read;
 player.ontimeupdate = () => {
+  if (contextEnd !== null && player.currentTime >= contextEnd) {
+    player.pause();
+    contextEnd = null;
+  }
   if (scan && ["original", "enhanced"].includes(source) && !player.paused) {
     $("time").value = player.currentTime;
     read();

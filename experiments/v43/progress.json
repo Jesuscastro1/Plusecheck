@@ -1,0 +1,29 @@
+{
+  "stage": "development_complete",
+  "branch": "feature/pulsecheck-v4.3",
+  "base": "7f4741c",
+  "implementation": "fa533f8",
+  "research": "18ca057",
+  "completed": [
+    "replay",
+    "compare",
+    "conditions",
+    "localization",
+    "pooling",
+    "schema",
+    "report",
+    "check",
+    "build",
+    "smoke"
+  ],
+  "running": [],
+  "promote": false,
+  "phase1": "open",
+  "sealed": [
+    "DCASE",
+    "reserved DUE"
+  ],
+  "next": "Collect independently verified sessions and pre-register before validation",
+  "report": "docs/phases/v43-report.md",
+  "handoff": "HANDOFF_V43.md"
+}

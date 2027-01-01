@@ -1,7 +1,8 @@
 // Exercise the real loopback UI with seeded synthetic audio and an in-memory database.
+// Needs pnpm install and an installed Google Chrome. Run with scripts/tasks.py smoke.
 const {
   chromium,
-} = require("../../.cache/exports/node_modules/playwright-core");
+} = require("../../frontend/node_modules/playwright-core");
 const { spawn } = require("node:child_process");
 const { once } = require("node:events");
 const assert = require("node:assert/strict");
@@ -100,9 +101,9 @@ s.serve_forever()`,
     await page.check("#verified");
     await page.setInputFiles(
       "#file",
-      [1, 2, 3, 4, 5].map((i) => clip(i)),
+      [1, 2, 3, 4, 5, 7].map((i) => clip(i)),
     );
-    await page.waitForSelector("#clips li:nth-child(5)");
+    await page.waitForSelector("#clips li:nth-child(6)");
     await page.click("#submit");
     await page.waitForFunction(() =>
       document.querySelector("#quality").textContent.includes("verified"),
@@ -140,7 +141,11 @@ s.serve_forever()`,
         document.querySelector("#track").textContent.includes("enhanced") &&
         document.querySelector("#player").currentTime > 0,
     );
-    await page.click("#events button:first-of-type");
+    await page.click("#events button:has-text('1 s of context')");
+    await page.waitForFunction(() =>
+      document.querySelector("#track").textContent.includes("original"),
+    );
+    await page.click("#events button:has-text('▶')");
     await page.waitForFunction(() =>
       document.querySelector("#track").textContent.includes("event-"),
     );
@@ -148,6 +153,30 @@ s.serve_forever()`,
     await page.waitForSelector("#rows button");
     await page.click("#rows button");
     await page.waitForSelector("#maps canvas");
+    await page.click("[data-tab=enroll]");
+    await page.check("#verified");
+    await page.setInputFiles(
+      "#file",
+      [11, 12, 13, 14, 15].map((i) => clip(i)),
+    );
+    await page.waitForSelector("#clips li:nth-child(5)");
+    await page.click("#submit");
+    await page.waitForFunction(() =>
+      document.querySelector("#summary").textContent.includes("Baseline v2"),
+    );
+    await page.click("[data-tab=history]");
+    for (const version of [1, 2]) {
+      await page.click(
+        "#rows button:has-text('Restore baseline v" + version + "')",
+      );
+      await page.waitForFunction(
+        (v) =>
+          document
+            .querySelector("#summary")
+            .textContent.includes("Baseline v" + v),
+        version,
+      );
+    }
     await page.click("#remove");
     await page.waitForSelector("#add");
     assert.equal(await page.locator("#list button").count(), 0);

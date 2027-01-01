@@ -4,10 +4,12 @@ import base64
 import hashlib
 import io
 import json
+import logging
 import os
 import re
 import sqlite3
 import time
+import zlib
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -18,12 +20,14 @@ import pulsecheck_dsp.conditions as conditions
 import pulsecheck_dsp.personal as personal
 import soundfile as sf
 import soxr
+from pulsecheck_dsp.localization import preview
 from pulsecheck_dsp.normalize import Audio
 
 from .history import trend
 from .manuals import explain, load_catalog
 from .retrieval import offline_index
 
+logger = logging.getLogger(__name__)
 Record = dict[str, Any]
 SCHEMA = """
 PRAGMA foreign_keys=ON;
@@ -45,20 +49,25 @@ def decode(value: object) -> Audio:
         raise ValueError("Expected a base64 WAV file up to 6 MB")
     try:
         with sf.SoundFile(io.BytesIO(base64.b64decode(value, validate=True))) as f:
+            if f.format not in ("WAV", "WAVEX"):
+                raise ValueError("Use a WAV file. Other audio formats are not supported.")
             if (
-                f.format != "WAV"
-                or f.channels not in (1, 2)
+                f.channels not in (1, 2)
                 or not 16000 <= f.samplerate <= 96000
                 or not 5 * f.samplerate <= f.frames <= 30 * f.samplerate
             ):
                 raise ValueError("Use a 5–30 second mono or stereo WAV, 16–96 kHz")
-            samples = f.read(dtype="float32", always_2d=True)[:, 0]
+            channels = f.read(dtype="float32", always_2d=True)
             if (
-                len(samples) != f.frames
-                or not np.isfinite(samples).all()
-                or np.max(abs(samples)) > 1
+                len(channels) != f.frames
+                or not np.isfinite(channels).all()
+                or np.max(abs(channels)) > 1
             ):
                 raise ValueError("Incomplete or invalid audio")
+            # Preserve existing first-channel profiles, including opposite-phase stereo.
+            samples = channels[:, 0]
+            if f.channels == 2 and not np.any(samples):
+                samples = channels[:, 1]
             return np.asarray(soxr.resample(samples, f.samplerate, 16000), dtype=np.float32)
     except (RuntimeError, OverflowError, TypeError) as exc:
         raise ValueError("Invalid WAV file") from exc
@@ -100,6 +109,24 @@ def capture_settings(body: Record, n: int) -> list[Record]:
     return settings
 
 
+def valid_token(token: str) -> bool:
+    return re.fullmatch("[a-f0-9]{64}", token) is not None
+
+
+def pack_map(current_db: list[list[float]]) -> bytes:
+    return zlib.compress(np.asarray(current_db, dtype="<f4").tobytes())
+
+
+def unpack_maps(stored: bytes | str, baseline: Record) -> Record:
+    """Rebuild display maps. Older scans hold every map as JSON text."""
+    if isinstance(stored, str):
+        maps: Record = json.loads(stored)
+        return maps
+    bands = len(baseline["center_db"])
+    current = np.frombuffer(zlib.decompress(stored), dtype="<f4").reshape(bands, -1)
+    return personal.deviation_maps(baseline, current.astype(np.float32))
+
+
 def dumps(data: object) -> str:
     return json.dumps(data, allow_nan=False, separators=(",", ":"))
 
@@ -115,7 +142,7 @@ class Monitor:
         self.days = days
 
     def handle(self, token: str, method: str, path: str, body: Record) -> Any:
-        if not re.fullmatch("[a-f0-9]{64}", token):
+        if not valid_token(token):
             raise PermissionError
         owner = hashlib.sha256(token.encode()).hexdigest()
         now = time.time()
@@ -159,6 +186,7 @@ class Monitor:
                 m,
                 id=uuid4().hex,
                 version=0,
+                state="no_reference",
                 schema=1,
                 created=stamp(),
                 policy=policy,
@@ -204,6 +232,24 @@ class Monitor:
             ]
         if method != "POST":
             raise LookupError
+        if action == "rollback":
+            target = b.get("version")
+            saved = {
+                r[0] for r in sql("SELECT version FROM profiles WHERE machine=?", (mid,)).fetchall()
+            }
+            if (
+                type(target) is not int
+                or target not in saved - {version}
+                or b.get("confirm") is not True
+            ):
+                raise ValueError("Confirm another saved baseline version")
+            restored = self.profile(mid, target)
+            meta.update(version=target, state=restored["state"])
+            sql(
+                "UPDATE machines SET metadata=?,touched=? WHERE id=?",
+                (dumps(meta), time.time(), mid),
+            )
+            return meta
         if action == "enrollment":
             return self.enroll(meta, b)
         if action == "review" and advisory:
@@ -259,8 +305,14 @@ class Monitor:
                     retrieval = "local MPNet ranking"
                 except Exception:
                     # A missing model or a broken optional index must not block analysis.
+                    logger.warning(
+                        "Semantic ranking unavailable. It needs the backend 'semantic' extra and "
+                        "PULSECHECK_MPNET set to a local model directory.",
+                        exc_info=True,
+                    )
                     retrieval = "reviewed text (semantic ranking unavailable)"
         except (OSError, ValueError, TypeError, KeyError):
+            logger.warning("Manual catalog unavailable", exc_info=True)
             evidence = {"abstained": True, "reason": "Manual catalog unavailable"}
         evidence["retrieval"] = retrieval
         result.update(
@@ -270,6 +322,8 @@ class Monitor:
             schema=1,
             created=stamp(),
             baseline_state=profile["state"],
+            evidence_state=profile.get("evidence_state", profile["state"]),
+            population_reference=None,
             original_score=original["score"],
             original_state=self.profile(mid, 1)["state"],
             observation=observation,
@@ -297,7 +351,7 @@ class Monitor:
             )
         sql(
             "INSERT INTO scans VALUES(?,?,?,?,?)",
-            (result["id"], mid, dumps(result), dumps(maps), audio.tobytes()),
+            (result["id"], mid, dumps(result), pack_map(maps["current_db"]), audio.tobytes()),
         )
         sql("UPDATE machines SET touched=? WHERE id=?", (time.time(), mid))
         return dict(result, maps=maps)
@@ -330,9 +384,17 @@ class Monitor:
             raise ValueError("Replacing a reference requires explicit verification")
         bank = {str(i): decode(c) for i, c in enumerate(clips, 1)}
         base = personal.enroll(bank, mode=meta["mode"], verified=verified)
+        if base["state"] not in ("verified", "provisional"):
+            return dict(state=base["state"], version=meta["version"], reviews=base["reviews"])
+        review = conditions.review(bank)
+        base["representative_id"] = review["medoid"]
+        base["evidence_state"] = (
+            "suspected_contaminated_reference"
+            if not verified and meta["condition"] == "suspect"
+            else base["state"]
+        )
         if meta.get("policy") == "v41_advisory":
             base["capture_settings"] = capture_settings(b, len(bank))
-            review = conditions.review(bank)
             base["conditions"] = review["reference"]
             base["condition_review"] = review["state"]
             if (
@@ -342,7 +404,9 @@ class Monitor:
             ):
                 raise ValueError("Review the position and operating mode before confirming.")
         if base["state"] in ("verified", "provisional"):
-            meta["version"] += 1
+            meta["version"] = self.db.execute(
+                "SELECT COALESCE(MAX(version),0)+1 FROM profiles WHERE machine=?", (meta["id"],)
+            ).fetchone()[0]
             meta["state"] = base["state"]
             base.update(
                 created=stamp(),
@@ -353,7 +417,7 @@ class Monitor:
             )
             self.db.execute(
                 "INSERT INTO profiles VALUES(?,?,?,?)",
-                (meta["id"], meta["version"], dumps(base), bank["1"].tobytes()),
+                (meta["id"], meta["version"], dumps(base), bank[review["medoid"]].tobytes()),
             )
             self.db.execute(
                 "UPDATE machines SET metadata=?,touched=? WHERE id=?",
@@ -371,7 +435,7 @@ class Monitor:
             raise LookupError
         r = json.loads(row[0])
         if len(p) == 1:
-            return dict(r, maps=json.loads(row[1]))
+            return dict(r, maps=unpack_maps(row[1], self.profile(r["machine"], r["version"])))
         if len(p) == 2 and p[1] in ("events", "explanations", "report"):
             return {"events": r["events"], "explanations": r["explanation"], "report": r}[p[1]]
         if len(p) != 3 or p[1] != "audio":
@@ -385,5 +449,8 @@ class Monitor:
         audio = np.frombuffer(row[2], dtype=np.float32)
         if p[2] == "original":
             return wav(audio)
-        r["maps"] = json.loads(row[1])
+        r["maps"] = unpack_maps(row[1], self.profile(r["machine"], r["version"]))
+        if p[2].startswith("filter-"):
+            _, strength, event_id = p[2].split("-", 2)
+            return wav(preview(audio, r, event_id, intensity=float(strength) / 100))
         return wav(personal.listen(audio, r, event_id=None if p[2] == "enhanced" else p[2]))

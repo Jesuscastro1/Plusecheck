@@ -1,15 +1,19 @@
 """Serve the single-user research prototype only on loopback."""
 
 import json
+import logging
 import os
 import sqlite3
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Lock
 
-from .monitor import Monitor, dumps
+from .monitor import Monitor, dumps, valid_token
 
+logger = logging.getLogger(__name__)
 ROOT = Path(__file__).resolve().parents[2]
+# Fifteen 8 MB base64 clips plus metadata and microphone settings.
+MAX_BODY = 120_100_000
 STATIC = {
     "/": ("index.html", "text/html"),
     "/app.js": ("app.js", "text/javascript"),
@@ -22,7 +26,8 @@ def handler(monitor: Monitor) -> type[BaseHTTPRequestHandler]:
 
     class Local(BaseHTTPRequestHandler):
         def log_message(self, format: str, *args: object) -> None:
-            pass
+            # Request line and status only. Tokens and bodies must never be logged.
+            logger.info("%s", ascii(format % args))
 
         def reply(self, status: int, value: object, mime: str = "application/json") -> None:
             data = value if isinstance(value, bytes) else dumps(value).encode()
@@ -57,13 +62,13 @@ def handler(monitor: Monitor) -> type[BaseHTTPRequestHandler]:
             if not self.path.startswith("/api/"):
                 raise LookupError
             auth = self.headers.get("Authorization", "")
-            if not auth.startswith("Bearer "):
-                raise PermissionError
+            if not auth.startswith("Bearer ") or not valid_token(auth[7:]):
+                raise PermissionError  # Reject before reading the body.
             b = {}
             if self.command == "POST":
                 length = int(self.headers.get("Content-Length", "0"))
                 if (
-                    not 0 < length <= 120_001_000
+                    not 0 < length <= MAX_BODY
                     or self.headers.get_content_type() != "application/json"
                 ):
                     raise ValueError("Expected bounded JSON")
@@ -86,6 +91,7 @@ def handler(monitor: Monitor) -> type[BaseHTTPRequestHandler]:
             except (ConnectionError, TimeoutError):
                 return
             except Exception:
+                logger.exception("Unexpected error handling %s %s", self.command, ascii(self.path))
                 self.reply(500, {"error": "Local processing failed"})
 
         do_POST = do_GET
@@ -94,14 +100,30 @@ def handler(monitor: Monitor) -> type[BaseHTTPRequestHandler]:
     return Local
 
 
+class LocalServer(ThreadingHTTPServer):
+    # Windows lets a second server share the port when reuse is on. Elsewhere reuse only
+    # permits a quick restart.
+    allow_reuse_address = os.name != "nt"
+
+
 def main() -> None:
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     path = ROOT / ".cache" / "monitor.sqlite3"
     path.parent.mkdir(exist_ok=True)
     db = sqlite3.connect(path, check_same_thread=False)
     try:
         monitor = Monitor(db, int(os.getenv("PULSECHECK_RETENTION_DAYS", "30")))
-        with ThreadingHTTPServer(("127.0.0.1", 8765), handler(monitor)) as server:
-            server.timeout = 20
+        try:
+            server = LocalServer(("127.0.0.1", 8765), handler(monitor))
+        except OSError as error:
+            raise SystemExit(f"Could not open port 8765. Is PulseCheck running? {error}") from error
+        with server:
+            print(
+                "Reminder: the target host is a loud VM. Record on the client device near the "
+                "machine. Background noise can invalidate comparisons. Host capability and "
+                "HTTPS still need validation.",
+                flush=True,
+            )
             print("PulseCheck research prototype http://127.0.0.1:8765/", flush=True)
             server.serve_forever()
     finally:

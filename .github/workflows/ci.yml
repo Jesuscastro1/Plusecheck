@@ -20,9 +20,10 @@ jobs:
           cache: pnpm
       - run: uv sync --locked --all-packages --extra cpu
       - run: pnpm install --frozen-lockfile
-      - run: make lint typecheck test build
+      - run: make lint typecheck test build smoke
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: verification
-          path: docs/verification/
+          path: .cache/verification/
+          include-hidden-files: true

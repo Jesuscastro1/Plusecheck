@@ -1,3 +1,29 @@
+## 2027-01-01 | PulseCheck V4.4
+
+- Branched at b2728f8. Verified the six development units, tested pooling,
+  calibration, bank selection and synthetic events. Added stereo fallback
+  and waveform comparison. Phase 1 stays open. See the [implementation log](v44/implementation-log.md)
+  and [validation](v44/validation.md) for commands, corrections and results.
+
+## 2026-12-25 | PulseCheck V4.3
+
+- Confirmed 7f4741c, made recovery/v4.2-7f4741c and switched to feature/pulsecheck-v4.3.
+  Sandbox denied initial Git writes. Approved Git calls succeeded. Prior local
+  experiments, queue infrastructure and existing modifications are separate.
+- Local Ollama responded to two reviewed requests. Regression tests initially
+  reproduced opposite-direction recurrence and false progression, plus missing
+  medoid selection. All fixed. Added scipy explicitly to backend via uv add.
+- Ran python -m experiments.v43.replay, compare, conditions, localization,
+  pooling, report and schema. Raw DSP matched 1645 clips. See the V4.3 ledger.
+  Rejected threshold promotion. No independent data opened.
+- Fixed mypy inference and missing scipy stub handling, Ruff import order and
+  long lines, a local script encoding error and a duplicate pytest module name.
+  Synthetic uv run node tools/research/v4_smoke.cjs passed. uv run python
+  scripts/tasks.py build --local-log passed (20261225T193935103188Z).
+  uv run python scripts/tasks.py check --local-log passed (20261225T193938549961Z)
+  with 307 Python passes, one optional ONNX skip and one frontend pass.
+  Automatic commit checks rerun on staged changes. No remote CI claim.
+
 | 22:50 |# Action timeline
 | 22:50 |
 | 22:50 |Times below are 2026-12-16 in America/Chicago (UTC−06:00), unless explicitly UTC.
@@ -247,3 +273,77 @@ Reviewed git status, history, ignore rules, research tools and file sizes. Defau
 - Guided integration commit bb76769 passed the hook. After resuming, python -m tools.research.v41_data --compare-mimii verified both archives and 8,418 recordings. python -m experiments.v41.domain_due scored only the approved section 00 comparison. No duplicate candidates against 3,840 original development clips. No new independent confirmation.
 - Ran experiments.v41.cache, study, validation, robustness, calibration, states, localization_audit, latency and registry with python -m. Shorter resampling produced a non-multiple of 400 samples, fixed by trimming only the frame summary. Corrected NumPy scalar serialization on independent event replay. Research scripts tools/research/v41_{events,metric,manuals}.py and v41_browser.cjs cover synthetic signal tests, frozen embeddings, manufacturer sources and local runtime. See experiments/v41/registry.json for commands, docs/phases/v41-report.md for matched metrics. E025 and E038 remain blocked.
 - Verified 237 Python passes and one optional skip, one frontend pass and build (20261223T031904808003Z and 20261223T031942764857Z UTC). Retested python -m pytest -q ml/tests/test_dense21.py::test_export_when_installed with PYTHONPATH=.cache/exports/deps. Passed with four legacy export deprecation warnings. Local service medians 149.7 and 179.9 ms. Exported handoff.md and V4.1 decision record.
+
+## 2026-12-22 | V4.2 baseline
+Inspected instructions, git status, worktrees, branches, V4.1 reports, 38 registry entries, analysis paths, available hardware, manifests and cached inputs. Verified local and remote ce2ce9f. Created feature/pulsecheck-v4.2 and pushed new recovery tag pulsecheck-v4.1-final. Pre-existing worktrees and CSV outputs left untouched. uv run python scripts/tasks.py check passed 237 Python and one frontend test, one optional skip (20261223T041352245660Z). Started python -m tools.research.v42.replay in an isolated cache. Exclusive shared-branch paths prevent competing Git index writes.
+
+- 2026-12-22 22:40 V4.2: resumed after Codex session; added experiments/v42/compare.py; ran common comparison 5/30/100 draws; 0/56 methods pass gates; M12 reproduced .9046/.0549/.4793. Journal in HANDME_V42.md.
+- 2026-12-22 22:55 V4.2 agent 02: calibration.py (LOO reference self-score normalization); compare rerun; no gate pass; best C_M12_max FPR .0494 misses .4497.
+- 2026-12-22 23:10 V4.2 agent 11: ensemble.py (sets A/B/C, other-unit z-score, max/mean); E_C_mean AUC .9426 worst .7995 FPR .0556 misses .3597; no gate pass.
+- 2026-12-22 23:30 V4.2 agent 07: dsp.py (hires/tonal/mel/mod); ensemble D pre-registered; negative result, fan 00 best .719 vs E_C_mean .800; no gate pass.
+
+## 2026-12-23 | V4.2 sequential development checks
+
+Ran python -m experiments.v42.gain, then experiments.v42.transfer and experiments.v42.audit_scores under the local virtual environment. Reproduced clean M12 and audited 286 saved results. No pass. See docs/v42/serial-report.md. Ruff format and check passed on the new modules. Targeted pytest passed three tests with a sandbox cache warning. Initial uv cache access was denied. Retried uv run python scripts/tasks.py check with cache access and passed lint, format, type checks, 282 Python tests and one frontend test with one Python skip. Evidence in docs/verification/20261224T050734379024Z. Progress JSON validation initially stopped before writing on its UTF-8 byte order mark. Preserved the mark and validated the updated JSON.
+
+## 2026-12-23 | Fan 00 diagnostic follow-up
+
+Ran two inline .venv/Scripts/python.exe analyses using common.dataset(), evaluate.threshold(), scipy.stats.rankdata and baseline{5,100}.npz. Compared all 100 faults with 108 healthy recordings per draw. Verified M12 pair differences equal half the sum of M0 and Welch differences to 1e-12. Adding Welch reversed 8,302 correct pairs and repaired 2,410 incorrect pairs in 54,000 comparisons. At 100 draws the counts were 170,410 and 49,946 of 1,080,000. Envelope, Welch and M12 mean AUC were .8430/.6221/.7339 and .8476/.6259/.7360 respectively. Primary draw 1 contributed 52 of 103 false alarms. Of 37 faults missed across all five draws, 34 were caught at most ten times in 100 secondary draws, six never. Repeated comparisons reuse recordings. This identifies a scoring weakness, not a physical cause. No tuning or gate change.
+
+## 2026-12-25 | Local research infrastructure
+
+- Inspected ollama list, nvidia-smi and CUDA availability. Pulled qwen3.5:4b
+  and qwen3:4b and ran ollama create pulsecheck-ai -f local_ai/Modelfile.
+- uv add --dev psutil types-psutil filelock recorded dependencies. Default
+  sandbox denied uv cache and pytest temp access. Authorized runs passed.
+- Ran the local benchmark function and python -m local_ai drain with fft 42
+  and a DSP prompt. Both results persisted. See phases/local-ai-report.md.
+- Direct setup invocation was blocked by Windows execution policy. The scoped
+  RemoteSigned invocation reached all benchmark stages. The outer PowerShell
+  output pipeline returned 1 despite complete JSONL, so a clean setup exit
+  remains unconfirmed. No persistent policy change.
+- Corrected Ruff formatting and line length, annotated the retry list and
+  included local_ai in workspace mypy so ML source resolves.
+- uv run python scripts/tasks.py check --local-log passed lint, types, 288
+  Python tests and one frontend test. One ONNX test skipped due to missing
+  optional dependency. Evidence .cache/verification/20261225T190913788233Z.
+  Six local tests include simulated GPU OOM and exclusion. No phase change.
+
+## 2027-01-01 | Audit fixes, Phase 0 (safety net)
+
+- Ignored .claude/. tasks.py now logs to ignored .cache/verification. Milestone evidence needs --record. CI uploads the new path with include-hidden-files.
+- pulsecheck-manifest and pulsecheck-split refuse to replace an existing file without --force. README writes local manifests to ml/data/interim. Added pulsecheck-train --manifest because the three-ID download lacks the id_04 clips in the committed splits.csv.
+- Ran both commands against the committed mimii.csv and splits.csv without --force. Both exited with an error and the files were unchanged. Details in bugfixReadMe.md.
+
+## 2027-01-01 | Audit fixes, Phase 1 (evaluation and observability)
+
+- pulsecheck-evaluate gained --trained-manifest and --original-test-only. Clips without a stored score skip the drift check only when a verified extension added them; a missing score for an original test clip is an error. Invalid combinations give usage errors.
+- Scored fan run 20261217T045458974401Z and pump run 20261217T050700101486Z with splits-phase1.csv. Drift 2.6e-07 and 2.8e-07. Held-out id_06 AUC .3373 and .3582 reproduce the recorded failures, so the gate is unchanged. The fan run also scored against splits.csv as an extension, with 304 clips lacking stored scores. Two evaluations in parallel took about four minutes.
+- The local server logs request lines and tracebacks for unexpected errors, without tokens or bodies. WAVEX uploads are accepted.
+
+## 2027-01-01 | Audit fixes, Phase 2 (dependencies, CI and I/O)
+
+- Declared direct imports for the backend, ml and local_ai. Added the backend semantic extra. uv lock removed no package, and uv export for the cpu and cu128 extras matches the previous lock. The semantic packages were not installed.
+- Lint and Prettier cover frontend/v4, which needed formatting. CI runs the browser smoke test. playwright-core 1.56.1 is a declared dev dependency and uses installed Chrome.
+- First smoke run failed. It expected the first event button to play the event, but V4.4 placed a context button there. Commit a2415af failed the same way. Updated the script to test both buttons; it passed on Chrome 158. Loud VM reminder issued first.
+- Dropped reads get all eight download attempts. A failed Ollama unload no longer stops the fallback model. Manual catalog and semantic ranking errors are logged. Remote CI has not run.
+
+## 2027-01-01 | Audit fixes, Phase 3 (state, storage, server and UI)
+
+- Any other saved baseline can be restored, and the UI accepts 5–15 references. New scans store one zlib-compressed float32 dB map. Display maps are rebuilt from it and the scan's baseline. Older JSON rows stay readable and are not rewritten.
+- A seeded 30 s comparison against commit a2415af produced identical analysis and enhanced audio hashes. Tests compare packed and JSON rows for maps and every audio preview.
+- The server rejects malformed tokens before reading the body, refuses a shared port on Windows and prints the loud VM reminder. Ctrl+C in the local worker saves jobs that were running.
+- Browser smoke test now uses six references and restores v1, then v2. Passed on Chrome 158 after the loud VM reminder.
+
+## 2027-01-01 | Audit fixes, Phase 4 (documentation)
+
+- Corrected CUDA status, .env.example, project metadata, architecture and CI notes. A CUDA matrix product ran on the GTX 1660 SUPER with torch 2.11.0+cu128, the build recorded in all eight Phase 1 runs.
+- tasks.py dev starts app.server. It served the page with the loud VM reminder, and a second server was refused with WinError 10048. Stopped it and removed the empty database it created.
+- Full record in bugfixReadMe.md. Phase 1 gate unchanged and open.
+
+## 2027-01-01 | Adversarial verification of audit fixes
+
+- Re-ran all 20 items with real commands on temporary copies. Found a flaky map parity test (3 of 12 runs failed), no retry for SSLEOFError, a KeyError that escapes the Ollama fallback, and full-archive downloads replacing provenance.json. Not fixed, pending user approval. See Verification Pass in bugfixReadMe.md.
+- Full suites passed on this run: 351 Python, one optional skip, one frontend test.
+- With user approval, fixed all four. The parity test compares decoded samples (0 of 20 runs failed), every network OSError is retried, no unload error blocks the fallback, and full-archive downloads refuse a different provenance.json while still resuming an identical request.
+- Pushed 910a156. GitHub CI passed for the push (run 53204899032) and pull request (run 53204902703), including the browser smoke test and the log artifact. Updated bugfixReadMe.md.

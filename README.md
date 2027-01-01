@@ -1,5 +1,29 @@
 # PulseCheck
 
+## V4.4 acoustic microscope research
+
+Open a machine report to compare waveforms, zoom the signed energy map and
+listen around a highlighted region. Reference playback has its own timeline.
+Use a client near the machine. The target VM is loud, noise can invalidate
+comparisons and host capacity and HTTPS still need validation.
+The [V4.4 report](docs/phases/v44-report.md) and [handoff](HANDOFF_V44.md)
+cover the separate offline experiments. Phase 1 remains open.
+
+## V4.3 personalized monitoring research
+
+See the [V4.3 report](docs/phases/v43-report.md) and [recovery handoff](HANDOFF_V43.md).
+New enrollment selects representative audio and compares median conditions.
+History tracks increases and decreases separately. Select a marked event to
+hear context, adjust the band filter for increased energy or loop the clip.
+Reduced energy requires listening to a separate reference. In History, restore
+any other saved baseline to use it for future scans without changing saved scans.
+
+The markers are experimental. Short clicks were missed and interference often
+triggered highlights. A change score cannot establish a fault, cause or safety.
+Keep five or more verified recordings where possible. The application does
+not run the offline research ensemble. [Reproduction steps](docs/v43/experiment-log.md)
+use existing development caches. No new model download is needed for monitoring.
+
 Acoustic diagnostic research for fans and pumps, with planned phone and laptop
 recording. The GitHub repository is named **Plusecheck**, as requested; the product
 is **PulseCheck**.
@@ -58,8 +82,8 @@ need validation. Use a trusted local development computer for this prototype.
 After installing the workspace dependencies below, run `uv run python -m app.server`
 and open http://127.0.0.1:8765/ in that computer's browser. Stop with Ctrl+C.
 Do not forward the port. The Python server serves the static UI directly.
-Register a machine, select its actual condition, and supply five separate
-10–15 second WAV clips in one mode and position. Use a sixth clip for a scan.
+Register a machine, select its actual condition, and supply 5–15 separate
+10–15 second WAV clips in one mode and position. Use another clip for a scan.
 Only attest to a healthy baseline after independent verification.
 
 The app stores private scan audio, reference samples and metadata in
@@ -71,6 +95,15 @@ Set `PULSECHECK_RETENTION_DAYS` to change this. See the
 reviewed manual catalog and field limitations. Highlights are listening aids.
 No operating threshold has met the deployment targets.
 
+`PULSECHECK_CATALOG` names an optional JSON file of reviewed manual passages. To rank
+those passages with a local MPNet model, add `--extra semantic` to the `uv sync` command
+below (a large download) and set `PULSECHECK_MPNET` to the model's directory. If ranking
+fails, scans still finish and the server log shows the reason. This ranking has been
+tested with mocks only.
+
+`uv run python scripts/tasks.py smoke` drives this UI in installed Google Chrome with
+synthetic audio and an in-memory database.
+
 ## Settings and launch reminder
 
 | Setting | Value |
@@ -80,15 +113,15 @@ No operating threshold has met the deployment targets.
 | Intended use | Non-commercial research |
 | Clients | iOS / Android phones and laptops |
 | Target host | **loud VM** — user wording retained |
-| Training | CPU-safe default; NVIDIA GPU detected, PyTorch CUDA not yet verified |
+| Training | CPU-safe default; CUDA training validated on a GTX 1660 SUPER (torch 2.11+cu128) |
 
 **Before launching the web app, remember the loud VM issue.** Record from the
 client device near the machine and control surrounding noise. Hosting location
 does not substitute for microphone placement. The intended VM setup and HTTPS
-access need verification before deployment. No microphone capture is started by
-the scaffold.
+access need verification before deployment. The V4 UI records only after you press
+the record button and allow microphone access.
 
-## Develop the scaffold
+## Develop the workspace
 
 Prerequisites: Git, uv 0.10.10, Python 3.11, Node 22 LTS and pnpm 10.34.10.
 Versions are pinned in `uv.lock`, `pnpm-lock.yaml`, `.python-version` and
@@ -122,9 +155,11 @@ under Program Files when needed. Restricted execution environments may block
 esbuild's parent-directory lookup; run normally in a trusted developer terminal
 or request the environment's command approval. Do not disable security controls.
 
-`make dev`, `make export` and `make seed-demo` intentionally exit
-with an unavailable message until their phases are implemented. Compose files
-are empty skeletons; `docker compose up` does not start a demo.
+`make dev` starts the local V4 app at http://127.0.0.1:8765/, the same as
+`uv run python -m app.server`. `make export` and `make seed-demo` exit with an
+unavailable message until their phases are implemented. Compose files are empty
+skeletons; `docker compose up` does not start a demo. `.env.example` lists the
+settings the code reads. Nothing loads `.env` automatically.
 
 ## Phase 1 research workflow
 
@@ -153,13 +188,19 @@ partial download).
 ```sh
 uv sync --locked --all-packages --extra cu128
 uv run pulsecheck-download --download --subset --max-download-gb 5
-uv run pulsecheck-manifest --root ml/data/raw/mimii --output ml/data/manifests/mimii.csv
-uv run pulsecheck-split ml/data/manifests/mimii.csv --output ml/data/manifests/splits.csv
-uv run pulsecheck-train --config ml/configs/baseline_ae_gpu.yaml --machine fan
-uv run pulsecheck-train --config ml/configs/baseline_ae_gpu.yaml --machine pump
+uv run pulsecheck-manifest --root ml/data/raw/mimii --output ml/data/interim/mimii-local.csv
+uv run pulsecheck-split ml/data/interim/mimii-local.csv --output ml/data/interim/splits-local.csv
+uv run pulsecheck-train --config ml/configs/baseline_ae_gpu.yaml --machine fan --manifest ml/data/interim/splits-local.csv
+uv run pulsecheck-train --config ml/configs/baseline_ae_gpu.yaml --machine pump --manifest ml/data/interim/splits-local.csv
 # Attempt 2 (current) uses ml/configs/ae_wide_gpu.yaml. Re-score a finished run per ID/split:
-uv run pulsecheck-evaluate ml/artifacts/runs/<run-dir>
+uv run pulsecheck-evaluate ml/artifacts/runs/<run-dir> --manifest ml/data/interim/splits-local.csv
 ```
+
+The committed `ml/data/manifests/mimii.csv` and `splits.csv` are the 4,640-clip
+research manifests, which also include `id_04`. Finished runs are pinned to manifest
+hashes, so keep them. The manifest and split commands refuse to replace an existing
+file unless you pass `--force`. Training configs use the committed `splits.csv`, which
+needs the `id_04` audio, so pass `--manifest` for the three-ID download above.
 
 Training never touches end-user devices. Phones and laptops only record and
 upload WAV clips; scoring runs on the server with a ~1,000-parameter model that
@@ -189,7 +230,8 @@ See [ADR 0009](docs/adr/0009-splits.md) for this explicit distinction.
 - `frontend`: TypeScript scaffold and dependency-free V4 recording UI in `v4/`.
 - `docs/adr`: architectural decisions, including pending implementation details.
 - `docs/phases`: phase plans, reports and acceptance evidence.
-- `docs/verification`: timestamped command outputs and JSONL exit-code records.
+- `docs/verification`: milestone command outputs and JSONL exit-code records, written
+  with `tasks.py check --record`. Routine runs log to ignored `.cache/verification`.
 - `docs/action-log.md`: human-readable chronology, including failed attempts.
 
 The supplied brief is preserved as [reference material](docs/reference/PULSECHECK_AGENT_PROMPT.md).
@@ -225,9 +267,51 @@ next phase begins. See [architecture](docs/architecture.md),
 
 Use scoped Conventional Commits, update the action log and affected ADRs, and run
 the checks before each commit. Keep datasets, recordings, model weights, secrets
-and local tools out of Git. CI currently validates the scaffold only; the manual
-E2E workflow fails explicitly until the real end-to-end suite is implemented.
+and local tools out of Git. CI runs lint, types, unit tests and a browser smoke test
+with synthetic audio. The manual E2E workflow fails explicitly until the real
+end-to-end suite is implemented.
 
 Code is [MIT licensed](LICENSE). Dataset licensing is checked at download
 time; the code license does not relicense data or establish weight redistribution
 rights.
+
+## Local research queue on Windows
+
+Start Ollama locally with the default loopback address. Install uv and the NVIDIA
+driver first. From the repository root, run setup once with the worker stopped.
+It syncs the cu128 workspace, downloads both models, builds the alias, and benchmarks.
+The process-only policy option allows this local script without changing Windows defaults.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File scripts/setup-local-ai.ps1
+uv run python scripts/tasks.py local-ai
+```
+
+The second command alone starts the foreground overnight worker. Keep Windows awake.
+Submit work from another terminal. Stop with Ctrl+C. Use UTF-8 for model output.
+
+```powershell
+uv run python -m local_ai dsp "Explain how to verify a 440 Hz spectral peak."
+uv run python -m local_ai fft 42
+uv run python -X utf8 -m local_ai status
+```
+
+The 12 role names are acquisition, enrollment, learned-distances, domain-change,
+microphone, states, dsp, calibration, validation, customer-ui, documentation-retrieval
+and browser. Each supplies a role to one local model. Include the relevant observations
+in your prompt. Ctrl+C starts no new jobs, then waits for running ones and saves their
+results. A training job can keep the worker open until it ends. No repository access, arbitrary commands or automatic cloud calls
+are granted to the model. Reserve architecture, difficult math and final review for Codex.
+
+Only fixed Python jobs execute. The fft job takes a nonnegative seed. The train job
+takes fan or pump and invokes the existing baseline CUDA pipeline with its configured
+manifest. Check the data gate before scheduling training. Run GPU workloads through
+this queue because independently started processes do not honor its lock.
+Use a dedicated local Ollama service with no competing clients.
+
+Run `uv run python -m local_ai drain` for a single pass or
+`uv run python -m local_ai benchmark` to repeat the synthetic benchmark with the worker
+stopped. Results and prompts are plaintext in ignored `.local-ai/queue.sqlite`.
+Back up that directory, including runs and benchmark logs. Interrupted jobs restart
+on the next launch, up to three attempts. Failed jobs remain visible in status.
+Resubmit them after resolving the cause. See the [benchmark and limits](docs/phases/local-ai-report.md).

@@ -1,3 +1,5 @@
+import http.client
+import ssl
 import zipfile
 from dataclasses import replace
 from pathlib import Path
@@ -189,3 +191,77 @@ def test_extend_splits_preserves_base_and_holdout() -> None:
 
     with pytest.raises(ValueError, match="missing or changed"):
         extend_splits([_replace(base_rows[0], source_sha256="x"), *base_rows[1:]], base)
+
+
+def test_manifest_commands_refuse_overwrite(tmp_path: Path, monkeypatch, capsys) -> None:
+    import sys
+
+    from pulsecheck_ml.data import manifest as manifest_cli
+    from pulsecheck_ml.data import splits as splits_cli
+
+    rows = [
+        Recording(
+            f"{unit}-{i}.wav",
+            "MIMII",
+            "fan",
+            unit,
+            "normal",
+            "original",
+            6,
+            10.0,
+            16000,
+            unit + str(i),
+        )
+        for unit in ("id_00", "id_02")
+        for i in range(6)
+    ]
+    source, output = tmp_path / "source.csv", tmp_path / "committed.csv"
+    write_manifest(rows, source)
+    output.write_text("keep me")
+    monkeypatch.setattr(manifest_cli, "build_manifest", lambda *_: rows)
+    for module, arguments in (
+        (manifest_cli, ["--root", str(tmp_path)]),
+        (splits_cli, [str(source)]),
+    ):
+        output.write_text("keep me")
+        command = ["cli", *arguments, "--output", str(output)]
+        monkeypatch.setattr(sys, "argv", command)
+        with pytest.raises(SystemExit):
+            module.main()
+        assert "--force" in capsys.readouterr().err
+        assert output.read_text() == "keep me"
+        monkeypatch.setattr(sys, "argv", [*command, "--force"])
+        module.main()
+        assert len(read_manifest(output)) == 12
+
+
+def test_full_download_keeps_other_provenance(tmp_path: Path) -> None:
+    import json
+
+    path = tmp_path / "provenance.json"
+    path.write_text('{"files": [], "subset": {}}')
+    with pytest.raises(ValueError, match="another download"):
+        download({"files": []}, tmp_path, 10)
+    assert path.read_text() == '{"files": [], "subset": {}}'
+    path.write_text('{"files": []}')
+    download({"files": []}, tmp_path, 10)  # The same request can resume.
+    assert json.loads(path.read_text()) == {"files": []}
+
+
+@pytest.mark.parametrize(
+    "error", [ConnectionResetError(), http.client.IncompleteRead(b"ab"), ssl.SSLEOFError()]
+)
+def test_range_reader_retries_dropped_reads(monkeypatch, error) -> None:
+    from unittest.mock import MagicMock
+
+    from pulsecheck_ml.data import download as module
+
+    response = MagicMock(status=206)
+    response.__enter__.return_value = response
+    monkeypatch.setattr(module.urllib.request, "urlopen", lambda *_, **__: response)
+    monkeypatch.setattr(module.time, "sleep", lambda _: None)
+    response.read.side_effect = [error, error, b"data"]
+    assert module.RangeReader("https://example.invalid", 4)._get(0, 4) == b"data"
+    response.read.side_effect = [error] * 8
+    with pytest.raises(type(error)):
+        module.RangeReader("https://example.invalid", 4)._get(0, 4)

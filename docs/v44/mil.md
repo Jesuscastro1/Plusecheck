@@ -1,0 +1,13 @@
+# Multiple instance learning
+
+Recording labels supervise bags. Each unit supplies 108 normal and 100 abnormal queries. For a target at index i in fan 00/02/04 then pump 00/02/04 order, the next cyclic unit within family calibrates, the other family at the same index validates, and the remaining three train. No reference audio enters the classifier. Labels are available for other development units in each fold. This is cross-validation on previously inspected machines.
+
+The shared frame cache uses 25 ms Hann power summaries. For 250, 500, 1000 and 2000 ms windows we concatenate mean and population SD of each log band at 50% overlap. End anchoring preserves the tail. A one-frame bag has zero SD. No zero padding is required. Source rows retain the ordered manifest index and the local NPZ records window coordinates. Full windows number 79, 39, 19 and 9 in ten seconds.
+
+The 20-band MLP maps 40 inputs through 32 and 16 SiLU units. Compare mean, max, top three, normalized LogSumExp and learned attention at 500 ms. The 64/128 Mel candidates convolve over frequency on the two summary channels with depthwise and pointwise blocks of 32, 64 and 128 channels. This sacrifices within-window time order. Compare GroupNorm and BatchNorm at 64 bins. The 128-bin run also doubles embedding size, so its difference cannot be attributed to resolution alone.
+
+CPU training uses two Torch threads, seeded permutations, Adam at 0.005, batch 64, logits BCE, gradient norm clipping at 5 and nonfinite checks. Train-only scaling, patience 3 and best validation state restoration. Maximum 20 MLP or eight CNN epochs. Only one weighted run uses the training negative-to-positive ratio. Compare seeds 44 and 45 on the attention baseline. Full per-fold curves, zero-based best epochs, parameter counts and timings are in [fits](../../experiments/v44/fits.json). Timings exclude feature extraction and describe batched execution. No persisted weights.
+
+Mean, max, top-k and smooth pooling have 1857 parameters. Attention has 2001. The 64-bin CNN has 20413. The six top-k fits took about one second total in this run, versus 73 seconds for 64-bin GroupNorm. AUC fell from .599 to .517 across the two attention seeds. Class weighting changed AUC by less than .001. No gated extension was justified.
+
+For attention, remove the largest-weight window or substitute the corresponding window from a healthy calibration bag. The recorded mean logit differences are sensitivity probes. Overlapping neighbors still contain much of the same sound. No attention-based location is confirmed. Max-weight removal in mean pooling selects an arbitrary tied window. Learned localizations still need controlled injections and human annotation.

@@ -1,0 +1,119 @@
+﻿{
+    "baseline":  "ce2ce9f",
+    "branch":  "feature/pulsecheck-v4.2",
+    "agents":  [
+                   {
+                       "id":  1,
+                       "role":  "Baseline and missed faults",
+                       "status":  "scores complete",
+                       "artifacts":  [
+
+                                     ],
+                       "commit":  null,
+                       "next":  "Reviewed in experiments/v42/comparison.json; no gate pass"
+                   },
+                   {
+                       "id":  2,
+                       "role":  "Calibration",
+                       "status":  "scores complete",
+                       "artifacts":  [
+                                         "experiments/v42/calibration.py",
+                                         "docs/v42/handoffs/agent_02.md"
+                                     ],
+                       "commit":  null,
+                       "next":  "No gate pass; best C_M12_max .0494/.4497"
+                   },
+                   {
+                       "id":  3,
+                       "role":  "Variance and distances",
+                       "status":  "scores complete",
+                       "artifacts":  [
+
+                                     ],
+                       "commit":  null,
+                       "next":  "Reviewed in experiments/v42/comparison.json; no gate pass"
+                   },
+                   {
+                       "id":  4,
+                       "role":  "Temporal detection",
+                       "status":  "scores complete",
+                       "artifacts":  [
+
+                                     ],
+                       "commit":  null,
+                       "next":  "Reviewed in experiments/v42/comparison.json; no gate pass"
+                   },
+                   {
+                       "id":  5,
+                       "role":  "Gain and domain shifts",
+                       "status":  "scores complete (negative)",
+                       "artifacts":  ["experiments/v42/gain.py", "docs/v42/serial-report.md"],
+                       "commit":  null,
+                       "next":  "Validate microphone gain on real captures"
+                   },
+                   {
+                       "id":  6,
+                       "role":  "Operating states",
+                       "status":  "scores complete",
+                       "artifacts":  [
+
+                                     ],
+                       "commit":  null,
+                       "next":  "Reviewed in experiments/v42/comparison.json; no gate pass"
+                   },
+                   {
+                       "id":  7,
+                       "role":  "DSP and fan 00",
+                       "status":  "scores complete (negative)",
+                       "artifacts":  [
+                                         "experiments/v42/dsp.py",
+                                         "docs/v42/handoffs/agent_07.md"
+                                     ],
+                       "commit":  null,
+                       "next":  "No DSP family beats fan 00 .80; ensemble D worse than C"
+                   },
+                   {
+                       "id":  8,
+                       "role":  "Self-supervised features",
+                       "status":  "scores complete (negative)",
+                       "artifacts":  ["experiments/v42/transfer.py", "docs/v42/serial-report.md"],
+                       "commit":  null,
+                       "next":  "Cached teacher only, provenance unresolved"
+                   },
+                   {
+                       "id":  9,
+                       "role":  "Few-shot learning",
+                       "status":  "scores complete (negative)",
+                       "artifacts":  ["experiments/v42/transfer.py", "docs/v42/serial-report.md"],
+                       "commit":  null,
+                       "next":  "No gate pass, fan 00 AUC 0.6862"
+                   },
+                   {
+                       "id":  10,
+                       "role":  "Lightweight distillation",
+                       "status":  "scores complete (negative)",
+                       "artifacts":  ["experiments/v42/transfer.py", "docs/v42/serial-report.md"],
+                       "commit":  null,
+                       "next":  "Student loses discrimination"
+                   },
+                   {
+                       "id":  11,
+                       "role":  "Fault recovery ensemble",
+                       "status":  "scores complete",
+                       "artifacts":  [
+                                         "experiments/v42/ensemble.py",
+                                         "docs/v42/handoffs/agent_11.md"
+                                     ],
+                       "commit":  null,
+                       "next":  "E_C_mean .9426/.7995/.0556/.3597; fan 00 binding"
+                   },
+                   {
+                       "id":  12,
+                       "role":  "Independent audit",
+                       "status":  "score audit complete",
+                       "artifacts":  ["experiments/v42/audit_scores.py", "docs/v42/serial-report.md"],
+                       "commit":  null,
+                       "next":  "Score audit passed, raw provenance still open"
+                   }
+               ]
+}

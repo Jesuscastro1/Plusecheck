@@ -1,0 +1,30 @@
+{
+  "agent": 7,
+  "track": "healthy-only",
+  "features": {
+    "hires": [
+      1645,
+      2049
+    ],
+    "tonal": [
+      1645,
+      2049
+    ],
+    "mel": [
+      1645,
+      128
+    ],
+    "mod": [
+      1645,
+      1024
+    ]
+  },
+  "scoring": "robust per-bin deviation (1 dB floor), mean/top10 pooling, raw and max-reference normalized",
+  "runtime_s": {
+    "extract": 26.429394200094976,
+    "5": 0.7739864999894053,
+    "30": 4.271181200048886,
+    "100": 15.426274099969305
+  },
+  "reproduction": "uv run python -m experiments.v42.dsp"
+}

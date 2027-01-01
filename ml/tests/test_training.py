@@ -173,3 +173,49 @@ def test_evaluate_on_verified_extension_only(tmp_path: Path) -> None:
     write_manifest(moved, leaky)
     with pytest.raises(ValueError, match="changes an assignment"):
         evaluate_run(run, leaky, tmp_path / "audio", 1e-5, manifest)
+
+
+def test_evaluate_cli_scores_extension_with_new_clips(tmp_path: Path, monkeypatch, capsys) -> None:
+    import sys
+
+    from pulsecheck_ml.data.download import checksum
+    from pulsecheck_ml.data.manifest import read_manifest
+    from pulsecheck_ml.evaluation import evaluate
+
+    _, manifest, feature_path = _synthetic(tmp_path)
+    audio_root = tmp_path / "audio"
+    config = TrainingConfig(
+        epochs=1,
+        batch_size=8,
+        features=feature_path,
+        manifest=manifest,
+        audio_root=audio_root,
+        output=tmp_path / "runs",
+    )
+    run = run_training(config, "fan")
+    rows = read_manifest(manifest)
+    test_row = next(r for r in rows if r.split == "test_seen")
+    new_path = str(Path(test_row.path).with_name("new-clip.wav").as_posix())
+    samples, rate = sf.read(audio_root / test_row.path, dtype="float32")
+    sf.write(audio_root / new_path, samples * 0.5, rate)
+    added = replace(test_row, path=new_path, source_sha256=checksum(audio_root / new_path))
+    extended = tmp_path / "extended.csv"
+    write_manifest([*rows, added], extended)
+
+    def cli(*flags: str) -> dict:
+        command = ["evaluate", str(run), "--manifest", str(extended), "--audio-root"]
+        monkeypatch.setattr(sys, "argv", [*command, str(audio_root), *flags])
+        evaluate.main()
+        return json.loads(capsys.readouterr().out)[0]
+
+    trained = ["--trained-manifest", str(manifest)]
+    assert cli(*trained)["clips_without_stored_score"] == 1
+    assert cli(*trained, "--original-test-only")["clips_without_stored_score"] == 0
+    for flags in ([], ["--original-test-only"]):
+        with pytest.raises(SystemExit):
+            cli(*flags)
+        assert "--trained-manifest" in capsys.readouterr().err
+    scores = json.loads((run / "scores.json").read_text())
+    (run / "scores.json").write_text(json.dumps(scores[1:]))
+    with pytest.raises(ValueError, match="missing recordings"):
+        evaluate.evaluate_run(run, extended, audio_root, 1e-5, manifest)

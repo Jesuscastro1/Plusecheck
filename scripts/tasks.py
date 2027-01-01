@@ -17,6 +17,7 @@ TASKS = {
     "typecheck": [["mypy"], ["pnpm", "typecheck"]],
     "test": [["pytest"], ["pnpm", "test"]],
     "build": [["pnpm", "build"]],
+    "smoke": [["node", "tools/research/v4_smoke.cjs"]],
     "train": [["pulsecheck-train", "--machine", "fan"], ["pulsecheck-train", "--machine", "pump"]],
 }
 
@@ -40,7 +41,9 @@ def run(command: list[str], log_dir: Path, index: int) -> int:
     print(f"[{started}] {' '.join(command)}", flush=True)
     environment = os.environ.copy()
     environment["PATH"] = (
-        str(ROOT / ".tools" / "node" / "node_modules" / ".bin")
+        str(Path(sys.executable).parent)
+        + os.pathsep
+        + str(ROOT / ".tools" / "node" / "node_modules" / ".bin")
         + os.pathsep
         + environment.get("PATH", "")
     )
@@ -81,15 +84,30 @@ def run(command: list[str], log_dir: Path, index: int) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("task", choices=[*TASKS, "check", "dev", "export", "seed-demo"])
-    parser.add_argument("--local-log", action="store_true", help="Keep hook logs in ignored .cache")
+    parser.add_argument("task", choices=[*TASKS, "check", "dev", "export", "seed-demo", "local-ai"])
+    parser.add_argument(
+        "--record",
+        action="store_true",
+        help="Write milestone evidence to tracked docs/verification instead of ignored .cache",
+    )
+    parser.add_argument(
+        "--local-log", action="store_true", help="Deprecated: ignored .cache is now the default"
+    )
     args = parser.parse_args()
-    if args.task in {"dev", "export", "seed-demo"}:
-        if args.task == "dev":
-            print("Reminder: your target host is a loud VM. Validate noise conditions and HTTPS.")
+    if args.task == "local-ai":
+        return subprocess.call([sys.executable, "-m", "local_ai", "run"], cwd=ROOT)
+    if args.task == "dev":
+        # The server prints the required loud VM reminder before it accepts requests.
+        try:
+            return subprocess.call([sys.executable, "-m", "app.server"], cwd=ROOT)
+        except KeyboardInterrupt:
+            return 130
+    if args.task in {"export", "seed-demo"}:
         print(f"'{args.task}' is not implemented yet; consult docs/phases/phase-1-report.md.")
         return 2
-    log_root = ROOT / (".cache" if args.local_log else "docs") / "verification"
+    if args.record and args.local_log:
+        parser.error("Choose either --record or --local-log")
+    log_root = ROOT / ("docs" if args.record else ".cache") / "verification"
     log_dir = log_root / datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
     log_dir.mkdir(parents=True)
     tasks = ["lint", "typecheck", "test"] if args.task == "check" else [args.task]

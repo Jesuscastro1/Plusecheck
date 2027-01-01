@@ -3,6 +3,8 @@
 Uses only artifacts written at training time (best.pt, training-only normalization in
 results.json, feature-config.json) and the manifest pinned by hash. Test recordings
 are scored, never fitted. Fails if re-scored values drift from the stored scores.json.
+Clips added by a verified manifest extension have no stored score to compare against;
+the report counts them as `clips_without_stored_score`.
 """
 
 from __future__ import annotations
@@ -47,12 +49,17 @@ def evaluate_run(
     trained_manifest: Path | None = None,
     original_test_only: bool = False,
 ) -> dict[str, Any]:
+    if original_test_only and trained_manifest is None:
+        raise ValueError("--original-test-only requires --trained-manifest")
     results = json.loads((run / "results.json").read_text(encoding="utf-8"))
     original_tests: set[str] | None = None
     if trained_manifest is not None:
         original_tests = check_extension(trained_manifest, manifest, results["manifest_sha256"])
     elif checksum(manifest) != results["manifest_sha256"]:
-        raise ValueError("Manifest differs from the one this run was trained on")
+        raise ValueError(
+            "Manifest differs from the one this run was trained on. Pass that file as --manifest, "
+            "or as --trained-manifest to score a verified extension of it"
+        )
     features = FeatureConfig.model_validate(results["feature_config"])
     stats = Standardization(
         np.asarray(results["normalization"]["mean"], dtype=np.float32),
@@ -76,14 +83,18 @@ def evaluate_run(
         and r.split.startswith("test_")
         and (not original_test_only or original_tests is None or r.path in original_tests)
     ]
-    if original_test_only and original_tests is None:
-        raise ValueError("--original-test-only requires --trained-manifest")
+    if not rows:
+        raise ValueError(f"Manifest has no test recordings for {machine}")
+    unstored = {r.path for r in rows if r.path not in stored}
+    if unstored and (original_tests is None or unstored & original_tests):
+        raise ValueError("scores.json is missing recordings this run was tested on")
     scored, max_drift = [], 0.0
     for row in rows:
         score = score_recording(model, resolve_recording(audio_root, row), features, stats)
-        max_drift = max(
-            max_drift, abs(score - stored[row.path]) / max(abs(stored[row.path]), 1e-12)
-        )
+        if row.path in stored:
+            max_drift = max(
+                max_drift, abs(score - stored[row.path]) / max(abs(stored[row.path]), 1e-12)
+            )
         scored.append((row, score))
     if max_drift > tolerance:
         raise ValueError(f"Re-scored values drift from scores.json (max rel {max_drift:.2e})")
@@ -109,6 +120,7 @@ def evaluate_run(
         "evaluation_manifest_sha256": checksum(manifest),
         "test_set": "original" if original_test_only else "evaluation_manifest",
         "max_relative_drift_vs_scores_json": max_drift,
+        "clips_without_stored_score": len(unstored),
         "rows": table,
     }
 
@@ -117,13 +129,36 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runs", nargs="+", type=Path)
     parser.add_argument("--manifest", type=Path, default=Path("ml/data/manifests/splits.csv"))
+    parser.add_argument(
+        "--trained-manifest",
+        type=Path,
+        help="The manifest the run was trained on, when --manifest extends it",
+    )
+    parser.add_argument(
+        "--original-test-only",
+        action="store_true",
+        help="Score only the trained manifest's test clips (requires --trained-manifest)",
+    )
     parser.add_argument("--audio-root", type=Path, default=Path("ml/data/raw/mimii"))
     parser.add_argument("--tolerance", type=float, default=1e-4)
     parser.add_argument("--output", type=Path, help="Optional JSON output path")
     args = parser.parse_args()
-    reports = [
-        evaluate_run(run, args.manifest, args.audio_root, args.tolerance) for run in args.runs
-    ]
+    if args.original_test_only and not args.trained_manifest:
+        parser.error("--original-test-only requires --trained-manifest")
+    try:
+        reports = [
+            evaluate_run(
+                run,
+                args.manifest,
+                args.audio_root,
+                args.tolerance,
+                args.trained_manifest,
+                args.original_test_only,
+            )
+            for run in args.runs
+        ]
+    except ValueError as error:
+        parser.error(str(error))
     text = json.dumps(reports, indent=2)
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)

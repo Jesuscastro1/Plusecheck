@@ -183,7 +183,14 @@ canvas {
   cursor: crosshair;
   background: #122b36;
 }
-#wave {
+#viewport {
+  overflow-x: auto;
+}
+#referenceWave {
+  cursor: default;
+}
+#wave,
+#referenceWave {
   height: 85px;
 }
 output {

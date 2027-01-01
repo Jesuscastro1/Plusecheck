@@ -4,7 +4,7 @@
 - Intended research scope: fans and pumps; non-commercial.
 - Training data downloaded: none.
 - Metrics: not measured; no AUC or robustness claims.
-- GPU: NVIDIA hardware detected; CUDA framework compatibility not verified.
+- GPU: CUDA training validated on a GTX 1660 SUPER with torch 2.11+cu128. CPU remains the default.
 - Default compute policy: CPU until measured compatibility is known.
 - Deployment: no ONNX model or runtime service exists.
 - Weight redistribution: not evaluated; no weights available.

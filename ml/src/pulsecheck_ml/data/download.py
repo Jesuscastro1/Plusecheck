@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import http.client
 import io
 import json
 import random
@@ -90,7 +91,8 @@ class RangeReader(io.RawIOBase):
                     float(retry_after) if retry_after.isdigit() else min(120.0, 5.0 * 2**attempt)
                 )
                 time.sleep(delay)
-            except (TimeoutError, urllib.error.URLError):
+            except (OSError, http.client.HTTPException):
+                # OSError covers URLError, timeouts, resets and TLS drops, also mid-read.
                 if attempt == attempts - 1:
                     raise
                 time.sleep(min(120.0, 5.0 * 2**attempt))
@@ -298,10 +300,13 @@ def download(metadata: dict[str, Any], root: Path, max_bytes: int) -> None:
         raise ValueError(
             f"Download is {total} bytes, above explicit budget {max_bytes}; approval needed"
         )
+    provenance = root / "provenance.json"
+    if provenance.exists() and json.loads(provenance.read_text(encoding="utf-8")) != metadata:
+        raise ValueError(f"{provenance} describes another download. Choose a different --root.")
     root.mkdir(parents=True, exist_ok=True)
     if shutil.disk_usage(root).free < total * 5:
         raise ValueError("Insufficient space for archives plus extraction budget (5x compressed)")
-    (root / "provenance.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
+    provenance.write_text(json.dumps(metadata, indent=2), encoding="utf-8")
     for entry in files:
         name = entry["key"]
         if Path(name).name != name or "/" in name or "\\" in name:

@@ -1,5 +1,6 @@
 """Advisory recording comparisons. Never infer a mechanical state or reject gain alone."""
 
+from hashlib import sha256
 from typing import Any
 
 import numpy as np
@@ -88,8 +89,25 @@ def review(clips: dict[str, Audio]) -> Record:
     """Advisory only. The five-clip minimum is unchanged for stored monitoring."""
     if not 1 <= len(clips) <= 15:
         raise ValueError("Use one to fifteen clips")
-    conditions = [describe(x) for x in clips.values()]
-    changes = [compare(conditions[0], c) for c in conditions[1:]]
+    keys = sorted(clips, key=lambda k: sha256(clips[k].tobytes()).digest())
+    conditions = [describe(clips[k]) for k in keys]
+    bands = np.array([c["bands_db"] for c in conditions])
+    distances = np.abs(bands[:, None] - bands[None, :]).mean(axis=2)
+    index = int(distances.sum(axis=1).argmin())
+    reference = dict(conditions[index])
+    for key in (
+        "level_dbfs",
+        "quiet_frame_dbfs",
+        "spread_db",
+        "dropout_fraction",
+        "clipping",
+        "duration_s",
+    ):
+        reference[key] = float(np.median([c[key] for c in conditions]))
+    reference.update(
+        bands_db=np.median(bands, axis=0).tolist(), version="conditions-2", timeline=[]
+    )
+    changes = [compare(reference, c) for c in conditions]
     n = len(clips)
     state = "additional recording requested" if n < 5 else "sufficiently consistent"
     if n == 1:
@@ -105,7 +123,8 @@ def review(clips: dict[str, Audio]) -> Record:
     return dict(
         state=state,
         remaining=max(0, 5 - n),
-        reference=conditions[0],
+        reference=reference,
+        medoid=keys[index],
         changes=changes,
         spread_db=float(np.ptp([c["level_dbfs"] for c in conditions])),
     )
