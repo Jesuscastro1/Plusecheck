@@ -340,3 +340,9 @@ Ran two inline .venv/Scripts/python.exe analyses using common.dataset(), evaluat
 - Corrected CUDA status, .env.example, project metadata, architecture and CI notes. A CUDA matrix product ran on the GTX 1660 SUPER with torch 2.11.0+cu128, the build recorded in all eight Phase 1 runs.
 - tasks.py dev starts app.server. It served the page with the loud VM reminder, and a second server was refused with WinError 10048. Stopped it and removed the empty database it created.
 - Full record in bugfixReadMe.md. Phase 1 gate unchanged and open.
+
+## 2027-01-01 | Adversarial verification of audit fixes
+
+- Re-ran all 20 items with real commands on temporary copies. Found a flaky map parity test (3 of 12 runs failed), no retry for SSLEOFError, a KeyError that escapes the Ollama fallback, and full-archive downloads replacing provenance.json. Not fixed, pending user approval. See Verification Pass in bugfixReadMe.md.
+- Full suites passed on this run: 351 Python, one optional skip, one frontend test.
+- With user approval, fixed all four. The parity test compares decoded samples (0 of 20 runs failed), every network OSError is retried, no unload error blocks the fallback, and full-archive downloads refuse a different provenance.json while still resuming an identical request.

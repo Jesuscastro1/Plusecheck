@@ -117,3 +117,45 @@ Still to check by hand:
   its GPU line was corrected.
 - `AGENTS.md` still describes CUDA as unverified. It holds your project rules, so it was
   left unchanged. The CPU default also stays.
+
+## Verification Pass
+
+This section records the state before the four fixes listed under Resolution. Run on 2027-01-01T21:01:42Z against commit `54cc7f2`. Every item was executed again. No production code was
+changed. Items not listed here passed.
+
+### FAIL
+
+| # | Finding | Evidence |
+| --- | --- | --- |
+| 6 | The regression test `test_packed_and_json_maps_give_identical_results` is flaky, so `tasks.py check` and CI can fail at random. It compares WAV bytes, and libsndfile writes the current time into each WAV header. The storage change itself passed: decoded audio, maps and scores match the old code. | 3 of 12 repeated runs failed; `wav()` output differs at byte 60 when called 1.1 s apart |
+| 12 | A TLS connection dropped mid-read is not retried. `ssl.SSLEOFError` is an `OSError` but not a `ConnectionError`. All the requested error types do get eight attempts. | `SSLEOFError attempts 1` |
+| 14 | An `unload()` failure caused by an unexpected Ollama reply (`KeyError`) still blocks the fallback. The four more likely error types passed. | `KeyError -> ESCAPED` |
+| 4 | Related and older than these fixes: the full-archive mode of `download.py` overwrites an existing `provenance.json`, although README says the downloader refuses overwrites. The subset mode merges instead. | A placeholder file was replaced even though the download was then rejected |
+
+### Resolution of the four failures
+
+All four were fixed after this pass, each with a regression test.
+
+| # | Fix | Recheck |
+| --- | --- | --- |
+| 6 | The test compares decoded audio samples | 0 of 20 runs failed; also passes with every header timestamp forced to differ |
+| 12 | Every network `OSError` is retried, including TLS drops | `SSLEOFError attempts 8` |
+| 14 | No `unload()` error can block the fallback | `KeyError -> ok` |
+| 4 | Full-archive mode refuses a `provenance.json` that describes another download. An identical one is accepted so an interrupted download can resume. | Placeholder file unchanged |
+
+### UNVERIFIED
+
+| # | Check | Blocker |
+| --- | --- | --- |
+| 4 | Overwrite guard in `download.py` itself | It has no manifest output and no `--force` option. The guard is in `pulsecheck-manifest` and `pulsecheck-split`, and both passed. |
+| 7, 18 | CI workflow, Chrome on the runner and the log upload | The commits are not pushed |
+| 14 | Fallback with a real Ollama failure | Simulated only |
+| 15 | Ranking with a real MPNet model | The `semantic` extra is not installed |
+| 20 | `make dev` through Make | Make is not installed here. `tasks.py dev`, which it calls, passed. |
+
+### Limits confirmed
+
+- #9: requests with no token or a malformed one are refused at once. An invented token in
+  the right format is accepted, so the server does wait for that request's body.
+- #6: an older version of the app fails to open scans saved in the new format.
+- #20: `docs/model_card.md` and `AGENTS.md` still contain the outdated lines listed above.

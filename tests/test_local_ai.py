@@ -92,13 +92,14 @@ def test_training_batch_recovery(tmp_path, monkeypatch):
     assert calls == ["stop", 32, 16]
 
 
-def test_fallback_runs_when_unload_fails(monkeypatch):
+@pytest.mark.parametrize("error", [RuntimeError("other model resident"), KeyError("models")])
+def test_fallback_runs_when_unload_fails(monkeypatch, error):
     replies = [RuntimeError("missing model"), {"response": "ok"}]
     monkeypatch.setattr(runtime, "api", Mock(side_effect=replies))
-    monkeypatch.setattr(runtime, "unload", Mock(side_effect=RuntimeError("other model resident")))
+    monkeypatch.setattr(runtime, "unload", Mock(side_effect=error))
     result = runtime.infer("dsp", "test")
     assert result["response"] == "ok"
-    assert result["retries"] == ["missing model", "Unload failed: other model resident"]
+    assert result["retries"] == ["missing model", f"Unload failed: {error!r}"]
 
 
 def test_interrupt_saves_the_running_job(tmp_path, monkeypatch):

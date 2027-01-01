@@ -1,10 +1,12 @@
 import base64
+import io
 import json
 import sqlite3
 import time
 
 import numpy as np
 import pytest
+import soundfile as sf
 from app.history import trend
 from app.monitor import Monitor, decode, wav
 
@@ -124,7 +126,9 @@ def test_packed_and_json_maps_give_identical_results():
     kinds = ("original", "enhanced", "reference", event, "filter-75-" + event)
 
     def read():
-        return [call("GET", scan)] + [call("GET", f"{scan}/audio/{kind}") for kind in kinds]
+        # Compare samples: libsndfile writes the current time into WAV headers.
+        files = [call("GET", f"{scan}/audio/{kind}") for kind in kinds]
+        return call("GET", scan), [sf.read(io.BytesIO(f))[0].tolist() for f in files]
 
     packed = read()
     assert packed[0]["maps"] == result["maps"]

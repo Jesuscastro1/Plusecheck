@@ -1,4 +1,5 @@
 import http.client
+import ssl
 import zipfile
 from dataclasses import replace
 from pathlib import Path
@@ -234,7 +235,22 @@ def test_manifest_commands_refuse_overwrite(tmp_path: Path, monkeypatch, capsys)
         assert len(read_manifest(output)) == 12
 
 
-@pytest.mark.parametrize("error", [ConnectionResetError(), http.client.IncompleteRead(b"ab")])
+def test_full_download_keeps_other_provenance(tmp_path: Path) -> None:
+    import json
+
+    path = tmp_path / "provenance.json"
+    path.write_text('{"files": [], "subset": {}}')
+    with pytest.raises(ValueError, match="another download"):
+        download({"files": []}, tmp_path, 10)
+    assert path.read_text() == '{"files": [], "subset": {}}'
+    path.write_text('{"files": []}')
+    download({"files": []}, tmp_path, 10)  # The same request can resume.
+    assert json.loads(path.read_text()) == {"files": []}
+
+
+@pytest.mark.parametrize(
+    "error", [ConnectionResetError(), http.client.IncompleteRead(b"ab"), ssl.SSLEOFError()]
+)
 def test_range_reader_retries_dropped_reads(monkeypatch, error) -> None:
     from unittest.mock import MagicMock
 

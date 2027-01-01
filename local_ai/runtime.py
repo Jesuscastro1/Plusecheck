@@ -113,9 +113,9 @@ def infer(role: str, prompt: str) -> dict[str, Any]:
                 errors.append(str(exc))
                 try:
                     unload()
-                except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
-                    # Another resident model must not prevent a smaller context or the fallback.
-                    errors.append(f"Unload failed: {error}")
+                except Exception as error:
+                    # No unload failure may prevent a smaller context or the fallback.
+                    errors.append(f"Unload failed: {error!r}")
                 if not oom(str(exc)):
                     break
     raise RuntimeError(str(errors))
