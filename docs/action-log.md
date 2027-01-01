@@ -334,3 +334,9 @@ Ran two inline .venv/Scripts/python.exe analyses using common.dataset(), evaluat
 - A seeded 30 s comparison against commit a2415af produced identical analysis and enhanced audio hashes. Tests compare packed and JSON rows for maps and every audio preview.
 - The server rejects malformed tokens before reading the body, refuses a shared port on Windows and prints the loud VM reminder. Ctrl+C in the local worker saves jobs that were running.
 - Browser smoke test now uses six references and restores v1, then v2. Passed on Chrome 158 after the loud VM reminder.
+
+## 2027-01-01 | Audit fixes, Phase 4 (documentation)
+
+- Corrected CUDA status, .env.example, project metadata, architecture and CI notes. A CUDA matrix product ran on the GTX 1660 SUPER with torch 2.11.0+cu128, the build recorded in all eight Phase 1 runs.
+- tasks.py dev starts app.server. It served the page with the loud VM reminder, and a second server was refused with WinError 10048. Stopped it and removed the empty database it created.
+- Full record in bugfixReadMe.md. Phase 1 gate unchanged and open.

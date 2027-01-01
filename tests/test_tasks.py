@@ -15,3 +15,12 @@ def test_routine_logs_stay_out_of_tracked_docs(tmp_path, monkeypatch, flags, fol
     monkeypatch.setattr(sys, "argv", ["tasks.py", "lint", *flags])
     assert main() == 0
     assert [p.name for p in tmp_path.iterdir()] == [folder]
+
+
+def test_dev_starts_the_local_server(monkeypatch):
+    module = runpy.run_path(str(TASKS))
+    calls = []
+    monkeypatch.setattr(module["subprocess"], "call", lambda command, **_: calls.append(command))
+    monkeypatch.setattr(sys, "argv", ["tasks.py", "dev"])
+    module["main"]()
+    assert calls == [[sys.executable, "-m", "app.server"]]

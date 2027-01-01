@@ -1,7 +1,8 @@
 # Architecture status
 
 Phase 0 established package boundaries. Phase 1 implements DSP and offline
-research, but there are still no running API or browser services.
+research and remains open. A loopback-only research app (`python -m app.server`)
+serves the V4 UI with SQLite storage. There is no production API or deployment.
 
 ```mermaid
 flowchart TD

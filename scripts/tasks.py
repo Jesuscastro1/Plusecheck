@@ -96,9 +96,13 @@ def main() -> int:
     args = parser.parse_args()
     if args.task == "local-ai":
         return subprocess.call([sys.executable, "-m", "local_ai", "run"], cwd=ROOT)
-    if args.task in {"dev", "export", "seed-demo"}:
-        if args.task == "dev":
-            print("Reminder: your target host is a loud VM. Validate noise conditions and HTTPS.")
+    if args.task == "dev":
+        # The server prints the required loud VM reminder before it accepts requests.
+        try:
+            return subprocess.call([sys.executable, "-m", "app.server"], cwd=ROOT)
+        except KeyboardInterrupt:
+            return 130
+    if args.task in {"export", "seed-demo"}:
         print(f"'{args.task}' is not implemented yet; consult docs/phases/phase-1-report.md.")
         return 2
     if args.record and args.local_log:

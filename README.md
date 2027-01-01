@@ -113,15 +113,15 @@ synthetic audio and an in-memory database.
 | Intended use | Non-commercial research |
 | Clients | iOS / Android phones and laptops |
 | Target host | **loud VM** — user wording retained |
-| Training | CPU-safe default; NVIDIA GPU detected, PyTorch CUDA not yet verified |
+| Training | CPU-safe default; CUDA training validated on a GTX 1660 SUPER (torch 2.11+cu128) |
 
 **Before launching the web app, remember the loud VM issue.** Record from the
 client device near the machine and control surrounding noise. Hosting location
 does not substitute for microphone placement. The intended VM setup and HTTPS
-access need verification before deployment. No microphone capture is started by
-the scaffold.
+access need verification before deployment. The V4 UI records only after you press
+the record button and allow microphone access.
 
-## Develop the scaffold
+## Develop the workspace
 
 Prerequisites: Git, uv 0.10.10, Python 3.11, Node 22 LTS and pnpm 10.34.10.
 Versions are pinned in `uv.lock`, `pnpm-lock.yaml`, `.python-version` and
@@ -155,9 +155,11 @@ under Program Files when needed. Restricted execution environments may block
 esbuild's parent-directory lookup; run normally in a trusted developer terminal
 or request the environment's command approval. Do not disable security controls.
 
-`make dev`, `make export` and `make seed-demo` intentionally exit
-with an unavailable message until their phases are implemented. Compose files
-are empty skeletons; `docker compose up` does not start a demo.
+`make dev` starts the local V4 app at http://127.0.0.1:8765/, the same as
+`uv run python -m app.server`. `make export` and `make seed-demo` exit with an
+unavailable message until their phases are implemented. Compose files are empty
+skeletons; `docker compose up` does not start a demo. `.env.example` lists the
+settings the code reads. Nothing loads `.env` automatically.
 
 ## Phase 1 research workflow
 
@@ -265,8 +267,9 @@ next phase begins. See [architecture](docs/architecture.md),
 
 Use scoped Conventional Commits, update the action log and affected ADRs, and run
 the checks before each commit. Keep datasets, recordings, model weights, secrets
-and local tools out of Git. CI currently validates the scaffold only; the manual
-E2E workflow fails explicitly until the real end-to-end suite is implemented.
+and local tools out of Git. CI runs lint, types, unit tests and a browser smoke test
+with synthetic audio. The manual E2E workflow fails explicitly until the real
+end-to-end suite is implemented.
 
 Code is [MIT licensed](LICENSE). Dataset licensing is checked at download
 time; the code license does not relicense data or establish weight redistribution
