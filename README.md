@@ -16,7 +16,7 @@ New enrollment selects representative audio and compares median conditions.
 History tracks increases and decreases separately. Select a marked event to
 hear context, adjust the band filter for increased energy or loop the clip.
 Reduced energy requires listening to a separate reference. In History, restore
-an earlier baseline to use it for future scans without changing saved scans.
+any other saved baseline to use it for future scans without changing saved scans.
 
 The markers are experimental. Short clicks were missed and interference often
 triggered highlights. A change score cannot establish a fault, cause or safety.
@@ -82,8 +82,8 @@ need validation. Use a trusted local development computer for this prototype.
 After installing the workspace dependencies below, run `uv run python -m app.server`
 and open http://127.0.0.1:8765/ in that computer's browser. Stop with Ctrl+C.
 Do not forward the port. The Python server serves the static UI directly.
-Register a machine, select its actual condition, and supply five separate
-10–15 second WAV clips in one mode and position. Use a sixth clip for a scan.
+Register a machine, select its actual condition, and supply 5–15 separate
+10–15 second WAV clips in one mode and position. Use another clip for a scan.
 Only attest to a healthy baseline after independent verification.
 
 The app stores private scan audio, reference samples and metadata in
@@ -296,7 +296,8 @@ uv run python -X utf8 -m local_ai status
 The 12 role names are acquisition, enrollment, learned-distances, domain-change,
 microphone, states, dsp, calibration, validation, customer-ui, documentation-retrieval
 and browser. Each supplies a role to one local model. Include the relevant observations
-in your prompt. No repository access, arbitrary commands or automatic cloud calls
+in your prompt. Ctrl+C starts no new jobs, then waits for running ones and saves their
+results. A training job can keep the worker open until it ends. No repository access, arbitrary commands or automatic cloud calls
 are granted to the model. Reserve architecture, difficult math and final review for Codex.
 
 Only fixed Python jobs execute. The fft job takes a nonnegative seed. The train job

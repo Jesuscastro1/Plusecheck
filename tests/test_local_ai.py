@@ -1,4 +1,5 @@
 from pathlib import Path
+from threading import Event
 from unittest.mock import Mock
 
 import pytest
@@ -98,3 +99,21 @@ def test_fallback_runs_when_unload_fails(monkeypatch):
     result = runtime.infer("dsp", "test")
     assert result["response"] == "ok"
     assert result["retries"] == ["missing model", "Unload failed: other model resident"]
+
+
+def test_interrupt_saves_the_running_job(tmp_path, monkeypatch):
+    db = queue.connect(tmp_path / "jobs")
+    db.execute("INSERT INTO jobs(kind,value) VALUES ('fft','7')")
+    release = Event()
+    monkeypatch.setattr(queue, "memory", lambda: dict(ram_free=5000, vram_free=5000))
+    monkeypatch.setattr(queue, "execute", lambda *_: release.wait(5) and "finished")
+
+    def interrupt(_):
+        release.set()
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(queue.time, "sleep", interrupt)
+    with pytest.raises(KeyboardInterrupt):
+        queue.serve(db, False)
+    assert db.execute("SELECT status,result FROM jobs").fetchall() == [("done", '"finished"')]
+    db.close()

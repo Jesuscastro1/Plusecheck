@@ -327,3 +327,10 @@ Ran two inline .venv/Scripts/python.exe analyses using common.dataset(), evaluat
 - Lint and Prettier cover frontend/v4, which needed formatting. CI runs the browser smoke test. playwright-core 1.56.1 is a declared dev dependency and uses installed Chrome.
 - First smoke run failed. It expected the first event button to play the event, but V4.4 placed a context button there. Commit a2415af failed the same way. Updated the script to test both buttons; it passed on Chrome 158. Loud VM reminder issued first.
 - Dropped reads get all eight download attempts. A failed Ollama unload no longer stops the fallback model. Manual catalog and semantic ranking errors are logged. Remote CI has not run.
+
+## 2027-01-01 | Audit fixes, Phase 3 (state, storage, server and UI)
+
+- Any other saved baseline can be restored, and the UI accepts 5–15 references. New scans store one zlib-compressed float32 dB map. Display maps are rebuilt from it and the scan's baseline. Older JSON rows stay readable and are not rewritten.
+- A seeded 30 s comparison against commit a2415af produced identical analysis and enhanced audio hashes. Tests compare packed and JSON rows for maps and every audio preview.
+- The server rejects malformed tokens before reading the body, refuses a shared port on Windows and prints the loud VM reminder. Ctrl+C in the local worker saves jobs that were running.
+- Browser smoke test now uses six references and restores v1, then v2. Passed on Chrome 158 after the loud VM reminder.

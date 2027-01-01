@@ -79,59 +79,81 @@ def ready(kind: str, resources: dict[str, int], cpu: int, busy: bool) -> bool:
     return available >= 2560 and resources["vram_free"] >= 512
 
 
+def record(db: sqlite3.Connection, active: dict[Future[Any], tuple[int, str]]) -> None:
+    """Save every finished job and drop it from the active set."""
+    for future in list(active):
+        if not future.done():
+            continue
+        job, kind = active.pop(future)
+        try:
+            result = json.dumps(future.result())
+            status = "done"
+        except Exception as exc:
+            result = repr(exc)
+            status = "failed"
+        db.execute(
+            "UPDATE jobs SET status=?,result=?,updated=CURRENT_TIMESTAMP WHERE id=?",
+            (status, result, job),
+        )
+        print(job, kind, status, flush=True)
+
+
 def serve(db: sqlite3.Connection, once: bool) -> None:
+    """Run queued jobs. Ctrl+C starts no new job, then waits for and saves running ones."""
     db.execute("""UPDATE jobs SET status=CASE WHEN attempts>=3 THEN 'failed' ELSE 'pending' END,
         result='Interrupted' WHERE status='running'""")
     active: dict[Future[Any], tuple[int, str]] = {}
     with ThreadPoolExecutor(4) as pool:
-        while True:
-            for future in list(active):
-                if not future.done():
-                    continue
-                job, kind = active.pop(future)
-                try:
-                    result = json.dumps(future.result())
-                    status = "done"
-                except Exception as exc:
-                    result = repr(exc)
-                    status = "failed"
-                db.execute(
-                    "UPDATE jobs SET status=?,result=?,updated=CURRENT_TIMESTAMP WHERE id=?",
-                    (status, result, job),
-                )
-                print(job, kind, status, flush=True)
-            pending = db.execute(
-                "SELECT id,kind,value,attempts FROM jobs WHERE status='pending' ORDER BY id"
-            ).fetchall()
-            if not pending and not active and once:
-                return
-            if pending:
-                try:
-                    resources = memory()
-                except Exception as exc:
-                    print("Resource probe failed", exc, flush=True)
-                    time.sleep(15)
-                    continue
-                cpu = sum(k == "fft" for _, k in active.values())
-                busy = len(active) > cpu
-                for job, kind, value, attempt in pending:
-                    if any(k == "train" for _, k in active.values()):
+        try:
+            schedule(db, once, pool, active)
+        except KeyboardInterrupt:
+            if active:
+                print("Stopping. Waiting for running jobs to finish.", flush=True)
+            pool.shutdown(wait=True)
+            record(db, active)
+            raise
+
+
+def schedule(
+    db: sqlite3.Connection,
+    once: bool,
+    pool: ThreadPoolExecutor,
+    active: dict[Future[Any], tuple[int, str]],
+) -> None:
+    while True:
+        record(db, active)
+        pending = db.execute(
+            "SELECT id,kind,value,attempts FROM jobs WHERE status='pending' ORDER BY id"
+        ).fetchall()
+        if not pending and not active and once:
+            return
+        if pending:
+            try:
+                resources = memory()
+            except Exception as exc:
+                print("Resource probe failed", exc, flush=True)
+                time.sleep(15)
+                continue
+            cpu = sum(k == "fft" for _, k in active.values())
+            busy = len(active) > cpu
+            for job, kind, value, attempt in pending:
+                if any(k == "train" for _, k in active.values()):
+                    break
+                if not ready(kind, resources, cpu, busy):
+                    if kind == "train":
                         break
-                    if not ready(kind, resources, cpu, busy):
-                        if kind == "train":
-                            break
-                        continue
-                    db.execute(
-                        "UPDATE jobs SET status='running',attempts=attempts+1,"
-                        "updated=CURRENT_TIMESTAMP WHERE id=?",
-                        (job,),
-                    )
-                    active[pool.submit(execute, job, kind, value, attempt + 1)] = (job, kind)
-                    if kind == "fft":
-                        cpu += 1
-                    else:
-                        busy = True
-            time.sleep(0.5 if active else 5)
+                    continue
+                db.execute(
+                    "UPDATE jobs SET status='running',attempts=attempts+1,"
+                    "updated=CURRENT_TIMESTAMP WHERE id=?",
+                    (job,),
+                )
+                active[pool.submit(execute, job, kind, value, attempt + 1)] = (job, kind)
+                if kind == "fft":
+                    cpu += 1
+                else:
+                    busy = True
+        time.sleep(0.5 if active else 5)
 
 
 def main() -> None:

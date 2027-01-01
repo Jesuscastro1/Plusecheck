@@ -187,11 +187,11 @@ async function switchTab(name) {
           new Date(p.created).toLocaleDateString() +
           (p.repair ? " · " + p.repair : ""),
       );
-      if (p.revision < machine.version)
+      if (p.revision !== machine.version)
         button("rows", "Restore baseline v" + p.revision, async () => {
           if (
             !confirm(
-              "Use this earlier baseline for future scans? Saved scans stay unchanged.",
+              "Use this baseline for future scans? Saved scans stay unchanged.",
             )
           )
             return;
@@ -283,7 +283,7 @@ async function accept(buf, label) {
     $("place").value = "";
     return;
   }
-  if (clips.length >= (tab === "enroll" ? 5 : 1))
+  if (clips.length >= (tab === "enroll" ? 15 : 1))
     throw Error("Clear clips to replace the selection.");
   if (audio.duration < 5 || audio.duration > 30)
     throw Error("Use 5–30 seconds of sound.");
@@ -382,8 +382,8 @@ async function record() {
 }
 async function submit() {
   if (tab === "enroll") {
-    if (clips.length !== 5)
-      throw Error("Collect five recordings before submitting.");
+    if (clips.length < 5 || clips.length > 15)
+      throw Error("Collect 5–15 recordings before submitting.");
     if (
       machine.version &&
       !confirm(

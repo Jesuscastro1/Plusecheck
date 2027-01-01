@@ -9,6 +9,7 @@ import os
 import re
 import sqlite3
 import time
+import zlib
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -108,6 +109,24 @@ def capture_settings(body: Record, n: int) -> list[Record]:
     return settings
 
 
+def valid_token(token: str) -> bool:
+    return re.fullmatch("[a-f0-9]{64}", token) is not None
+
+
+def pack_map(current_db: list[list[float]]) -> bytes:
+    return zlib.compress(np.asarray(current_db, dtype="<f4").tobytes())
+
+
+def unpack_maps(stored: bytes | str, baseline: Record) -> Record:
+    """Rebuild display maps. Older scans hold every map as JSON text."""
+    if isinstance(stored, str):
+        maps: Record = json.loads(stored)
+        return maps
+    bands = len(baseline["center_db"])
+    current = np.frombuffer(zlib.decompress(stored), dtype="<f4").reshape(bands, -1)
+    return personal.deviation_maps(baseline, current.astype(np.float32))
+
+
 def dumps(data: object) -> str:
     return json.dumps(data, allow_nan=False, separators=(",", ":"))
 
@@ -123,7 +142,7 @@ class Monitor:
         self.days = days
 
     def handle(self, token: str, method: str, path: str, body: Record) -> Any:
-        if not re.fullmatch("[a-f0-9]{64}", token):
+        if not valid_token(token):
             raise PermissionError
         owner = hashlib.sha256(token.encode()).hexdigest()
         now = time.time()
@@ -215,8 +234,15 @@ class Monitor:
             raise LookupError
         if action == "rollback":
             target = b.get("version")
-            if type(target) is not int or not 0 < target < version or b.get("confirm") is not True:
-                raise ValueError("Confirm an earlier baseline version")
+            saved = {
+                r[0] for r in sql("SELECT version FROM profiles WHERE machine=?", (mid,)).fetchall()
+            }
+            if (
+                type(target) is not int
+                or target not in saved - {version}
+                or b.get("confirm") is not True
+            ):
+                raise ValueError("Confirm another saved baseline version")
             restored = self.profile(mid, target)
             meta.update(version=target, state=restored["state"])
             sql(
@@ -325,7 +351,7 @@ class Monitor:
             )
         sql(
             "INSERT INTO scans VALUES(?,?,?,?,?)",
-            (result["id"], mid, dumps(result), dumps(maps), audio.tobytes()),
+            (result["id"], mid, dumps(result), pack_map(maps["current_db"]), audio.tobytes()),
         )
         sql("UPDATE machines SET touched=? WHERE id=?", (time.time(), mid))
         return dict(result, maps=maps)
@@ -409,7 +435,7 @@ class Monitor:
             raise LookupError
         r = json.loads(row[0])
         if len(p) == 1:
-            return dict(r, maps=json.loads(row[1]))
+            return dict(r, maps=unpack_maps(row[1], self.profile(r["machine"], r["version"])))
         if len(p) == 2 and p[1] in ("events", "explanations", "report"):
             return {"events": r["events"], "explanations": r["explanation"], "report": r}[p[1]]
         if len(p) != 3 or p[1] != "audio":
@@ -423,7 +449,7 @@ class Monitor:
         audio = np.frombuffer(row[2], dtype=np.float32)
         if p[2] == "original":
             return wav(audio)
-        r["maps"] = json.loads(row[1])
+        r["maps"] = unpack_maps(row[1], self.profile(r["machine"], r["version"]))
         if p[2].startswith("filter-"):
             _, strength, event_id = p[2].split("-", 2)
             return wav(preview(audio, r, event_id, intensity=float(strength) / 100))

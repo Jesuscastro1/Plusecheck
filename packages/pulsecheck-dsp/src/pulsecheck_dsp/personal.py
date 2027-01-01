@@ -135,6 +135,27 @@ def _events(z: Audio, delta: Audio) -> list[Record]:
     return output
 
 
+def _deviation(baseline: Record, db: Audio) -> tuple[Audio, Audio, Audio]:
+    center = np.asarray(baseline["center_db"], dtype=np.float32)[:, None]
+    mad = np.asarray(baseline["mad_db"], dtype=np.float32)[:, None]
+    delta = db - center
+    return center, delta, np.abs(delta) / np.maximum(1.4826 * mad, FLOOR_DB)
+
+
+def deviation_maps(baseline: Record, db: Audio) -> Record:
+    """Every display map follows from the current dB map and its stored baseline."""
+    center, delta, z = _deviation(baseline, db)
+    times = (np.arange(db.shape[1]) * CFG.hop + CFG.n_fft / 2) / CFG.sr
+    return dict(
+        time_s=times.tolist(),
+        frequency_hz=mel_centers(CFG)[1:-1].tolist(),
+        reference_db=np.broadcast_to(center, db.shape).tolist(),
+        current_db=db.tolist(),
+        difference_db=delta.tolist(),
+        anomaly=z.tolist(),
+    )
+
+
 def analyze(baseline: Record, audio: Audio, *, mode: str) -> Record:
     """Return raw-amplitude log-Mel deviations, no fault probability."""
     if (
@@ -150,27 +171,16 @@ def analyze(baseline: Record, audio: Audio, *, mode: str) -> Record:
     if any(r["sha256"] == digest for r in baseline["reviews"].values()):
         raise ValueError("Current recording duplicates a reference")
     db = _db(audio)
-    center = np.asarray(baseline["center_db"], dtype=np.float32)[:, None]
-    mad = np.asarray(baseline["mad_db"], dtype=np.float32)[:, None]
-    delta = db - center
-    z = np.abs(delta) / np.maximum(1.4826 * mad, FLOOR_DB)
+    _, delta, z = _deviation(baseline, db)
     n = max(1, int(np.ceil(z.size * 0.05)))
     score = float(np.partition(z.ravel(), -n)[-n:].mean())
-    times = (np.arange(db.shape[1]) * CFG.hop + CFG.n_fft / 2) / CFG.sr
     return dict(
         score=score,
         events=events(z, delta),
         detector="tf-43",
         sha256=digest,
         quality=qc.to_dict(),
-        maps=dict(
-            time_s=times.tolist(),
-            frequency_hz=mel_centers(CFG)[1:-1].tolist(),
-            reference_db=np.broadcast_to(center, db.shape).tolist(),
-            current_db=db.tolist(),
-            difference_db=delta.tolist(),
-            anomaly=z.tolist(),
-        ),
+        maps=deviation_maps(baseline, db),
     )
 
 

@@ -101,9 +101,9 @@ s.serve_forever()`,
     await page.check("#verified");
     await page.setInputFiles(
       "#file",
-      [1, 2, 3, 4, 5].map((i) => clip(i)),
+      [1, 2, 3, 4, 5, 7].map((i) => clip(i)),
     );
-    await page.waitForSelector("#clips li:nth-child(5)");
+    await page.waitForSelector("#clips li:nth-child(6)");
     await page.click("#submit");
     await page.waitForFunction(() =>
       document.querySelector("#quality").textContent.includes("verified"),
@@ -153,6 +153,30 @@ s.serve_forever()`,
     await page.waitForSelector("#rows button");
     await page.click("#rows button");
     await page.waitForSelector("#maps canvas");
+    await page.click("[data-tab=enroll]");
+    await page.check("#verified");
+    await page.setInputFiles(
+      "#file",
+      [11, 12, 13, 14, 15].map((i) => clip(i)),
+    );
+    await page.waitForSelector("#clips li:nth-child(5)");
+    await page.click("#submit");
+    await page.waitForFunction(() =>
+      document.querySelector("#summary").textContent.includes("Baseline v2"),
+    );
+    await page.click("[data-tab=history]");
+    for (const version of [1, 2]) {
+      await page.click(
+        "#rows button:has-text('Restore baseline v" + version + "')",
+      );
+      await page.waitForFunction(
+        (v) =>
+          document
+            .querySelector("#summary")
+            .textContent.includes("Baseline v" + v),
+        version,
+      );
+    }
     await page.click("#remove");
     await page.waitForSelector("#add");
     assert.equal(await page.locator("#list button").count(), 0);
