@@ -157,8 +157,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=Path("ml/configs/baseline_ae.yaml"))
     parser.add_argument("--machine", choices=["fan", "pump"], required=True)
+    parser.add_argument("--manifest", type=Path, help="Use this split file instead of the config's")
     args = parser.parse_args()
     config = TrainingConfig.model_validate(yaml.safe_load(args.config.read_text(encoding="utf-8")))
+    if args.manifest:
+        config = config.model_copy(update={"manifest": args.manifest})
     print(run_training(config, args.machine))
 
 

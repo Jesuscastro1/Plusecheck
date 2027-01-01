@@ -189,3 +189,45 @@ def test_extend_splits_preserves_base_and_holdout() -> None:
 
     with pytest.raises(ValueError, match="missing or changed"):
         extend_splits([_replace(base_rows[0], source_sha256="x"), *base_rows[1:]], base)
+
+
+def test_manifest_commands_refuse_overwrite(tmp_path: Path, monkeypatch, capsys) -> None:
+    import sys
+
+    from pulsecheck_ml.data import manifest as manifest_cli
+    from pulsecheck_ml.data import splits as splits_cli
+
+    rows = [
+        Recording(
+            f"{unit}-{i}.wav",
+            "MIMII",
+            "fan",
+            unit,
+            "normal",
+            "original",
+            6,
+            10.0,
+            16000,
+            unit + str(i),
+        )
+        for unit in ("id_00", "id_02")
+        for i in range(6)
+    ]
+    source, output = tmp_path / "source.csv", tmp_path / "committed.csv"
+    write_manifest(rows, source)
+    output.write_text("keep me")
+    monkeypatch.setattr(manifest_cli, "build_manifest", lambda *_: rows)
+    for module, arguments in (
+        (manifest_cli, ["--root", str(tmp_path)]),
+        (splits_cli, [str(source)]),
+    ):
+        output.write_text("keep me")
+        command = ["cli", *arguments, "--output", str(output)]
+        monkeypatch.setattr(sys, "argv", command)
+        with pytest.raises(SystemExit):
+            module.main()
+        assert "--force" in capsys.readouterr().err
+        assert output.read_text() == "keep me"
+        monkeypatch.setattr(sys, "argv", [*command, "--force"])
+        module.main()
+        assert len(read_manifest(output)) == 12

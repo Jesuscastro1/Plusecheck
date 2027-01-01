@@ -25,4 +25,5 @@ jobs:
         if: always()
         with:
           name: verification
-          path: docs/verification/
+          path: .cache/verification/
+          include-hidden-files: true

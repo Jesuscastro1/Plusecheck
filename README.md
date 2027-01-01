@@ -177,13 +177,19 @@ partial download).
 ```sh
 uv sync --locked --all-packages --extra cu128
 uv run pulsecheck-download --download --subset --max-download-gb 5
-uv run pulsecheck-manifest --root ml/data/raw/mimii --output ml/data/manifests/mimii.csv
-uv run pulsecheck-split ml/data/manifests/mimii.csv --output ml/data/manifests/splits.csv
-uv run pulsecheck-train --config ml/configs/baseline_ae_gpu.yaml --machine fan
-uv run pulsecheck-train --config ml/configs/baseline_ae_gpu.yaml --machine pump
+uv run pulsecheck-manifest --root ml/data/raw/mimii --output ml/data/interim/mimii-local.csv
+uv run pulsecheck-split ml/data/interim/mimii-local.csv --output ml/data/interim/splits-local.csv
+uv run pulsecheck-train --config ml/configs/baseline_ae_gpu.yaml --machine fan --manifest ml/data/interim/splits-local.csv
+uv run pulsecheck-train --config ml/configs/baseline_ae_gpu.yaml --machine pump --manifest ml/data/interim/splits-local.csv
 # Attempt 2 (current) uses ml/configs/ae_wide_gpu.yaml. Re-score a finished run per ID/split:
-uv run pulsecheck-evaluate ml/artifacts/runs/<run-dir>
+uv run pulsecheck-evaluate ml/artifacts/runs/<run-dir> --manifest ml/data/interim/splits-local.csv
 ```
+
+The committed `ml/data/manifests/mimii.csv` and `splits.csv` are the 4,640-clip
+research manifests, which also include `id_04`. Finished runs are pinned to manifest
+hashes, so keep them. The manifest and split commands refuse to replace an existing
+file unless you pass `--force`. Training configs use the committed `splits.csv`, which
+needs the `id_04` audio, so pass `--manifest` for the three-ID download above.
 
 Training never touches end-user devices. Phones and laptops only record and
 upload WAV clips; scoring runs on the server with a ~1,000-parameter model that
@@ -213,7 +219,8 @@ See [ADR 0009](docs/adr/0009-splits.md) for this explicit distinction.
 - `frontend`: TypeScript scaffold and dependency-free V4 recording UI in `v4/`.
 - `docs/adr`: architectural decisions, including pending implementation details.
 - `docs/phases`: phase plans, reports and acceptance evidence.
-- `docs/verification`: timestamped command outputs and JSONL exit-code records.
+- `docs/verification`: milestone command outputs and JSONL exit-code records, written
+  with `tasks.py check --record`. Routine runs log to ignored `.cache/verification`.
 - `docs/action-log.md`: human-readable chronology, including failed attempts.
 
 The supplied brief is preserved as [reference material](docs/reference/PULSECHECK_AGENT_PROMPT.md).

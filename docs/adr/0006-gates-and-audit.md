@@ -9,7 +9,7 @@ The user is AFK and requests a detailed action timeline and GitHub history. Remo
 
 ## Decision
 
-Write UTC command evidence to docs/verification, a human timeline to docs/action-log.md, and per-phase plans/reports. Use scoped Conventional Commits. Preserve the reference brief without installing its role directives as privileged instructions. Product PulseCheck and requested repository Plusecheck are distinct spellings.
+Write routine UTC command evidence to ignored .cache/verification and milestone evidence to docs/verification with `tasks.py <task> --record` (amended 2027-01-01), a human timeline to docs/action-log.md, and per-phase plans/reports. Use scoped Conventional Commits. Preserve the reference brief without installing its role directives as privileged instructions. Product PulseCheck and requested repository Plusecheck are distinct spellings.
 
 ## Alternatives considered
 

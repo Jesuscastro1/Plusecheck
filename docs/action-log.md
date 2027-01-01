@@ -308,3 +308,9 @@ Ran two inline .venv/Scripts/python.exe analyses using common.dataset(), evaluat
   Python tests and one frontend test. One ONNX test skipped due to missing
   optional dependency. Evidence .cache/verification/20261225T190913788233Z.
   Six local tests include simulated GPU OOM and exclusion. No phase change.
+
+## 2027-01-01 | Audit fixes, Phase 0 (safety net)
+
+- Ignored .claude/. tasks.py now logs to ignored .cache/verification. Milestone evidence needs --record. CI uploads the new path with include-hidden-files.
+- pulsecheck-manifest and pulsecheck-split refuse to replace an existing file without --force. README writes local manifests to ml/data/interim. Added pulsecheck-train --manifest because the three-ID download lacks the id_04 clips in the committed splits.csv.
+- Ran both commands against the committed mimii.csv and splits.csv without --force. Both exited with an error and the files were unchanged. Details in bugfixReadMe.md.

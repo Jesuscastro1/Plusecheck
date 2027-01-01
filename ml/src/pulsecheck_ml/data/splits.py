@@ -7,7 +7,7 @@ import hashlib
 from dataclasses import replace
 from pathlib import Path
 
-from pulsecheck_ml.data.manifest import Recording, read_manifest, write_manifest
+from pulsecheck_ml.data.manifest import Recording, check_output, read_manifest, write_manifest
 
 
 def assert_no_leakage(rows: list[Recording]) -> None:
@@ -126,7 +126,12 @@ def main() -> None:
     parser.add_argument(
         "--base", type=Path, help="Existing split file whose assignments must be preserved"
     )
+    parser.add_argument("--force", action="store_true", help="Replace an existing output file")
     args = parser.parse_args()
+    try:
+        check_output(args.output, args.force)
+    except FileExistsError as error:
+        parser.error(str(error))
     rows = read_manifest(args.manifest)
     if args.base:
         result = extend_splits(rows, read_manifest(args.base), args.seed)

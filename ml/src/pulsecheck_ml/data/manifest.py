@@ -73,6 +73,12 @@ def write_manifest(rows: list[Recording], path: Path) -> None:
         writer.writerows(asdict(row) for row in rows)
 
 
+def check_output(path: Path, force: bool) -> None:
+    """Refuse to replace a manifest: finished runs are pinned to its exact bytes."""
+    if path.exists() and not force:
+        raise FileExistsError(f"{path} exists. Choose another --output or pass --force.")
+
+
 def read_manifest(path: Path) -> list[Recording]:
     with path.open(newline="", encoding="utf-8") as handle:
         return [
@@ -105,7 +111,12 @@ def main() -> None:
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--snr", type=int, choices=[-6, 0, 6], default=6)
+    parser.add_argument("--force", action="store_true", help="Replace an existing output file")
     args = parser.parse_args()
+    try:
+        check_output(args.output, args.force)
+    except FileExistsError as error:
+        parser.error(str(error))
     write_manifest(build_manifest(args.root, args.snr), args.output)
 
 
