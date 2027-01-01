@@ -53,11 +53,13 @@ def test_one_to_one_drift_and_conditions():
 
 
 @pytest.mark.parametrize("rate,seconds", [(16000, 5), (44100, 6), (48000, 7)])
-def test_pcm_time_and_amplitude(rate, seconds):
+@pytest.mark.parametrize("silent_first", [True, False])
+def test_pcm_time_and_amplitude(rate, seconds, silent_first):
     t = np.arange(rate * seconds) / rate
     x = 0.25 * np.sin(2 * np.pi * 440 * t)
     buf = io.BytesIO()
-    sf.write(buf, np.stack([x, -x], 1), rate, format="WAV", subtype="PCM_16")
+    left = np.zeros_like(x) if silent_first else x
+    sf.write(buf, np.stack([left, -x], 1), rate, format="WAV", subtype="PCM_16")
     audio = decode(base64.b64encode(buf.getvalue()).decode())
     assert len(audio) == 16000 * seconds
     assert np.abs(np.fft.rfft(audio)).argmax() == 440 * seconds

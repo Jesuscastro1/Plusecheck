@@ -53,13 +53,17 @@ def decode(value: object) -> Audio:
                 or not 5 * f.samplerate <= f.frames <= 30 * f.samplerate
             ):
                 raise ValueError("Use a 5–30 second mono or stereo WAV, 16–96 kHz")
-            samples = f.read(dtype="float32", always_2d=True)[:, 0]
+            channels = f.read(dtype="float32", always_2d=True)
             if (
-                len(samples) != f.frames
-                or not np.isfinite(samples).all()
-                or np.max(abs(samples)) > 1
+                len(channels) != f.frames
+                or not np.isfinite(channels).all()
+                or np.max(abs(channels)) > 1
             ):
                 raise ValueError("Incomplete or invalid audio")
+            # Preserve existing first-channel profiles, including opposite-phase stereo.
+            samples = channels[:, 0]
+            if f.channels == 2 and not np.any(samples):
+                samples = channels[:, 1]
             return np.asarray(soxr.resample(samples, f.samplerate, 16000), dtype=np.float32)
     except (RuntimeError, OverflowError, TypeError) as exc:
         raise ValueError("Invalid WAV file") from exc
