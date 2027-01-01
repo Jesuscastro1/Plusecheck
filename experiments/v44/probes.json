@@ -1,0 +1,419 @@
+{
+  "units": {
+    "fan/id_00": {
+      "10": {
+        "analysis_ms": 12.356800027191639,
+        "event_ms": 0.2657999284565449,
+        "enhancement_ms": 27.23599993623793,
+        "transient_ms": 51.006299909204245,
+        "feature_ms": 4.96500008739531,
+        "max_error": 3.5283835705980174e-18
+      },
+      "15": {
+        "analysis_ms": 26.592399924993515,
+        "event_ms": 0.4069001879543066,
+        "enhancement_ms": 65.5633001588285,
+        "transient_ms": 30.396699905395508,
+        "feature_ms": 5.5513998959213495,
+        "max_error": 3.9864617181691645e-18
+      },
+      "injection": [
+        {
+          "start": 1.1,
+          "end": 1.105,
+          "peak_hit": true,
+          "mass_change": 0.0075792837888002396,
+          "logit_change": -0.06085395812988281,
+          "clipped": false
+        },
+        {
+          "start": 1.1,
+          "end": 1.2000000000000002,
+          "peak_hit": true,
+          "mass_change": 0.1054326742887497,
+          "logit_change": -2.821861743927002,
+          "clipped": false
+        },
+        {
+          "start": 4.6,
+          "end": 4.6049999999999995,
+          "peak_hit": true,
+          "mass_change": 0.010278122499585152,
+          "logit_change": -0.07261556386947632,
+          "clipped": false
+        },
+        {
+          "start": 4.6,
+          "end": 4.699999999999999,
+          "peak_hit": true,
+          "mass_change": 0.10625211894512177,
+          "logit_change": -3.0236949920654297,
+          "clipped": false
+        },
+        {
+          "start": 8.1,
+          "end": 8.105,
+          "peak_hit": true,
+          "mass_change": 0.0066698770970106125,
+          "logit_change": -0.04906505346298218,
+          "clipped": false
+        },
+        {
+          "start": 8.1,
+          "end": 8.2,
+          "peak_hit": true,
+          "mass_change": 0.10563409328460693,
+          "logit_change": -2.9969916343688965,
+          "clipped": false
+        }
+      ]
+    },
+    "fan/id_02": {
+      "10": {
+        "analysis_ms": 14.14820016361773,
+        "event_ms": 0.35319989547133446,
+        "enhancement_ms": 21.105899941176176,
+        "transient_ms": 20.792199997231364,
+        "feature_ms": 4.263299982994795,
+        "max_error": 4.636678205604741e-18
+      },
+      "15": {
+        "analysis_ms": 15.397300012409687,
+        "event_ms": 0.505700008943677,
+        "enhancement_ms": 27.961199870333076,
+        "transient_ms": 30.867999885231256,
+        "feature_ms": 7.93550000526011,
+        "max_error": 4.636678205604741e-18
+      },
+      "injection": [
+        {
+          "start": 1.1,
+          "end": 1.105,
+          "peak_hit": false,
+          "mass_change": -0.042853474617004395,
+          "logit_change": -0.12203860282897949,
+          "clipped": false
+        },
+        {
+          "start": 1.1,
+          "end": 1.2000000000000002,
+          "peak_hit": false,
+          "mass_change": -0.048456232994794846,
+          "logit_change": -0.47165608406066895,
+          "clipped": false
+        },
+        {
+          "start": 4.6,
+          "end": 4.6049999999999995,
+          "peak_hit": false,
+          "mass_change": -0.03812842816114426,
+          "logit_change": -0.06547951698303223,
+          "clipped": false
+        },
+        {
+          "start": 4.6,
+          "end": 4.699999999999999,
+          "peak_hit": false,
+          "mass_change": -0.03690752014517784,
+          "logit_change": -0.4281282424926758,
+          "clipped": false
+        },
+        {
+          "start": 8.1,
+          "end": 8.105,
+          "peak_hit": false,
+          "mass_change": -0.023580119013786316,
+          "logit_change": -0.0040590763092041016,
+          "clipped": false
+        },
+        {
+          "start": 8.1,
+          "end": 8.2,
+          "peak_hit": false,
+          "mass_change": -0.016082849353551865,
+          "logit_change": -0.363405704498291,
+          "clipped": false
+        }
+      ]
+    },
+    "fan/id_04": {
+      "10": {
+        "analysis_ms": 14.399199979379773,
+        "event_ms": 1.769399968907237,
+        "enhancement_ms": 21.778899943456054,
+        "transient_ms": 22.15009997598827,
+        "feature_ms": 4.458999959751964,
+        "max_error": 5.602259369527691e-18
+      },
+      "15": {
+        "analysis_ms": 15.628899913281202,
+        "event_ms": 1.8837000243365765,
+        "enhancement_ms": 26.575999800115824,
+        "transient_ms": 29.012399958446622,
+        "feature_ms": 5.074199987575412,
+        "max_error": 5.602259369527691e-18
+      },
+      "injection": [
+        {
+          "start": 1.1,
+          "end": 1.105,
+          "peak_hit": false,
+          "mass_change": -0.0003124382346868515,
+          "logit_change": -0.01454085111618042,
+          "clipped": false
+        },
+        {
+          "start": 1.1,
+          "end": 1.2000000000000002,
+          "peak_hit": true,
+          "mass_change": 0.009755140170454979,
+          "logit_change": -0.3209608793258667,
+          "clipped": false
+        },
+        {
+          "start": 4.6,
+          "end": 4.6049999999999995,
+          "peak_hit": false,
+          "mass_change": -0.0011668764054775238,
+          "logit_change": -0.015233039855957031,
+          "clipped": false
+        },
+        {
+          "start": 4.6,
+          "end": 4.699999999999999,
+          "peak_hit": true,
+          "mass_change": 0.00996445119380951,
+          "logit_change": -0.331068217754364,
+          "clipped": false
+        },
+        {
+          "start": 8.1,
+          "end": 8.105,
+          "peak_hit": false,
+          "mass_change": -0.0014471206814050674,
+          "logit_change": -0.013734623789787292,
+          "clipped": false
+        },
+        {
+          "start": 8.1,
+          "end": 8.2,
+          "peak_hit": true,
+          "mass_change": 0.011747390031814575,
+          "logit_change": -0.3501853346824646,
+          "clipped": false
+        }
+      ]
+    },
+    "pump/id_00": {
+      "10": {
+        "analysis_ms": 11.66630000807345,
+        "event_ms": 0.1946999691426754,
+        "enhancement_ms": 18.44440004788339,
+        "transient_ms": 18.270300002768636,
+        "feature_ms": 3.956400090828538,
+        "max_error": 3.230795212269562e-18
+      },
+      "15": {
+        "analysis_ms": 15.175499953329563,
+        "event_ms": 0.36479998379945755,
+        "enhancement_ms": 59.25309984013438,
+        "transient_ms": 36.94060002453625,
+        "feature_ms": 6.7674999590963125,
+        "max_error": 3.6534987741497256e-18
+      },
+      "injection": [
+        {
+          "start": 1.1,
+          "end": 1.105,
+          "peak_hit": false,
+          "mass_change": 0.001394404098391533,
+          "logit_change": 0.009174227714538574,
+          "clipped": false
+        },
+        {
+          "start": 1.1,
+          "end": 1.2000000000000002,
+          "peak_hit": true,
+          "mass_change": 0.00849374569952488,
+          "logit_change": 0.2728768587112427,
+          "clipped": false
+        },
+        {
+          "start": 4.6,
+          "end": 4.6049999999999995,
+          "peak_hit": false,
+          "mass_change": 0.0007539410144090652,
+          "logit_change": 0.002965569496154785,
+          "clipped": false
+        },
+        {
+          "start": 4.6,
+          "end": 4.699999999999999,
+          "peak_hit": true,
+          "mass_change": 0.015459690243005753,
+          "logit_change": 0.3184899091720581,
+          "clipped": false
+        },
+        {
+          "start": 8.1,
+          "end": 8.105,
+          "peak_hit": false,
+          "mass_change": -0.0005094576627016068,
+          "logit_change": 0.0008251667022705078,
+          "clipped": false
+        },
+        {
+          "start": 8.1,
+          "end": 8.2,
+          "peak_hit": true,
+          "mass_change": 0.014240588992834091,
+          "logit_change": 0.3016725778579712,
+          "clipped": false
+        }
+      ]
+    },
+    "pump/id_02": {
+      "10": {
+        "analysis_ms": 12.563199969008565,
+        "event_ms": 0.8116001263260841,
+        "enhancement_ms": 25.224999990314245,
+        "transient_ms": 27.375700185075402,
+        "feature_ms": 3.928899997845292,
+        "max_error": 3.559881367553118e-18
+      },
+      "15": {
+        "analysis_ms": 21.612799959257245,
+        "event_ms": 1.7245998606085777,
+        "enhancement_ms": 51.9038001075387,
+        "transient_ms": 43.20359998382628,
+        "feature_ms": 5.551699781790376,
+        "max_error": 3.559881367553118e-18
+      },
+      "injection": [
+        {
+          "start": 1.1,
+          "end": 1.105,
+          "peak_hit": false,
+          "mass_change": -1.3515353202819824e-05,
+          "logit_change": -0.00511401891708374,
+          "clipped": false
+        },
+        {
+          "start": 1.1,
+          "end": 1.2000000000000002,
+          "peak_hit": false,
+          "mass_change": -0.00944938138127327,
+          "logit_change": -0.10514205694198608,
+          "clipped": false
+        },
+        {
+          "start": 4.6,
+          "end": 4.6049999999999995,
+          "peak_hit": false,
+          "mass_change": -0.000835491344332695,
+          "logit_change": -0.0077738165855407715,
+          "clipped": false
+        },
+        {
+          "start": 4.6,
+          "end": 4.699999999999999,
+          "peak_hit": false,
+          "mass_change": -0.012508682906627655,
+          "logit_change": -0.11752825975418091,
+          "clipped": false
+        },
+        {
+          "start": 8.1,
+          "end": 8.105,
+          "peak_hit": false,
+          "mass_change": -0.001344967633485794,
+          "logit_change": -0.007903099060058594,
+          "clipped": false
+        },
+        {
+          "start": 8.1,
+          "end": 8.2,
+          "peak_hit": false,
+          "mass_change": -0.012593191117048264,
+          "logit_change": -0.12388116121292114,
+          "clipped": false
+        }
+      ]
+    },
+    "pump/id_04": {
+      "10": {
+        "analysis_ms": 19.767899997532368,
+        "event_ms": 4.443699959665537,
+        "enhancement_ms": 20.636599976569414,
+        "transient_ms": 21.08770003542304,
+        "feature_ms": 4.383999854326248,
+        "max_error": 5.424695124875833e-18
+      },
+      "15": {
+        "analysis_ms": 31.178999925032258,
+        "event_ms": 9.580899961292744,
+        "enhancement_ms": 40.817399974912405,
+        "transient_ms": 34.146100049838424,
+        "feature_ms": 6.993800168856978,
+        "max_error": 5.424695124875833e-18
+      },
+      "injection": [
+        {
+          "start": 1.1,
+          "end": 1.105,
+          "peak_hit": false,
+          "mass_change": -0.004812203347682953,
+          "logit_change": -0.01685398817062378,
+          "clipped": false
+        },
+        {
+          "start": 1.1,
+          "end": 1.2000000000000002,
+          "peak_hit": false,
+          "mass_change": -0.03880728781223297,
+          "logit_change": -0.4732275605201721,
+          "clipped": false
+        },
+        {
+          "start": 4.6,
+          "end": 4.6049999999999995,
+          "peak_hit": false,
+          "mass_change": -0.006238352507352829,
+          "logit_change": -0.0004957318305969238,
+          "clipped": false
+        },
+        {
+          "start": 4.6,
+          "end": 4.699999999999999,
+          "peak_hit": false,
+          "mass_change": -0.03262551873922348,
+          "logit_change": -0.4811710715293884,
+          "clipped": false
+        },
+        {
+          "start": 8.1,
+          "end": 8.105,
+          "peak_hit": false,
+          "mass_change": -0.001712605357170105,
+          "logit_change": -0.0007044672966003418,
+          "clipped": false
+        },
+        {
+          "start": 8.1,
+          "end": 8.2,
+          "peak_hit": false,
+          "mass_change": -0.03429916501045227,
+          "logit_change": -0.5522571206092834,
+          "clipped": false
+        }
+      ]
+    }
+  },
+  "bytes": {
+    "mean": 10197,
+    "attention": 11529,
+    "cnn64": 89816,
+    "cnn128": 125144
+  },
+  "peak_process_bytes": 796463104
+}
