@@ -346,3 +346,4 @@ Ran two inline .venv/Scripts/python.exe analyses using common.dataset(), evaluat
 - Re-ran all 20 items with real commands on temporary copies. Found a flaky map parity test (3 of 12 runs failed), no retry for SSLEOFError, a KeyError that escapes the Ollama fallback, and full-archive downloads replacing provenance.json. Not fixed, pending user approval. See Verification Pass in bugfixReadMe.md.
 - Full suites passed on this run: 351 Python, one optional skip, one frontend test.
 - With user approval, fixed all four. The parity test compares decoded samples (0 of 20 runs failed), every network OSError is retried, no unload error blocks the fallback, and full-archive downloads refuse a different provenance.json while still resuming an identical request.
+- Pushed 910a156. GitHub CI passed for the push (run 53204899032) and pull request (run 53204902703), including the browser smoke test and the log artifact. Updated bugfixReadMe.md.

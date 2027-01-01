@@ -1,7 +1,10 @@
 # Audit bugfix record, 2027-01-01
 
 All 20 audit findings are fixed on `feature/pulsecheck-v4.4`, one commit per phase.
-The CI workflow changes have not run on GitHub because the commits are not pushed.
+A sixth commit, `910a156`, closes gaps found by the verification pass. CI passed on
+GitHub for that commit, in both the
+[push run](https://github.com/Jesuscastro1/Plusecheck/actions/runs/53204899032) and the
+[pull request run](https://github.com/Jesuscastro1/Plusecheck/actions/runs/53204902703).
 
 ## Summary
 
@@ -100,8 +103,7 @@ pumps. Both remain below 0.5, so **the Phase 1 gate is still not met**.
 
 Still to check by hand:
 
-- The updated CI workflow on GitHub, including Chrome on the runner.
-- A 24-bit WAVEX file uploaded through the browser from a real recorder.
+- A 24-bit WAVEX file from a real recorder. A generated one worked in Chrome.
 - A database from before this change, if one exists elsewhere. This computer had none,
   so old rows were tested with converted data.
 
@@ -148,10 +150,13 @@ All four were fixed after this pass, each with a regression test.
 | # | Check | Blocker |
 | --- | --- | --- |
 | 4 | Overwrite guard in `download.py` itself | It has no manifest output and no `--force` option. The guard is in `pulsecheck-manifest` and `pulsecheck-split`, and both passed. |
-| 7, 18 | CI workflow, Chrome on the runner and the log upload | The commits are not pushed |
 | 14 | Fallback with a real Ollama failure | Simulated only |
 | 15 | Ranking with a real MPNet model | The `semantic` extra is not installed |
-| 20 | `make dev` through Make | Make is not installed here. `tasks.py dev`, which it calls, passed. |
+| 20 | `make dev` through Make | Make is not installed here. `tasks.py dev`, which it calls, passed. CI ran `make lint typecheck test build smoke`. |
+
+Items 7 and 18 were unverified during this pass and have since passed. CI on `910a156`
+ran lint, types, tests, build and the browser smoke test on Linux, and uploaded the
+`verification` log artifact.
 
 ### Limits confirmed
 
