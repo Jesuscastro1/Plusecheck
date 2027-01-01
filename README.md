@@ -1,5 +1,14 @@
 # PulseCheck
 
+## V4.4 acoustic microscope research
+
+Open a machine report to compare waveforms, zoom the signed energy map and
+listen around a highlighted region. Reference playback has its own timeline.
+Use a client near the machine. The target VM is loud, noise can invalidate
+comparisons and host capacity and HTTPS still need validation.
+The [V4.4 report](docs/phases/v44-report.md) and [handoff](HANDOFF_V44.md)
+cover the separate offline experiments. Phase 1 remains open.
+
 ## V4.3 personalized monitoring research
 
 See the [V4.3 report](docs/phases/v43-report.md) and [recovery handoff](HANDOFF_V43.md).

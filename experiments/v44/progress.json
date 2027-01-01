@@ -1,1 +1,20 @@
-{"stage":"audit","base":"b2728f8","phase1":"open"}
+{
+  "stage": "development_evaluated",
+  "branch": "feature/pulsecheck-v4.4",
+  "base": "b2728f8c3654f547a133ffe1516fa6aa16864167",
+  "implementation": ["e5293ef", "7ae58d2", "ac0635b"],
+  "phase1": "open",
+  "confirmation_accessed": false,
+  "units": 6,
+  "queries": 1248,
+  "decoded_files": 1645,
+  "bank_draws": [5, 30, 100],
+  "mil_configurations": 13,
+  "research_promotion": false,
+  "fusion": "deferred pending independent evidence",
+  "results": "experiments/v44/comparison.json",
+  "report": "docs/phases/v44-report.md",
+  "handoff": "HANDOFF_V44.md",
+  "next": "Independent event annotations and nuisance controls",
+  "remaining": ["trajectory identity", "real playback", "session provenance", "storage audit", "independent confirmation"]
+}

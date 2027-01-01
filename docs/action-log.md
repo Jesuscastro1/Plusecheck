@@ -1,3 +1,10 @@
+## 2027-01-01 | PulseCheck V4.4
+
+- Branched at b2728f8. Verified the six development units, tested pooling,
+  calibration, bank selection and synthetic events. Added stereo fallback
+  and waveform comparison. Phase 1 stays open. See the [implementation log](v44/implementation-log.md)
+  and [validation](v44/validation.md) for commands, corrections and results.
+
 ## 2026-12-25 | PulseCheck V4.3
 
 - Confirmed 7f4741c, made recovery/v4.2-7f4741c and switched to feature/pulsecheck-v4.3.
